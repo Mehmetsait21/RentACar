@@ -1,0 +1,72 @@
+# --- Visual Studio ---
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# --- Derleme çıktıları ---
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm/
+[Aa]rm64/
+[Ll]og/
+[Ll]ogs/
+
+# --- NuGet ---
+*.nupkg
+*.snupkg
+packages/
+!**/packages/build/
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+
+# --- Test sonuçları ---
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+
+# --- Geçici / önbellek dosyaları ---
+*.tmp
+*.cache
+*.log
+*.pdb
+*.ilk
+*.vspscc
+*.vssscc
+_ReSharper*/
+*.DotSettings.user
+.idea/
+
+# --- SQLite veritabanı dosyaları ---
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# --- Gizli bilgiler (API anahtarı, parola, bağlantı dizesi) ---
+.env
+.env.*
+secrets.json
+appsettings.Local.json
+appsettings.*.local.json
+*.pfx
+*.snk
+connectionstrings.config
+
+# --- DevExpress lisans dosyaları ---
+licenses.licx.bak
+
+# --- İşletim sistemi ---
+Thumbs.db
+Desktop.ini
+.DS_Store

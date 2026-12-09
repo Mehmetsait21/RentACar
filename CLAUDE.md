@@ -1,0 +1,52 @@
+# CLAUDE.md — Rent a Car (Araç Kiralama) Projesi
+
+Bu proje, Nesne Tabanlı Programlama dersi dönem projesidir: bir "Rent a Car" (araç kiralama) masaüstü uygulaması.
+Aşağıdaki kurallar bu repoda yapılan her değişiklik için geçerlidir.
+
+## Dil ve Ortam
+- Dil: C#
+- Platform: Windows Forms (.NET) — mevcut hedef: `net9.0-windows`
+- IDE: Visual Studio 2026
+- Çözüm dosyası: `RentACar.sln`, proje: `RentACar/RentACar.csproj`
+
+## Arayüz (DevExpress ZORUNLU)
+- Tüm arayüz DevExpress WinForms bileşenleriyle yapılır. Paketler **NuGet** üzerinden eklenir.
+- Formlar `XtraForm`'dan türer (standart `Form` değil).
+- Listeler için `GridControl` (+ `GridView`) kullanılır.
+- Form düzeni için `LayoutControl` kullanılır.
+- Ana menü için `RibbonControl` ya da `AccordionControl` kullanılır.
+- Kullanıcı mesajları için `XtraMessageBox` kullanılır (`MessageBox` değil).
+- Standart WinForms kontrolleri (TextBox, Button, DataGridView vb.) tek başına kullanılmaz; DevExpress karşılıkları tercih edilir (`TextEdit`, `SimpleButton`, `LookUpEdit`, `DateEdit` vb.).
+
+## Veritabanı
+- SQLite + Entity Framework Core.
+- **Microsoft Access kullanmak yasaktır.**
+
+## Mimari (Katmanlı Yapı)
+Proje aşağıdaki klasörlere ayrılır:
+- `Entities/` — veri sınıfları (ör. Arac, Musteri, Kiralama). Hepsi `BaseEntity`'den türer.
+- `DataAccess/` — `DbContext`, `IRepository<T>` arayüzü ve generic repository.
+- `Business/` — iş kuralları ve doğrulamalar (ör. aracın müsait olup olmadığı, ücret hesabı).
+- `UI/` — DevExpress formları. UI doğrudan `DbContext`'e erişmez; Business katmanını kullanır.
+
+## OOP Gereksinimleri (demoda görünür olmalı)
+- **Kapsülleme:** alanlar `private`, erişim property'ler üzerinden; property `set` içinde doğrulama yapılır (ör. boş plaka, negatif ücret engellenir).
+- **Kalıtım:** tüm entity'ler ortak `BaseEntity` sınıfından türer (Id, oluşturulma tarihi vb.).
+- **Interface:** `IRepository<T>` arayüzü tanımlanır.
+- **Generic:** `Repository<T> : IRepository<T> where T : BaseEntity` şeklinde generic repository yazılır.
+- **Koleksiyonlar:** `List<T>`, `IEnumerable<T>`, LINQ sorguları kullanılır.
+- **Hata yönetimi:** `try/catch` blokları görünür biçimde kullanılır; hatalar kullanıcıya `XtraMessageBox` ile Türkçe gösterilir.
+
+## Dil Kuralları
+- Arayüz metinleri ve kullanıcıya gösterilen tüm mesajlar **Türkçe** olur.
+- Kodlara kısa, açıklayıcı **Türkçe yorumlar** yazılır; öğrenci demoda kodu anlatacaktır. Yorumlar "ne" ve "neden"i sade dille açıklar.
+
+## Güvenlik
+- API anahtarları, parolalar ve bağlantı dizeleri repoya **girmez**.
+- Bu tür bilgiler ayrı dosyalarda tutulur (ör. `appsettings.Local.json`, `secrets.json`, `.env`) ve `.gitignore` ile hariç tutulur.
+- SQLite veritabanı dosyaları (`*.db`, `*.sqlite`) repoya eklenmez.
+
+## Git Kuralları
+- Her küçük özellik bittiğinde **Türkçe, anlamlı** bir commit atılır.
+  - Örnek: `Araç entity'si ve doğrulamaları eklendi`, `Müşteri listesi GridControl ile gösterildi`
+- `bin/`, `obj/`, `.vs/` gibi derleme çıktıları commit'lenmez.
