@@ -1,16 +1,31 @@
+using DevExpress.XtraEditors;
+using RentACar.DataAccess;
+
 namespace RentACar
 {
     internal static class Program
     {
         /// <summary>
-        ///  The main entry point for the application.
+        /// Uygulamanın giriş noktası.
         /// </summary>
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
+
+            // Veritabanını hazırla; hata olursa kullanıcıya Türkçe mesaj göster ve kapat
+            try
+            {
+                VeritabaniBaslatici.Baslat();
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show(
+                    "Veritabanı hazırlanırken bir hata oluştu:\n" + ex.Message,
+                    "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             Application.Run(new Form1());
         }
     }

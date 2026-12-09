@@ -1,0 +1,73 @@
+namespace RentACar.Entities
+{
+    /// <summary>Bir müşterinin bir aracı belirli tarihler arasında kiralaması.</summary>
+    public class Kiralama : BaseEntity
+    {
+        private DateTime _baslangicTarihi;
+        private DateTime _bitisTarihi;
+        private DateTime? _teslimTarihi;
+        private decimal _toplamUcret;
+
+        // Yabancı anahtarlar ve ilişkiler
+        public int AracId { get; set; }
+        public Arac Arac { get; set; } = null!;
+
+        public int MusteriId { get; set; }
+        public Musteri Musteri { get; set; } = null!;
+
+        public DateTime BaslangicTarihi
+        {
+            get => _baslangicTarihi;
+            set
+            {
+                // Bitiş tarihi önceden atanmışsa, başlangıç ondan sonra olamaz
+                if (_bitisTarihi != default && value.Date > _bitisTarihi.Date)
+                    throw new ArgumentException("Başlangıç tarihi bitiş tarihinden sonra olamaz.");
+                _baslangicTarihi = value;
+            }
+        }
+
+        public DateTime BitisTarihi
+        {
+            get => _bitisTarihi;
+            set
+            {
+                // Başlangıç tarihi önceden atanmışsa, bitiş ondan önce olamaz
+                if (_baslangicTarihi != default && value.Date < _baslangicTarihi.Date)
+                    throw new ArgumentException("Bitiş tarihi başlangıç tarihinden önce olamaz.");
+                _bitisTarihi = value;
+            }
+        }
+
+        /// <summary>Araç teslim edilmediyse boştur (null).</summary>
+        public DateTime? TeslimTarihi
+        {
+            get => _teslimTarihi;
+            set
+            {
+                if (value.HasValue && value.Value.Date < _baslangicTarihi.Date)
+                    throw new ArgumentException("Teslim tarihi başlangıç tarihinden önce olamaz.");
+                _teslimTarihi = value;
+            }
+        }
+
+        public decimal ToplamUcret
+        {
+            get => _toplamUcret;
+            set
+            {
+                if (value < 0)
+                    throw new ArgumentException("Toplam ücret negatif olamaz.");
+                _toplamUcret = value;
+            }
+        }
+
+        public KiralamaDurumu Durum { get; set; } = KiralamaDurumu.Aktif;
+
+        // Bu kiralamaya yapılan ödemeler (bir kiralamanın birden çok ödemesi olabilir)
+        public List<Odeme> Odemeler { get; set; } = new List<Odeme>();
+
+        // Hesaplanan property: kiralama kaç gün sürüyor (en az 1 gün)
+        public int GunSayisi => Math.Max(1, (BitisTarihi.Date - BaslangicTarihi.Date).Days);
+    }
+}
