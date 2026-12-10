@@ -10,11 +10,13 @@ namespace RentACar.DataAccess
     /// </summary>
     public interface IRepository<T> where T : BaseEntity
     {
-        List<T> GetAll();
+        // iliskiler: birlikte yüklenecek bağlı tablolar (isteğe bağlı)
+        // ör. GetAll(a => a.Kategori) -> araçlar kategorileriyle birlikte gelir
+        List<T> GetAll(params Expression<Func<T, object>>[] iliskiler);
         T? GetById(int id);
 
         // Koşula göre filtreleme: ör. Find(a => a.Durum == AracDurumu.Musait)
-        List<T> Find(Expression<Func<T, bool>> kosul);
+        List<T> Find(Expression<Func<T, bool>> kosul, params Expression<Func<T, object>>[] iliskiler);
 
         void Add(T entity);
         void Update(T entity);

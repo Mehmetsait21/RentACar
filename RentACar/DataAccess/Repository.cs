@@ -20,9 +20,9 @@ namespace RentACar.DataAccess
             _tablo = context.Set<T>();   // T hangi tipse o tabloyu seç
         }
 
-        public List<T> GetAll()
+        public List<T> GetAll(params Expression<Func<T, object>>[] iliskiler)
         {
-            return _tablo.ToList();
+            return IliskileriEkle(iliskiler).ToList();
         }
 
         public T? GetById(int id)
@@ -30,9 +30,18 @@ namespace RentACar.DataAccess
             return _tablo.Find(id);
         }
 
-        public List<T> Find(Expression<Func<T, bool>> kosul)
+        public List<T> Find(Expression<Func<T, bool>> kosul, params Expression<Func<T, object>>[] iliskiler)
         {
-            return _tablo.Where(kosul).ToList();
+            return IliskileriEkle(iliskiler).Where(kosul).ToList();
+        }
+
+        // İstenen her ilişki için sorguya Include ekler (ör. aracın Kategori'si)
+        private IQueryable<T> IliskileriEkle(Expression<Func<T, object>>[] iliskiler)
+        {
+            IQueryable<T> sorgu = _tablo;
+            foreach (var iliski in iliskiler)
+                sorgu = sorgu.Include(iliski);
+            return sorgu;
         }
 
         public void Add(T entity)
