@@ -72,9 +72,8 @@ namespace RentACar.UI
             grup.ItemLinks.Add(dugme);
         }
 
-        // Kategoriler formu sonraki adımda eklenecek
         private void AraclarAc() => AltFormAc<AracForm>();
-        private void KategorilerAc() => YakindaGoster("Kategoriler");
+        private void KategorilerAc() => AltFormAc<KategoriForm>();
 
         /// <summary>
         /// T tipindeki alt formu sekmede açar. Zaten açıksa yenisini oluşturmaz, mevcut sekmeyi öne getirir.

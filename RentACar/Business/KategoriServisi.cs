@@ -24,6 +24,16 @@ namespace RentACar.Business
                 .ToList();
         }
 
+        /// <summary>Her kategori için araç sayısını da içeren özet liste (kategori listesi ekranı için).</summary>
+        public List<KategoriOzeti> OzetListele()
+        {
+            // Araçlar ilişkisiyle birlikte çekilir, LINQ ile sayıya dönüştürülür
+            return _kategoriRepo.GetAll(k => k.Araclar)
+                .OrderBy(k => k.Ad)
+                .Select(k => new KategoriOzeti { Id = k.Id, Ad = k.Ad, AracSayisi = k.Araclar.Count })
+                .ToList();
+        }
+
         public Kategori? Getir(int id)
         {
             return _kategoriRepo.GetById(id);
