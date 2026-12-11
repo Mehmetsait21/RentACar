@@ -72,8 +72,8 @@ namespace RentACar.UI
             grup.ItemLinks.Add(dugme);
         }
 
-        // Araçlar ve Kategoriler formları sonraki adımlarda eklenecek
-        private void AraclarAc() => YakindaGoster("Araçlar");
+        // Kategoriler formu sonraki adımda eklenecek
+        private void AraclarAc() => AltFormAc<AracForm>();
         private void KategorilerAc() => YakindaGoster("Kategoriler");
 
         /// <summary>
