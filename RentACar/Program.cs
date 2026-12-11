@@ -1,5 +1,6 @@
 using DevExpress.LookAndFeel;
 using DevExpress.XtraEditors;
+using DevExpress.XtraGrid.Localization;
 using RentACar.DataAccess;
 using RentACar.UI;
 
@@ -17,6 +18,9 @@ namespace RentACar
 
             // Modern DevExpress teması (WXI) tüm formlara uygulanır
             UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+
+            // Grid yazıları (arama, filtre, menü...) Türkçe görünsün
+            GridLocalizer.Active = new TurkceGridLocalizer();
 
             // Veritabanını hazırla; hata olursa kullanıcıya Türkçe mesaj göster ve kapat
             try

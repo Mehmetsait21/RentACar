@@ -49,11 +49,11 @@ namespace RentACar.UI
             sayfa.Groups.Add(grup);
             _ribbon.Pages.Add(sayfa);
 
-            DugmeEkle(grup, "Araçlar", AraclarAc);
-            DugmeEkle(grup, "Kategoriler", KategorilerAc);
+            DugmeEkle(grup, "Araçlar", Simgeler.Arac, AraclarAc);
+            DugmeEkle(grup, "Kategoriler", Simgeler.Kategori, KategorilerAc);
             // Müşteri ve kiralama formları ileride yazılacak; şimdilik "Yakında" mesajı gösterir
-            DugmeEkle(grup, "Müşteriler", () => YakindaGoster("Müşteriler"));
-            DugmeEkle(grup, "Kiralamalar", () => YakindaGoster("Kiralamalar"));
+            DugmeEkle(grup, "Müşteriler", Simgeler.Musteri, () => YakindaGoster("Müşteriler"));
+            DugmeEkle(grup, "Kiralamalar", Simgeler.Kiralama, () => YakindaGoster("Kiralamalar"));
 
             Ribbon = _ribbon;
             StatusBar = _durumCubugu;
@@ -64,9 +64,12 @@ namespace RentACar.UI
             _sekmeYoneticisi = new XtraTabbedMdiManager { MdiParent = this };
         }
 
-        private void DugmeEkle(RibbonPageGroup grup, string baslik, Action tiklandiginda)
+        private void DugmeEkle(RibbonPageGroup grup, string baslik, string simge, Action tiklandiginda)
         {
-            var dugme = new BarButtonItem { Caption = baslik };
+            // RibbonStyle.Large: düğme büyük simgeyle, yazısı altında görünür
+            var dugme = new BarButtonItem { Caption = baslik, RibbonStyle = RibbonItemStyles.Large };
+            dugme.ImageOptions.SvgImage = Simgeler.Al(simge);
+            dugme.ImageOptions.SvgImageSize = new Size(32, 32);
             dugme.ItemClick += (s, e) => tiklandiginda();
             _ribbon.Items.Add(dugme);
             grup.ItemLinks.Add(dugme);

@@ -48,17 +48,13 @@ namespace RentACar.UI
             _grid.MainView = _gorunum;
             _grid.ViewCollection.Add(_gorunum);
 
-            _gorunum.OptionsBehavior.AutoPopulateColumns = false;
-            _gorunum.OptionsBehavior.Editable = false;
-            _gorunum.OptionsView.ShowAutoFilterRow = true;
-            _gorunum.OptionsFind.AlwaysVisible = true;
+            // Salt okunur liste: düzenleme sağ paneldeki alandan yapılır
+            GridYardimci.OkunurListeYap(_gorunum);
             _gorunum.OptionsFind.FindNullPrompt = "Kategori ara...";
 
             _gorunum.Columns.AddField("Id");   // gizli; satırı bulmak için gerekli
             _gorunum.Columns.AddVisible("Ad", "Kategori Adı");
-            var sayiSutunu = _gorunum.Columns.AddVisible("AracSayisi", "Araç Sayısı");
-            sayiSutunu.Width = 120;
-            sayiSutunu.OptionsColumn.FixedWidth = true;
+            _gorunum.Columns.AddVisible("AracSayisi", "Araç Sayısı");
 
             _gorunum.FocusedRowChanged += (s, e) => SeciliSatiriPaneleDoldur();
 
@@ -67,10 +63,12 @@ namespace RentACar.UI
             _adEdit = new TextEdit();
             _adEdit.Properties.MaxLength = 50;
 
-            _yeniDugme = Dugme("Yeni", YeniKayit);
-            _ekleDugme = Dugme("Ekle", Ekle);
-            _guncelleDugme = Dugme("Güncelle", Guncelle);
-            _silDugme = Dugme("Sil", Sil);
+            _yeniDugme = Dugme("Yeni", Simgeler.Yeni, YeniKayit);
+            _ekleDugme = Dugme("Ekle", Simgeler.Ekle, Ekle);
+            _guncelleDugme = Dugme("Güncelle", Simgeler.Guncelle, Guncelle);
+            _silDugme = Dugme("Sil", Simgeler.Sil, Sil);
+            DugmeyiOneCikar(_ekleDugme);
+            DugmeyiOneCikar(_guncelleDugme);
 
             _panel.BeginUpdate();
             try
@@ -97,11 +95,24 @@ namespace RentACar.UI
             };
         }
 
-        private static SimpleButton Dugme(string yazi, Action tiklandiginda)
+        private static SimpleButton Dugme(string yazi, string simge, Action tiklandiginda)
         {
             var dugme = new SimpleButton { Text = yazi };
+            dugme.ImageOptions.SvgImage = Simgeler.Al(simge);
+            dugme.ImageOptions.SvgImageSize = new Size(20, 20);
             dugme.Click += (s, e) => tiklandiginda();
             return dugme;
+        }
+
+        // Ana işlem düğmelerini (Ekle/Güncelle) renkli ve kalın yazıyla öne çıkarır
+        private static void DugmeyiOneCikar(SimpleButton dugme)
+        {
+            dugme.Appearance.BackColor = Color.SeaGreen;
+            dugme.Appearance.ForeColor = Color.White;
+            dugme.Appearance.Font = new Font(dugme.Font, FontStyle.Bold);
+            dugme.Appearance.Options.UseBackColor = true;
+            dugme.Appearance.Options.UseForeColor = true;
+            dugme.Appearance.Options.UseFont = true;
         }
 
         // ---------------------------------------------------------------- Liste ve panel
@@ -112,6 +123,7 @@ namespace RentACar.UI
             try
             {
                 _grid.DataSource = _kategoriServisi.OzetListele();
+                GridYardimci.SutunlariSigdir(_gorunum);   // sütun genişlikleri içeriğe göre ayarlanır
             }
             catch (Exception ex)
             {

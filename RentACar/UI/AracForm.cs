@@ -84,13 +84,9 @@ namespace RentACar.UI
             _grid.MainView = _gorunum;
             _grid.ViewCollection.Add(_gorunum);
 
-            _gorunum.OptionsBehavior.AutoPopulateColumns = false;
-            _gorunum.OptionsBehavior.Editable = false;                  // liste sadece gösterim; düzenleme sağ panelde
-            _gorunum.OptionsView.ShowAutoFilterRow = true;              // otomatik filtre satırı
-            _gorunum.OptionsFind.AlwaysVisible = true;                  // arama paneli hep açık
+            // Salt okunur liste: düzenleme sağ paneldeki alanlardan yapılır
+            GridYardimci.OkunurListeYap(_gorunum);
             _gorunum.OptionsFind.FindNullPrompt = "Araç ara...";
-            _gorunum.OptionsView.ColumnAutoWidth = false;
-            _gorunum.OptionsSelection.EnableAppearanceFocusedCell = false;
 
             // Sütunlar (Kategori adı için iç içe alan: Kategori.Ad)
             SutunEkle("Id", "Id", gorunur: false);
@@ -199,10 +195,11 @@ namespace RentACar.UI
                 _uyariOgesi.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
 
                 // Düğmeler: 2x2 düzen
-                _yeniDugme = Dugme("Yeni", YeniKayit);
-                _kaydetDugme = Dugme("Kaydet", Kaydet);
-                _silDugme = Dugme("Sil", Sil);
-                _temizleDugme = Dugme("Temizle", Temizle);
+                _yeniDugme = Dugme("Yeni", Simgeler.Yeni, YeniKayit);
+                _kaydetDugme = Dugme("Kaydet", Simgeler.Kaydet, Kaydet);
+                _silDugme = Dugme("Sil", Simgeler.Sil, Sil);
+                _temizleDugme = Dugme("Temizle", Simgeler.Temizle, Temizle);
+                DugmeyiOneCikar(_kaydetDugme);
 
                 var yeniOge = _panel.AddItem(string.Empty, _yeniDugme);
                 var kaydetOge = _panel.AddItem(string.Empty, _kaydetDugme);
@@ -236,11 +233,24 @@ namespace RentACar.UI
             return edit;
         }
 
-        private static SimpleButton Dugme(string yazi, Action tiklandiginda)
+        private static SimpleButton Dugme(string yazi, string simge, Action tiklandiginda)
         {
             var dugme = new SimpleButton { Text = yazi };
+            dugme.ImageOptions.SvgImage = Simgeler.Al(simge);
+            dugme.ImageOptions.SvgImageSize = new Size(20, 20);
             dugme.Click += (s, e) => tiklandiginda();
             return dugme;
+        }
+
+        // Ana işlem düğmesini renkli ve kalın yazıyla öne çıkarır
+        private static void DugmeyiOneCikar(SimpleButton dugme)
+        {
+            dugme.Appearance.BackColor = Color.SeaGreen;
+            dugme.Appearance.ForeColor = Color.White;
+            dugme.Appearance.Font = new Font(dugme.Font, FontStyle.Bold);
+            dugme.Appearance.Options.UseBackColor = true;
+            dugme.Appearance.Options.UseForeColor = true;
+            dugme.Appearance.Options.UseFont = true;
         }
 
         // ---------------------------------------------------------------- Veri yükleme
@@ -265,6 +275,7 @@ namespace RentACar.UI
             try
             {
                 _grid.DataSource = _aracServisi.Listele();
+                GridYardimci.SutunlariSigdir(_gorunum);   // sütun genişlikleri içeriğe göre ayarlanır
             }
             catch (Exception ex)
             {
