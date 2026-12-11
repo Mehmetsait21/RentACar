@@ -1,0 +1,103 @@
+using DevExpress.XtraBars;
+using DevExpress.XtraBars.Ribbon;
+using DevExpress.XtraEditors;
+using DevExpress.XtraTabbedMdi;
+
+namespace RentACar.UI
+{
+    /// <summary>
+    /// Uygulamanın ana penceresi. Üstte Ribbon menü, altta durum çubuğu vardır.
+    /// Alt formlar (Araçlar, Kategoriler...) bu formun içinde sekmeler halinde açılır.
+    /// RibbonForm, XtraForm'dan türeyen ve Ribbon ile uyumlu çalışan DevExpress form sınıfıdır.
+    /// </summary>
+    public class AnaForm : RibbonForm
+    {
+        private RibbonControl _ribbon = null!;
+        private RibbonStatusBar _durumCubugu = null!;
+        private BarStaticItem _durumYazisi = null!;
+        private XtraTabbedMdiManager _sekmeYoneticisi = null!;
+
+        // Açık olan alt formlar: aynı form tipi ikinci kez açılmasın diye burada tutulur
+        private readonly Dictionary<Type, XtraForm> _acikFormlar = new();
+
+        public AnaForm()
+        {
+            Text = "Rent a Car - Araç Kiralama";
+            WindowState = FormWindowState.Maximized;
+            IsMdiContainer = true;   // alt formlar bu pencerenin içinde açılır
+
+            ArayuzuOlustur();
+        }
+
+        private void ArayuzuOlustur()
+        {
+            _ribbon = new RibbonControl
+            {
+                ShowApplicationButton = DevExpress.Utils.DefaultBoolean.False,
+                ShowExpandCollapseButton = DevExpress.Utils.DefaultBoolean.False,
+                ToolbarLocation = RibbonQuickAccessToolbarLocation.Hidden
+            };
+
+            _durumCubugu = new RibbonStatusBar { Ribbon = _ribbon };
+            _durumYazisi = new BarStaticItem { Caption = "Hazır" };
+            _ribbon.Items.Add(_durumYazisi);
+            _durumCubugu.ItemLinks.Add(_durumYazisi);
+
+            // "Araç İşlemleri" sayfası ve içindeki grup
+            var sayfa = new RibbonPage("Araç İşlemleri");
+            var grup = new RibbonPageGroup("Yönetim");
+            sayfa.Groups.Add(grup);
+            _ribbon.Pages.Add(sayfa);
+
+            DugmeEkle(grup, "Araçlar", AraclarAc);
+            DugmeEkle(grup, "Kategoriler", KategorilerAc);
+            // Müşteri ve kiralama formları ileride yazılacak; şimdilik "Yakında" mesajı gösterir
+            DugmeEkle(grup, "Müşteriler", () => YakindaGoster("Müşteriler"));
+            DugmeEkle(grup, "Kiralamalar", () => YakindaGoster("Kiralamalar"));
+
+            Ribbon = _ribbon;
+            StatusBar = _durumCubugu;
+            Controls.Add(_durumCubugu);
+            Controls.Add(_ribbon);
+
+            // Alt formları sekmeli (tab) göstermek için
+            _sekmeYoneticisi = new XtraTabbedMdiManager { MdiParent = this };
+        }
+
+        private void DugmeEkle(RibbonPageGroup grup, string baslik, Action tiklandiginda)
+        {
+            var dugme = new BarButtonItem { Caption = baslik };
+            dugme.ItemClick += (s, e) => tiklandiginda();
+            _ribbon.Items.Add(dugme);
+            grup.ItemLinks.Add(dugme);
+        }
+
+        // Araçlar ve Kategoriler formları sonraki adımlarda eklenecek
+        private void AraclarAc() => YakindaGoster("Araçlar");
+        private void KategorilerAc() => YakindaGoster("Kategoriler");
+
+        /// <summary>
+        /// T tipindeki alt formu sekmede açar. Zaten açıksa yenisini oluşturmaz, mevcut sekmeyi öne getirir.
+        /// </summary>
+        private void AltFormAc<T>() where T : XtraForm, new()
+        {
+            if (_acikFormlar.TryGetValue(typeof(T), out var mevcut) && !mevcut.IsDisposed)
+            {
+                mevcut.Activate();
+                return;
+            }
+
+            var form = new T { MdiParent = this };
+            // Form kapanınca listeden çıkar; tekrar açılabilsin
+            form.FormClosed += (s, e) => _acikFormlar.Remove(typeof(T));
+            _acikFormlar[typeof(T)] = form;
+            form.Show();
+        }
+
+        private void YakindaGoster(string ozellikAdi)
+        {
+            XtraMessageBox.Show($"{ozellikAdi} ekranı yakında eklenecek.", "Yakında",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+    }
+}

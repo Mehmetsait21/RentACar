@@ -1,5 +1,7 @@
+using DevExpress.LookAndFeel;
 using DevExpress.XtraEditors;
 using RentACar.DataAccess;
+using RentACar.UI;
 
 namespace RentACar
 {
@@ -12,6 +14,9 @@ namespace RentACar
         static void Main()
         {
             ApplicationConfiguration.Initialize();
+
+            // Modern DevExpress teması (WXI) tüm formlara uygulanır
+            UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
 
             // Veritabanını hazırla; hata olursa kullanıcıya Türkçe mesaj göster ve kapat
             try
@@ -26,7 +31,7 @@ namespace RentACar
                 return;
             }
 
-            Application.Run(new Form1());
+            Application.Run(new AnaForm());
         }
     }
 }
