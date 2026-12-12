@@ -1,0 +1,55 @@
+using System.Drawing;
+using DevExpress.XtraEditors;
+using DevExpress.XtraGrid.Columns;
+using DevExpress.XtraGrid.Views.Grid;
+
+namespace RentACar.UI
+{
+    /// <summary>
+    /// Müşteri ve Kiralama formlarında ortak kullanılan küçük yardımcılar:
+    /// düğme oluşturma, sütun ekleme ve kullanıcı mesajları. Kod tekrarını önler.
+    /// </summary>
+    public static class FormYardimci
+    {
+        /// <summary>SVG simgeli, tıklanınca verilen işi yapan düğme oluşturur.</summary>
+        public static SimpleButton Dugme(string yazi, string simge, Action tiklandiginda)
+        {
+            var dugme = new SimpleButton { Text = yazi };
+            dugme.ImageOptions.SvgImage = Simgeler.Al(simge);
+            dugme.ImageOptions.SvgImageSize = new Size(20, 20);
+            dugme.Click += (s, e) => tiklandiginda();
+            return dugme;
+        }
+
+        /// <summary>Ana işlem düğmesini yeşil zemin ve kalın yazıyla öne çıkarır.</summary>
+        public static void DugmeyiOneCikar(SimpleButton dugme)
+        {
+            dugme.Appearance.BackColor = Color.SeaGreen;
+            dugme.Appearance.ForeColor = Color.White;
+            dugme.Appearance.Font = new Font(dugme.Font, FontStyle.Bold);
+            dugme.Appearance.Options.UseBackColor = true;
+            dugme.Appearance.Options.UseForeColor = true;
+            dugme.Appearance.Options.UseFont = true;
+        }
+
+        /// <summary>Gride sütun ekler (gorunur=false ise sadece alan olarak tanımlanır).</summary>
+        public static GridColumn SutunEkle(GridView gorunum, string alan, string baslik, int genislik = 80, bool gorunur = true)
+        {
+            GridColumn sutun = gorunur
+                ? gorunum.Columns.AddVisible(alan, baslik)
+                : gorunum.Columns.AddField(alan);
+            sutun.Caption = baslik;
+            if (gorunur) sutun.Width = genislik;
+            return sutun;
+        }
+
+        public static void BilgiGoster(string mesaj) =>
+            XtraMessageBox.Show(mesaj, "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+        public static void UyariGoster(string mesaj) =>
+            XtraMessageBox.Show(mesaj, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+        public static void HataGoster(string mesaj) =>
+            XtraMessageBox.Show(mesaj, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+}

@@ -51,8 +51,8 @@ namespace RentACar.UI
 
             DugmeEkle(grup, "Araçlar", Simgeler.Arac, AraclarAc);
             DugmeEkle(grup, "Kategoriler", Simgeler.Kategori, KategorilerAc);
-            // Müşteri ve kiralama formları ileride yazılacak; şimdilik "Yakında" mesajı gösterir
-            DugmeEkle(grup, "Müşteriler", Simgeler.Musteri, () => YakindaGoster("Müşteriler"));
+            DugmeEkle(grup, "Müşteriler", Simgeler.Musteri, MusterilerAc);
+            // Kiralama formu henüz yazılmadı; şimdilik "Yakında" mesajı gösterir
             DugmeEkle(grup, "Kiralamalar", Simgeler.Kiralama, () => YakindaGoster("Kiralamalar"));
 
             Ribbon = _ribbon;
@@ -77,6 +77,7 @@ namespace RentACar.UI
 
         private void AraclarAc() => AltFormAc<AracForm>();
         private void KategorilerAc() => AltFormAc<KategoriForm>();
+        private void MusterilerAc() => AltFormAc<MusteriForm>();
 
         /// <summary>
         /// T tipindeki alt formu sekmede açar. Zaten açıksa yenisini oluşturmaz, mevcut sekmeyi öne getirir.
