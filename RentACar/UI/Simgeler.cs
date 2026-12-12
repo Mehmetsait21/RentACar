@@ -1,3 +1,4 @@
+using System.IO;
 using DevExpress.Images;
 using DevExpress.Utils.Svg;
 
@@ -25,5 +26,18 @@ namespace RentACar.UI
 
         /// <summary>Adı verilen SVG simgesini getirir (bulunamazsa null; simgesiz çalışmaya devam edilir).</summary>
         public static SvgImage? Al(string ad) => ImageResourceCache.Default.GetSvgImage(ad);
+
+        /// <summary>
+        /// Simgenin tüm dolgu renklerini beyaza çevirir (renkli zeminde görünsün diye).
+        /// SVG bir metin (XML) dosyası olduğu için renk kodları değiştirilip simge yeniden yüklenir.
+        /// </summary>
+        public static SvgImage Beyazlat(SvgImage simge)
+        {
+            using var akis = new MemoryStream();
+            simge.Save(akis);
+            string svg = System.Text.Encoding.UTF8.GetString(akis.ToArray());
+            svg = System.Text.RegularExpressions.Regex.Replace(svg, "(fill\\s*[=:]\\s*[\"']?)#[0-9a-fA-F]{3,8}", "${1}#FFFFFF");
+            return SvgImage.FromStream(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(svg)));
+        }
     }
 }

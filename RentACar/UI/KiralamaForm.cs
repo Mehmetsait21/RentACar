@@ -176,7 +176,7 @@ namespace RentACar.UI
             _ozetYazisi = new LabelControl
             {
                 AllowHtmlString = true,
-                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                AutoSizeMode = LabelAutoSizeMode.None,   // genişliği panel belirler, yazı sığmazsa kesilmez
                 Appearance = { TextOptions = { WordWrap = WordWrap.Wrap } }
             };
 
@@ -196,11 +196,18 @@ namespace RentACar.UI
                 var ozetGrup = _panel.AddGroup("Fiyat Özeti");
                 var ozetOgesi = ozetGrup.AddItem(string.Empty, _ozetYazisi);
                 ozetOgesi.TextVisible = false;
+                // Özet satırlarının rahat sığması için yeterli yükseklik
+                ozetOgesi.SizeConstraintsType = SizeConstraintsType.Custom;
+                ozetOgesi.MinSize = new Size(0, 190);
+                ozetOgesi.MaxSize = new Size(0, 0);   // 0 = sınırsız: yazı alanı panel genişliğine yayılır
 
                 _panel.AddItem(string.Empty, _baslatDugme).TextVisible = false;
 
                 var secimGrup = _panel.AddGroup("Listeden Seçilen Kiralama");
                 secimGrup.AddItem(string.Empty, _iptalDugme).TextVisible = false;
+
+                // Artan boşluk grupların arasına değil, panelin en altına gitsin
+                _panel.Root.AddItem(new EmptySpaceItem());
             }
             finally
             {
@@ -310,7 +317,7 @@ namespace RentACar.UI
                     $"Ara tutar: {Para(ozet.AraTutar)}<br>" +
                     $"Kategori ({ozet.KategoriAciklama}): {kategoriSatiri} <b>{ImzaliPara(ozet.KategoriFarki)}</b><br>" +
                     $"Uzun dönem indirimi (%{FiyatHesaplayiciBase.UzunDonemIndirimOrani * 100:0}): {uzunDonemSatiri}<br>" +
-                    $"<br><size=+3>Toplam: <b><color=seagreen>{Para(ozet.Toplam)}</color></b></size>";
+                    $"<br><size=18><b>Toplam: <color=seagreen>{Para(ozet.Toplam)}</color></b></size>";
             }
             catch (Exception ex) when (ex is IsKuraliException || ex is ArgumentException)
             {

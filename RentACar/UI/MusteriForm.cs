@@ -96,10 +96,10 @@ namespace RentACar.UI
             _tcEdit.Properties.Mask.EditMask = "00000000000";
             _tcEdit.Properties.Mask.SaveLiteral = false;
 
-            // Telefon: 10 haneli, başında 0 yazılmaz (ör. (532) 123 45 67)
+            // Telefon: 11 haneli, 0 ile başlar (ör. 0532 123 45 67)
             _telefonEdit = new TextEdit();
             _telefonEdit.Properties.Mask.MaskType = MaskType.Simple;
-            _telefonEdit.Properties.Mask.EditMask = "(000) 000 00 00";
+            _telefonEdit.Properties.Mask.EditMask = "0000 000 00 00";
             _telefonEdit.Properties.Mask.SaveLiteral = false;
             _telefonEdit.Properties.Mask.UseMaskAsDisplayFormat = true;
 
@@ -216,20 +216,17 @@ namespace RentACar.UI
             YeniKayit();
         }
 
-        // Kayıtlı telefondan sadece rakamları alır; maske 10 hane beklediği için baştaki 0 atılır
-        private static string TelefonRakamlari(string telefon)
-        {
-            string rakamlar = new string(telefon.Where(char.IsDigit).ToArray());
-            return rakamlar.Length == 11 && rakamlar[0] == '0' ? rakamlar[1..] : rakamlar;
-        }
+        // Kayıtlı telefondan sadece rakamları alır; maske "0532 123 45 67" gibi 11 hane bekler
+        private static string TelefonRakamlari(string telefon) =>
+            new string(telefon.Where(char.IsDigit).ToArray());
 
-        // Maskeden gelen rakamları "(532) 123 45 67" biçimine çevirir; eksikse olduğu gibi bırakır
+        // Maskeden gelen rakamları "0532 123 45 67" biçimine çevirir; eksikse olduğu gibi bırakır
         // (böylece Telefon property'si "10 veya 11 haneli olmalı" uyarısını verir)
         private string PaneldekiTelefon()
         {
             string rakamlar = _telefonEdit.EditValue?.ToString() ?? string.Empty;
-            return rakamlar.Length == 10
-                ? $"({rakamlar[..3]}) {rakamlar.Substring(3, 3)} {rakamlar.Substring(6, 2)} {rakamlar.Substring(8, 2)}"
+            return rakamlar.Length == 11
+                ? $"{rakamlar[..4]} {rakamlar.Substring(4, 3)} {rakamlar.Substring(7, 2)} {rakamlar.Substring(9, 2)}"
                 : rakamlar;
         }
 

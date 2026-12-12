@@ -30,6 +30,13 @@ namespace RentACar.UI
             dugme.Appearance.Options.UseBackColor = true;
             dugme.Appearance.Options.UseForeColor = true;
             dugme.Appearance.Options.UseFont = true;
+            // Yeşil zeminde yeşil simge kaybolmasın: simge beyaza boyanır
+            if (dugme.ImageOptions.SvgImage != null)
+            {
+                dugme.ImageOptions.SvgImage = Simgeler.Beyazlat(dugme.ImageOptions.SvgImage);
+                // Tema paleti yeniden boyamasın; simgenin kendi (beyaz) rengi kullanılsın
+                dugme.ImageOptions.SvgImageColorizationMode = DevExpress.Utils.SvgImageColorizationMode.None;
+            }
         }
 
         /// <summary>Gride sütun ekler (gorunur=false ise sadece alan olarak tanımlanır).</summary>
