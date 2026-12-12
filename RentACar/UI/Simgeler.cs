@@ -20,6 +20,8 @@ namespace RentACar.UI
         public const string Guncelle = "devav/actions/refresh.svg";
         public const string Sil = "svgimages/outlook%20inspired/delete.svg";
         public const string Temizle = "devav/actions/clear.svg";
+        public const string Baslat = "svgimages/icon%20builder/actions_checkcircled.svg";
+        public const string Iptal = "svgimages/icon%20builder/actions_deletecircled.svg";
 
         /// <summary>Adı verilen SVG simgesini getirir (bulunamazsa null; simgesiz çalışmaya devam edilir).</summary>
         public static SvgImage? Al(string ad) => ImageResourceCache.Default.GetSvgImage(ad);

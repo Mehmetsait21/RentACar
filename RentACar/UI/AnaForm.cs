@@ -52,8 +52,7 @@ namespace RentACar.UI
             DugmeEkle(grup, "Araçlar", Simgeler.Arac, AraclarAc);
             DugmeEkle(grup, "Kategoriler", Simgeler.Kategori, KategorilerAc);
             DugmeEkle(grup, "Müşteriler", Simgeler.Musteri, MusterilerAc);
-            // Kiralama formu henüz yazılmadı; şimdilik "Yakında" mesajı gösterir
-            DugmeEkle(grup, "Kiralamalar", Simgeler.Kiralama, () => YakindaGoster("Kiralamalar"));
+            DugmeEkle(grup, "Kiralamalar", Simgeler.Kiralama, KiralamalarAc);
 
             Ribbon = _ribbon;
             StatusBar = _durumCubugu;
@@ -78,6 +77,7 @@ namespace RentACar.UI
         private void AraclarAc() => AltFormAc<AracForm>();
         private void KategorilerAc() => AltFormAc<KategoriForm>();
         private void MusterilerAc() => AltFormAc<MusteriForm>();
+        private void KiralamalarAc() => AltFormAc<KiralamaForm>();
 
         /// <summary>
         /// T tipindeki alt formu sekmede açar. Zaten açıksa yenisini oluşturmaz, mevcut sekmeyi öne getirir.
@@ -95,12 +95,6 @@ namespace RentACar.UI
             form.FormClosed += (s, e) => _acikFormlar.Remove(typeof(T));
             _acikFormlar[typeof(T)] = form;
             form.Show();
-        }
-
-        private void YakindaGoster(string ozellikAdi)
-        {
-            XtraMessageBox.Show($"{ozellikAdi} ekranı yakında eklenecek.", "Yakında",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }

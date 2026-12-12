@@ -64,6 +64,20 @@ namespace RentACar.Business
             return UcretHesapla(arac, gecici.GunSayisi);
         }
 
+        /// <summary>
+        /// Formdaki "fiyat özeti" için hesabın dökümünü verir (kaydetmez).
+        /// Tarihler geçersizse IsKuraliException fırlatır.
+        /// </summary>
+        public FiyatOzeti FiyatOzetiHesapla(int aracId, DateTime baslangic, DateTime bitis)
+        {
+            TarihleriKontrolEt(baslangic, bitis);
+            Arac arac = AraciKategorisiyleGetir(aracId);
+
+            var gecici = new Kiralama { BaslangicTarihi = baslangic.Date, BitisTarihi = bitis.Date };
+            IFiyatHesaplayici hesaplayici = FiyatHesaplayiciFabrikasi.Olustur(arac.Kategori);
+            return hesaplayici.OzetHesapla(arac.GunlukUcret, gecici.GunSayisi);
+        }
+
         private static decimal UcretHesapla(Arac arac, int gunSayisi)
         {
             // Çok biçimlilik: fabrika kategoriye göre farklı bir sınıf döndürür,

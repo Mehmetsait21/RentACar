@@ -23,7 +23,13 @@ namespace RentACar.Business.FiyatHesaplama
         public abstract string Aciklama { get; }
 
         // virtual: istenirse bir alt sınıf hesaplamanın tamamını değiştirebilir (override)
+        // Toplam tutar, dökümle aynı hesaptan çıkar; böylece ekrandaki özet ile kaydedilen ücret hiç ayrışmaz
         public virtual decimal Hesapla(decimal gunlukUcret, int gunSayisi)
+        {
+            return OzetHesapla(gunlukUcret, gunSayisi).Toplam;
+        }
+
+        public virtual FiyatOzeti OzetHesapla(decimal gunlukUcret, int gunSayisi)
         {
             if (gunlukUcret <= 0)
                 throw new ArgumentException("Günlük ücret 0'dan büyük olmalıdır.");
@@ -31,14 +37,25 @@ namespace RentACar.Business.FiyatHesaplama
                 throw new ArgumentException("Kiralama süresi en az 1 gün olmalıdır.");
 
             // 1) Kategoriye göre temel tutar
-            decimal tutar = gunlukUcret * gunSayisi * KategoriKatsayisi;
+            decimal araTutar = gunlukUcret * gunSayisi;
+            decimal tutar = araTutar * KategoriKatsayisi;
 
             // 2) Uzun dönem indirimi (kategori indiriminin üzerine eklenir)
-            if (gunSayisi > UzunDonemGunSiniri)
-                tutar -= tutar * UzunDonemIndirimOrani;
+            bool uzunDonem = gunSayisi > UzunDonemGunSiniri;
+            decimal uzunDonemIndirimi = uzunDonem ? tutar * UzunDonemIndirimOrani : 0;
 
-            // Kuruş hassasiyetine yuvarla
-            return Math.Round(tutar, 2);
+            return new FiyatOzeti
+            {
+                GunSayisi = gunSayisi,
+                GunlukUcret = gunlukUcret,
+                AraTutar = araTutar,
+                KategoriAciklama = Aciklama,
+                KategoriFarki = Math.Round(tutar - araTutar, 2),
+                UzunDonemUygulandi = uzunDonem,
+                UzunDonemIndirimi = Math.Round(uzunDonemIndirimi, 2),
+                // Kuruş hassasiyetine yuvarla
+                Toplam = Math.Round(tutar - uzunDonemIndirimi, 2)
+            };
         }
 
         public virtual decimal GecikmeUcretiHesapla(decimal gunlukUcret, int gecikmeGunu)

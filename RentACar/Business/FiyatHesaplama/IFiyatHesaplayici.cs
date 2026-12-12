@@ -13,6 +13,9 @@ namespace RentACar.Business.FiyatHesaplama
         /// <summary>Kiralama süresinin toplam ücretini hesaplar.</summary>
         decimal Hesapla(decimal gunlukUcret, int gunSayisi);
 
+        /// <summary>Hesabın dökümünü verir (kategori farkı, uzun dönem indirimi, toplam).</summary>
+        FiyatOzeti OzetHesapla(decimal gunlukUcret, int gunSayisi);
+
         /// <summary>Geç teslimde alınacak ek ücreti hesaplar.</summary>
         decimal GecikmeUcretiHesapla(decimal gunlukUcret, int gecikmeGunu);
     }
