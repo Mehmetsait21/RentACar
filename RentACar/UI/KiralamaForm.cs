@@ -347,6 +347,7 @@ namespace RentACar.UI
                 _aracEdit.EditValue = null;
                 SecimListeleriniYukle();
                 ListeyiYenile();
+                FormBildirici.KiralamaDegistiBildir();   // açık Araç formu da yenilensin
                 OzetiGuncelle();
 
                 FormYardimci.BilgiGoster(
@@ -389,6 +390,7 @@ namespace RentACar.UI
                 // Araç tekrar müsait oldu: listeler yenilenir
                 SecimListeleriniYukle();
                 ListeyiYenile();
+                FormBildirici.KiralamaDegistiBildir();   // açık Araç formu da yenilensin
                 OzetiGuncelle();
                 FormYardimci.BilgiGoster("Kiralama iptal edildi.");
             }

@@ -75,6 +75,34 @@ namespace RentACar.UI
                 KategorileriYukle();
                 _gorunum.RefreshData();
             };
+
+            // Kiralama başlatılınca/iptal edilince araç durumu (Kirada/Müsait) hemen yenilensin.
+            // Form kapanınca abonelik kaldırılır; yoksa kapalı form bellekte kalır.
+            FormBildirici.KiralamaDegisti += KiralamaDegisti;
+            FormClosed += (s, e) => FormBildirici.KiralamaDegisti -= KiralamaDegisti;
+        }
+
+        // Kiralama formundan gelen "değişti" duyurusu
+        private void KiralamaDegisti()
+        {
+            if (_seciliId != null)
+            {
+                // Seçili araç korunur; paneldeki kilit (kirada ise düzenlenemez) de güncellenir
+                ListeyiYenile(_seciliId);
+                return;
+            }
+
+            // Yeni kayıt modunda panelde yazılanlar silinmesin: sadece liste yenilenir
+            try
+            {
+                _grid.DataSource = _aracServisi.Listele();
+                GridYardimci.SutunlariSigdir(_gorunum);
+                _gorunum.FocusedRowHandle = GridControl.InvalidRowHandle;
+            }
+            catch (Exception ex)
+            {
+                HataGoster("Araçlar yenilenirken bir hata oluştu:\n" + ex.Message);
+            }
         }
 
         private void GridiOlustur()
