@@ -106,12 +106,15 @@
     </div>
 
     @* Çerez bilgilendirme bandı *@
+    @if (Context.Request.Cookies["cerezBilgisi"] != "1")
+    {
     <div class="cerez-bandi" id="cerezBandi" hidden role="dialog" aria-label="Çerez bilgilendirmesi">
-        <p>Bu demo site, düzgün çalışması için yalnızca gerekli çerezleri ve tarayıcı depolamasını kullanır; sizi izlemez, reklam çerezi kullanmaz.</p>
+        <p>Bu demo site, bu bilgilendirmeyi bir daha göstermemek için yalnızca tek bir çerez kullanır; sizi izlemez, reklam çerezi kullanmaz.</p>
         <div class="d-flex gap-2 flex-shrink-0">
             <button type="button" class="btn btn-altin btn-sm" id="cerezKabul">Anladım</button>
         </div>
     </div>
+    }
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

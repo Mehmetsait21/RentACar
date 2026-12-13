@@ -75,16 +75,33 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ayarla(false); });
 })();
 
-// Çerez bilgilendirme bandı: "Anladım" denince tarayıcıda hatırlanır, bir daha çıkmaz
+
+// Sabit menünün yüksekliğini ölçer; hero ve sayfa başlıkları bu kadar boşlukla başlar (içerik menünün altında kalmaz)
+(function () {
+    const menu = document.getElementById('ustMenu');
+    if (!menu) return;
+    const olc = () => document.documentElement.style.setProperty('--menu-h', menu.offsetHeight + 'px');
+    olc();
+    window.addEventListener('resize', olc);
+    window.addEventListener('load', olc);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(olc);   // yazı tipi yüklenince menü yüksekliği değişebilir
+    menu.addEventListener('shown.bs.collapse', olc);
+    menu.addEventListener('hidden.bs.collapse', olc);
+})();
+
+// Çerez bilgilendirme bandı: "Anladım" denince 1 yıl geçerli bir çerez yazılır; sunucu bu çerezi görünce bandı hiç göndermez
 (function () {
     const bant = document.getElementById('cerezBandi');
     const kabul = document.getElementById('cerezKabul');
     if (!bant || !kabul) return;
+
     let goruldu = false;
-    try { goruldu = localStorage.getItem('cerezBilgisi') === '1'; } catch (e) { /* depolama kapalıysa bant gösterilir */ }
+    try { goruldu = localStorage.getItem('cerezBilgisi') === '1'; } catch (e) { /* depolama kapalıysa çereze güvenilir */ }
     bant.hidden = goruldu;
+
     kabul.addEventListener('click', () => {
         bant.hidden = true;
+        document.cookie = 'cerezBilgisi=1; max-age=31536000; path=/; SameSite=Lax';
         try { localStorage.setItem('cerezBilgisi', '1'); } catch (e) { /* önemli değil */ }
     });
 })();

@@ -77,7 +77,8 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.01em; }
     min-height: 100vh;
     display: flex;
     align-items: center;
-    padding: 9rem 0 4rem;
+    /* Sabit menünün yüksekliği (JS --menu-h değişkenini ölçerek ayarlar) + rahat boşluk: üstteki küçük yazı menünün altında kalmaz */
+    padding: calc(var(--menu-h, 7rem) + 3rem) 0 4rem;
     background:
         radial-gradient(900px 500px at 78% 15%, rgba(201, 164, 92, .22), transparent 60%),
         radial-gradient(700px 500px at 5% 95%, rgba(60, 90, 160, .22), transparent 60%),
@@ -110,11 +111,11 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.01em; }
 }
 .hizli-arama input:focus, .hizli-arama select:focus { outline: none; border-color: var(--altin); box-shadow: 0 0 0 .2rem rgba(201, 164, 92, .2); }
 @media (max-width: 991px) { .hizli-arama { grid-template-columns: 1fr 1fr; } .hizli-arama .btn { grid-column: 1 / -1; } }
-@media (max-width: 575px) { .hizli-arama { grid-template-columns: 1fr; } .hero { padding-top: 7.5rem; } }
+@media (max-width: 575px) { .hizli-arama { grid-template-columns: 1fr; } }
 
 /* ---- Alt sayfa başlığı ---- */
 .sayfa-baslik {
-    padding: 8rem 0 3rem;
+    padding: calc(var(--menu-h, 7rem) + 2.5rem) 0 3rem;
     background:
         radial-gradient(600px 300px at 85% 0%, rgba(201, 164, 92, .18), transparent 60%),
         linear-gradient(160deg, #05070d, #111a30);
