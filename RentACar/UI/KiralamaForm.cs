@@ -59,6 +59,12 @@ namespace RentACar.UI
         private GridView _odemeGorunum = null!;
         private int? _odemeKiralamaId;    // ödeme alanları hangi kiralama için doldurulmuş
 
+        // Panel grupları: kiralama seçilince üstteki gruplar daralır, ödeme/teslim bölümü görünür
+        private LayoutControlGroup _yeniGrup = null!, _ozetGrup = null!, _secimGrup = null!, _odemeGrubu = null!, _teslimGrubu = null!;
+        private LayoutControlItem _ipucuOgesi = null!, _iptalOgesi = null!;
+        private LabelControl _ipucuYazisi = null!;
+        private bool? _oncekiSecili;
+
         // Araç seçim listesindeki satır: plaka + marka model tek yazıda görünür
         private sealed record AracSecenegi(int Id, string Gosterim, string Kategori, decimal GunlukUcret);
 
@@ -244,6 +250,15 @@ namespace RentACar.UI
             FormYardimci.DugmeyiOneCikar(_baslatDugme);
             _iptalDugme = FormYardimci.Dugme("Seçili Kiralamayı İptal Et", Simgeler.Iptal, KiralamaIptalEt);
 
+            _ipucuYazisi = new LabelControl
+            {
+                AllowHtmlString = true,
+                AutoSizeMode = LabelAutoSizeMode.None,
+                Appearance = { TextOptions = { WordWrap = WordWrap.Wrap } },
+                Text = "<color=gray>Ödeme ve teslim için listeden bir kiralama seçin</color>"
+            };
+            _ipucuYazisi.Appearance.Font = new Font(_ipucuYazisi.Font.FontFamily, 11F, FontStyle.Bold);
+
             // Teslim alma: tarih, dönüş kilometresi ve gecikme önizlemesi
             _teslimTarihEdit = new DateEdit { DateTime = DateTime.Today };
             _teslimTarihEdit.Properties.Mask.EditMask = "dd.MM.yyyy";
@@ -290,14 +305,14 @@ namespace RentACar.UI
             _panel.BeginUpdate();
             try
             {
-                var yeniGrup = _panel.AddGroup("Yeni Kiralama");
-                yeniGrup.AddItem("Müşteri", _musteriEdit);
-                yeniGrup.AddItem("Araç", _aracEdit);
-                yeniGrup.AddItem("Başlangıç", _baslangicEdit);
-                yeniGrup.AddItem("Bitiş", _bitisEdit);
+                _yeniGrup = _panel.AddGroup("Yeni Kiralama");
+                _yeniGrup.AddItem("Müşteri", _musteriEdit);
+                _yeniGrup.AddItem("Araç", _aracEdit);
+                _yeniGrup.AddItem("Başlangıç", _baslangicEdit);
+                _yeniGrup.AddItem("Bitiş", _bitisEdit);
 
-                var ozetGrup = _panel.AddGroup("Fiyat Özeti");
-                var ozetOgesi = ozetGrup.AddItem(string.Empty, _ozetYazisi);
+                _ozetGrup = _panel.AddGroup("Fiyat Özeti");
+                var ozetOgesi = _ozetGrup.AddItem(string.Empty, _ozetYazisi);
                 ozetOgesi.TextVisible = false;
                 // Özet satırlarının rahat sığması için yeterli yükseklik
                 ozetOgesi.SizeConstraintsType = SizeConstraintsType.Custom;
@@ -306,31 +321,39 @@ namespace RentACar.UI
 
                 _panel.AddItem(string.Empty, _baslatDugme).TextVisible = false;
 
-                var secimGrup = _panel.AddGroup("Listeden Seçilen Kiralama");
-                secimGrup.AddItem("Teslim Tarihi", _teslimTarihEdit);
-                secimGrup.AddItem("Dönüş Km", _kilometreEdit);
-                var teslimOzetOgesi = secimGrup.AddItem(string.Empty, _teslimOzet);
-                teslimOzetOgesi.TextVisible = false;
-                teslimOzetOgesi.SizeConstraintsType = SizeConstraintsType.Custom;
-                teslimOzetOgesi.MinSize = new Size(0, 60);
-                teslimOzetOgesi.MaxSize = new Size(0, 0);
-                secimGrup.AddItem(string.Empty, _teslimDugme).TextVisible = false;
+                // Seçili kiralama bölümü: kiralama seçilmemişken sadece ipucu yazısı görünür
+                _secimGrup = _panel.AddGroup("Listeden Seçilen Kiralama");
+                _ipucuOgesi = _secimGrup.AddItem(string.Empty, _ipucuYazisi);
+                _ipucuOgesi.TextVisible = false;
 
-                var tutarOgesi = secimGrup.AddItem(string.Empty, _tutarOzet);
+                // Ödeme bölümü üstte: seçince ilk bunu görürsün
+                _odemeGrubu = _secimGrup.AddGroup("Ödeme");
+                var tutarOgesi = _odemeGrubu.AddItem(string.Empty, _tutarOzet);
                 tutarOgesi.TextVisible = false;
                 tutarOgesi.SizeConstraintsType = SizeConstraintsType.Custom;
                 tutarOgesi.MinSize = new Size(0, 70);
                 tutarOgesi.MaxSize = new Size(0, 0);
-                secimGrup.AddItem("Ödeme Tutarı", _odemeTutarEdit);
-                secimGrup.AddItem("Ödeme Tipi", _odemeTipiEdit);
-                secimGrup.AddItem(string.Empty, _odemeDugme).TextVisible = false;
-                var odemeListeOgesi = secimGrup.AddItem("Ödemeler", _odemeGrid);
+                _odemeGrubu.AddItem("Ödeme Tutarı", _odemeTutarEdit);
+                _odemeGrubu.AddItem("Ödeme Tipi", _odemeTipiEdit);
+                _odemeGrubu.AddItem(string.Empty, _odemeDugme).TextVisible = false;
+                var odemeListeOgesi = _odemeGrubu.AddItem("Ödemeler", _odemeGrid);
                 odemeListeOgesi.TextLocation = DevExpress.Utils.Locations.Top;
                 odemeListeOgesi.SizeConstraintsType = SizeConstraintsType.Custom;
-                odemeListeOgesi.MinSize = new Size(0, 130);
+                odemeListeOgesi.MinSize = new Size(0, 110);
                 odemeListeOgesi.MaxSize = new Size(0, 0);
 
-                secimGrup.AddItem(string.Empty, _iptalDugme).TextVisible = false;
+                _teslimGrubu = _secimGrup.AddGroup("Teslim Alma");
+                _teslimGrubu.AddItem("Teslim Tarihi", _teslimTarihEdit);
+                _teslimGrubu.AddItem("Dönüş Km", _kilometreEdit);
+                var teslimOzetOgesi = _teslimGrubu.AddItem(string.Empty, _teslimOzet);
+                teslimOzetOgesi.TextVisible = false;
+                teslimOzetOgesi.SizeConstraintsType = SizeConstraintsType.Custom;
+                teslimOzetOgesi.MinSize = new Size(0, 60);
+                teslimOzetOgesi.MaxSize = new Size(0, 0);
+                _teslimGrubu.AddItem(string.Empty, _teslimDugme).TextVisible = false;
+
+                _iptalOgesi = _secimGrup.AddItem(string.Empty, _iptalDugme);
+                _iptalOgesi.TextVisible = false;
 
                 // Artan boşluk grupların arasına değil, panelin en altına gitsin
                 _panel.Root.AddItem(new EmptySpaceItem());
@@ -634,6 +657,21 @@ namespace RentACar.UI
             var kiralama = _gorunum.GetFocusedRow() as Kiralama;
             bool aktif = kiralama is { Durum: KiralamaDurumu.Aktif };
             bool teslimEdilebilir = aktif && kiralama!.BaslangicTarihi.Date <= DateTime.Today;
+
+            // Seçim durumu değişince paneli düzenle: kiralama seçiliyse "Yeni Kiralama" ve "Fiyat Özeti"
+            // daralır, ödeme/teslim bölümü kaydırmadan görünür; seçim yoksa ipucu yazısı çıkar.
+            // (Daralan gruplar başlıktaki okla yeniden açılabilir.)
+            bool secili = kiralama != null;
+            _ipucuOgesi.Visibility = secili ? DevExpress.XtraLayout.Utils.LayoutVisibility.Never : DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+            _odemeGrubu.Visibility = _teslimGrubu.Visibility = _iptalOgesi.Visibility = secili
+                ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always
+                : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            if (_oncekiSecili != secili)
+            {
+                _yeniGrup.ExpandButtonVisible = _ozetGrup.ExpandButtonVisible = true;
+                _yeniGrup.Expanded = _ozetGrup.Expanded = !secili;
+                _oncekiSecili = secili;
+            }
 
             _iptalDugme.Enabled = aktif;
             OdemePaneliniGuncelle(kiralama, varsayilanTutarYaz: false);
