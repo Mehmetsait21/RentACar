@@ -5,6 +5,7 @@
     ViewData["Title"] = $"{a.Marka} {a.Model}";
     string bugun = DateTime.Today.ToString("yyyy-MM-dd");
     string? foto = Bicim.GorselYolu(a);
+    var (koltuk, bagaj) = Bicim.KoltukBagaj(a.Kategori.Ad);
 }
 
 <section class="sayfa-baslik">
@@ -16,24 +17,62 @@
 </section>
 
 <div class="container py-5">
+    <div class="demo-not"><strong>Bu bir demo sitedir.</strong> Rezervasyon talebi göndermek gerçek bir kiralama oluşturmaz; bilgileriniz kaydedilmez.</div>
+
+    @if (Model.OnayMesaji != null)
+    {
+        <div class="alert alert-success onay-mesaj" role="status">@Model.OnayMesaji</div>
+    }
+
     <div class="row g-4">
         <div class="col-lg-7 belir">
             <div class="detay-gorsel @Bicim.KategoriRengi(a.Kategori.Ad)">
                 <span class="durum-rozet @Bicim.DurumSinifi(a.Durum)">@Bicim.DurumYazisi(a.Durum)</span>
-                @if (foto != null) { <img class="arac-foto" src="@foto" alt="@a.Marka @a.Model veya benzeri" /> } else {
-                <svg class="arac-silüet" viewBox="0 0 120 48" aria-hidden="true">
-                    <path d="M12 34c0-5 2-8 7-9l9-11c2-3 5-4 9-4h32c4 0 7 1 9 4l9 11c6 1 9 4 9 9v4c0 2-1 3-3 3h-6a8 8 0 0 1-16 0H41a8 8 0 0 1-16 0h-8c-3 0-5-1-5-3zm24-10h20V14h-9c-3 0-4 1-6 3zm28 0h20l-7-8c-2-2-4-2-6-2h-7z" fill="currentColor"/>
-                    <circle cx="33" cy="41" r="5" fill="#0B0F19"/><circle cx="87" cy="41" r="5" fill="#0B0F19"/>
-                </svg> }
+                @if (foto != null)
+                {
+                    <img class="arac-foto" src="@foto" alt="@a.Marka @a.Model veya benzeri" />
+                }
+                else
+                {
+                    <svg class="arac-silüet" viewBox="0 0 120 48" aria-hidden="true">
+                        <path d="M12 34c0-5 2-8 7-9l9-11c2-3 5-4 9-4h32c4 0 7 1 9 4l9 11c6 1 9 4 9 9v4c0 2-1 3-3 3h-6a8 8 0 0 1-16 0H41a8 8 0 0 1-16 0h-8c-3 0-5-1-5-3zm24-10h20V14h-9c-3 0-4 1-6 3zm28 0h20l-7-8c-2-2-4-2-6-2h-7z" fill="currentColor"/>
+                        <circle cx="33" cy="41" r="5" fill="#0B0F19"/><circle cx="87" cy="41" r="5" fill="#0B0F19"/>
+                    </svg>
+                }
             </div>
+            <p class="foto-not">Görsel temsilidir; kiralanan araç aynı segmentten benzer bir model olabilir.</p>
 
             <div class="ozellik-izgara">
                 <div><span>Kategori</span><strong>@a.Kategori.Ad</strong></div>
                 <div><span>Model yılı</span><strong>@a.Yil</strong></div>
                 <div><span><partial name="_Ikon" model='"yakit"' /> Yakıt</span><strong>@a.YakitTipi</strong></div>
                 <div><span><partial name="_Ikon" model='"vites"' /> Vites</span><strong>@a.VitesTipi</strong></div>
+                <div><span><partial name="_Ikon" model='"koltuk"' /> Koltuk</span><strong>@koltuk kişilik</strong></div>
+                <div><span><partial name="_Ikon" model='"bagaj"' /> Bagaj</span><strong>@bagaj litre</strong></div>
                 <div><span>Kilometre</span><strong>@a.Kilometre.ToString("N0") km</strong></div>
                 <div><span>Günlük ücret</span><strong>@Bicim.Para(a.GunlukUcret)</strong></div>
+            </div>
+
+            @if (Model.AlisSubesi != null)
+            {
+                <div class="rez-ozet mt-4">
+                    <div><span>Alış</span><strong>@Model.AlisSubesi.Ad</strong><small>@Model.AlisSaati</small></div>
+                    <div class="ok">&rarr;</div>
+                    <div><span>Dönüş</span><strong>@(Model.DonusSubesi?.Ad ?? Model.AlisSubesi.Ad)</strong><small>@Model.DonusSaati</small></div>
+                    @if (Model.SurucuYasi.HasValue) { <div><span>Sürücü yaşı</span><strong>@Model.SurucuYasi</strong></div> }
+                </div>
+            }
+
+            <h2 class="ek-baslik">Ek hizmetler</h2>
+            <div class="ek-hizmetler" id="ekHizmetler">
+                @foreach (var h in Model.EkHizmetler)
+                {
+                    <label class="ek-hizmet">
+                        <input type="checkbox" value="@h.Id" data-hizmet />
+                        <span class="ek-metin"><strong>@h.Ad</strong><small>@h.Aciklama</small></span>
+                        <span class="ek-fiyat">@Bicim.Para(h.GunlukUcret)<small>/gün</small></span>
+                    </label>
+                }
             </div>
         </div>
 
@@ -61,10 +100,43 @@
                         <div><dt>Ara tutar</dt><dd id="oAra"></dd></div>
                         <div><dt>Kategori (<span id="oKatAciklama"></span>)</dt><dd id="oKat"></dd></div>
                         <div><dt>Uzun dönem indirimi</dt><dd id="oUzun"></dd></div>
+                        <div class="ara-toplam"><dt>Araç ücreti</dt><dd id="oArac"></dd></div>
                     </dl>
+                    <dl class="ozet-liste" id="oHizmetler"></dl>
                     <div class="toplam-kutu"><span>Toplam</span><strong id="oToplam"></strong></div>
                 </div>
             </div>
+
+            @* ---------- REZERVASYON TALEBİ (DEMO) ---------- *@
+            <form method="post" asp-page-handler="Talep" asp-route-id="@a.Id" class="rezerv-kutu mt-4" id="talepForm" novalidate>
+                <h2>Rezervasyon talebi gönder</h2>
+                <input type="hidden" asp-for="AlisSube" />
+                <input type="hidden" asp-for="DonusSube" />
+                <input type="hidden" asp-for="AlisSaati" />
+                <input type="hidden" asp-for="DonusSaati" />
+                <input type="hidden" asp-for="SurucuYasi" />
+                <input type="hidden" asp-for="Baslangic" id="tBas" value="@Model.Baslangic?.ToString("yyyy-MM-dd")" />
+                <input type="hidden" asp-for="Bitis" id="tBit" value="@Model.Bitis?.ToString("yyyy-MM-dd")" />
+                <input type="hidden" asp-for="Hizmetler" id="tHizmetler" />
+
+                <div class="mb-3">
+                    <label class="etiket-kucuk" asp-for="Talep.AdSoyad">Ad soyad</label>
+                    <input asp-for="Talep.AdSoyad" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="Talep.AdSoyad" class="hata-yazi"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="etiket-kucuk" asp-for="Talep.Telefon">Telefon</label>
+                    <input asp-for="Talep.Telefon" class="form-control" type="tel" autocomplete="tel" placeholder="05XX XXX XX XX" />
+                    <span asp-validation-for="Talep.Telefon" class="hata-yazi"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="etiket-kucuk" asp-for="Talep.Eposta">E-posta</label>
+                    <input asp-for="Talep.Eposta" class="form-control" type="email" autocomplete="email" />
+                    <span asp-validation-for="Talep.Eposta" class="hata-yazi"></span>
+                </div>
+                <div class="d-grid"><button type="submit" class="btn btn-altin btn-lg">Rezervasyon Talebi Gönder</button></div>
+                <p class="demo-alt">Bu bir demo sitedir; gönderdiğiniz bilgiler kaydedilmez ve kimseye iletilmez.</p>
+            </form>
         </div>
     </div>
 </div>
@@ -77,14 +149,25 @@
     const ozet = document.getElementById('fiyatOzet');
     const hata = document.getElementById('fiyatHata');
     const musaitlik = document.getElementById('musaitlik');
+    const hizmetKutulari = document.querySelectorAll('[data-hizmet]');
     const $ = (id) => document.getElementById(id);
     let sayac = 0;
 
-    // Tarih değişince sunucudan fiyat özetini alır ve sayfayı yenilemeden günceller
+    const secilenHizmetler = () => Array.from(hizmetKutulari).filter(k => k.checked).map(k => k.value).join(',');
+
+    // Talep formundaki gizli alanlar, ekrandaki seçimle aynı tutulur
+    function formuGuncelle() {
+        $('tBas').value = bas.value;
+        $('tBit').value = bit.value;
+        $('tHizmetler').value = secilenHizmetler();
+    }
+
+    // Tarih veya ek hizmet değişince sunucudan fiyat özetini alır, sayfayı yenilemeden günceller
     async function hesapla() {
+        formuGuncelle();
         if (!bas.value || !bit.value) return;
         const benim = ++sayac;   // eski yanıt yenisinin üstüne yazmasın
-        const url = `${location.pathname}?handler=Fiyat&baslangic=${bas.value}&bitis=${bit.value}`;
+        const url = `${location.pathname}?handler=Fiyat&baslangic=${bas.value}&bitis=${bit.value}&hizmetler=${encodeURIComponent(secilenHizmetler())}`;
         try {
             const yanit = await fetch(url, { headers: { 'Accept': 'application/json' } });
             const veri = await yanit.json();
@@ -104,6 +187,19 @@
             $('oKat').className = veri.kategoriIndirim ? 'yesil' : '';
             $('oUzun').textContent = veri.uzunDonem;
             $('oUzun').className = veri.uzunDonemVar ? 'yesil' : 'soluk';
+            $('oArac').textContent = veri.aracToplam;
+
+            // Ek hizmet satırları (metin olarak eklenir; HTML olarak yorumlanmaz)
+            const kap = $('oHizmetler');
+            kap.replaceChildren();
+            veri.hizmetSatirlari.forEach(s => {
+                const satir = document.createElement('div');
+                const dt = document.createElement('dt'); dt.textContent = `${s.ad} (${s.detay})`;
+                const dd = document.createElement('dd'); dd.textContent = s.tutar;
+                satir.append(dt, dd);
+                kap.append(satir);
+            });
+
             $('oToplam').textContent = veri.toplam;
             ozet.hidden = false;
 
@@ -120,7 +216,12 @@
 
     bas.addEventListener('change', hesapla);
     bit.addEventListener('change', hesapla);
+    hizmetKutulari.forEach(k => k.addEventListener('change', hesapla));
     hesapla();
+
+    // Onay mesajı varsa görünür olsun
+    const onay = document.querySelector('.onay-mesaj');
+    if (onay) onay.scrollIntoView({ behavior: 'smooth', block: 'center' });
 })();
 </script>
 }

@@ -277,3 +277,22 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.01em; }
 .sirala-secim { width: auto; min-width: 12rem; }
 .arac-ozellik { flex-wrap: wrap; gap: .6rem 1.1rem; }
 @media (max-width: 991px) { .filtre-panel { position: static; } }
+
+/* ---- Araç detay: ek hizmetler, demo notu, talep formu ---- */
+.demo-not { background: rgba(201,164,92,.1); border: 1px dashed rgba(201,164,92,.6); color: #f3e3bd; border-radius: .8rem; padding: .8rem 1.1rem; margin-bottom: 1.5rem; font-size: .92rem; }
+.demo-alt { color: var(--soluk); font-size: .78rem; margin: .9rem 0 0; text-align: center; }
+.foto-not { color: var(--soluk); font-size: .78rem; margin: .6rem 0 0; }
+.ek-baslik { font-size: 1.2rem; margin: 2rem 0 1rem; }
+.ek-hizmetler { display: grid; gap: .8rem; }
+.ek-hizmet { display: flex; align-items: center; gap: 1rem; background: var(--kart); border: 1px solid var(--cizgi); border-radius: .9rem; padding: .9rem 1.1rem; cursor: pointer; transition: border-color .2s, background .2s; }
+.ek-hizmet:hover { border-color: rgba(201,164,92,.5); }
+.ek-hizmet:has(input:checked) { border-color: var(--altin); background: rgba(201,164,92,.09); }
+.ek-hizmet input { accent-color: var(--altin); width: 1.15rem; height: 1.15rem; flex: none; }
+.ek-metin { flex: 1; }
+.ek-metin strong { display: block; }
+.ek-metin small { color: var(--soluk); }
+.ek-fiyat { font-weight: 700; color: var(--altin); white-space: nowrap; }
+.ek-fiyat small { color: var(--soluk); font-weight: 500; }
+.hata-yazi { display: block; color: #f87171; font-size: .8rem; margin-top: .3rem; }
+.ozet-liste .ara-toplam { font-weight: 700; }
+.onay-mesaj { border-radius: .8rem; }

@@ -13,6 +13,7 @@ namespace RentACar.Web.Veri
         private readonly ILogger<VeriDeposu> _log;
 
         public IReadOnlyList<Sube> Subeler { get; }
+        public IReadOnlyList<EkHizmet> EkHizmetler { get; }
 
         public VeriDeposu(IWebHostEnvironment ortam, ILogger<VeriDeposu> log)
         {
@@ -20,6 +21,7 @@ namespace RentACar.Web.Veri
             _log = log;
 
             Subeler = Oku<Sube>("subeler.json");
+            EkHizmetler = Oku<EkHizmet>("ek-hizmetler.json");
         }
 
         public Sube? SubeBul(string? id) => Subeler.FirstOrDefault(s => s.Id == id);

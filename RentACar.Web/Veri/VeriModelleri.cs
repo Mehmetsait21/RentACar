@@ -4,4 +4,7 @@ namespace RentACar.Web.Veri
     // Veriler Data/*.json dosyalarından okunur.
 
     public sealed record Sube(string Id, string Ad, string Sehir, string Adres, string Telefon, string CalismaSaatleri);
+
+    /// <summary>Günlük ücretli ek hizmet (bebek koltuğu, tam kasko vb.).</summary>
+    public sealed record EkHizmet(string Id, string Ad, string Aciklama, decimal GunlukUcret);
 }
