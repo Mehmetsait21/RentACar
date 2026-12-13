@@ -1,7 +1,6 @@
 using System.Drawing;
 using System.Globalization;
 using DevExpress.XtraEditors;
-using DevExpress.XtraLayout;
 using RentACar.Business;
 
 namespace RentACar.UI
@@ -16,7 +15,7 @@ namespace RentACar.UI
 
         private readonly AnaSayfaServisi _servis = new();
 
-        private LayoutControl _yerlesim = null!;
+        private TableLayoutPanel _yerlesim = null!;
         private OzetKarti _toplamArac = null!;
         private OzetKarti _musait = null!;
         private OzetKarti _kirada = null!;
@@ -55,19 +54,19 @@ namespace RentACar.UI
             baslik.Appearance.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
             baslik.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
 
-            _yerlesim = new LayoutControl { Dock = DockStyle.Fill };
-            _yerlesim.BeginUpdate();
-            try
+            // Dış tablo: 2 satır, her biri yüksekliğin yarısı; pencere büyüyünce orantılı büyür
+            _yerlesim = new TableLayoutPanel
             {
-                // Her satır, kartları yan yana dizen kenarlıksız bir gruptur
-                SatirEkle(_toplamArac, _musait, _kirada, _bakimda);
-                SatirEkle(_aktifKiralama, _bugunTeslim, _tahsilat);
-                _yerlesim.Root.AddItem(new EmptySpaceItem());   // artan boşluk en alta gitsin
-            }
-            finally
-            {
-                _yerlesim.EndUpdate();
-            }
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                Padding = new Padding(12)
+            };
+            _yerlesim.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            _yerlesim.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            _yerlesim.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            _yerlesim.Controls.Add(SatirOlustur(_toplamArac, _musait, _kirada, _bakimda), 0, 0);   // üst satır: 4 sütun
+            _yerlesim.Controls.Add(SatirOlustur(_aktifKiralama, _bugunTeslim, _tahsilat), 0, 1);    // alt satır: 3 sütun
 
             // Fill olan önce, üste yaslanan başlık sonra eklenir
             Controls.Add(_yerlesim);
@@ -85,35 +84,28 @@ namespace RentACar.UI
             };
         }
 
-        private void SatirEkle(params OzetKarti[] kartlar)
+        /// <summary>
+        /// Kartları tek satırda eşit genişlikli sütunlara yerleştirir
+        /// (4 kart için her sütun %25, 3 kart için %33,3).
+        /// </summary>
+        private static TableLayoutPanel SatirOlustur(params OzetKarti[] kartlar)
         {
-            var satir = _yerlesim.Root.AddGroup();
-            satir.GroupBordersVisible = false;
-
-            // Tablo düzeni: her kart kendi sütununa girer ve sütunlar eşit yüzde alır,
-            // böylece satırdaki kartların genişliği her zaman aynı olur
-            satir.LayoutMode = DevExpress.XtraLayout.Utils.LayoutMode.Table;
-            satir.OptionsTableLayoutGroup.RowDefinitions.Add(
-                new DevExpress.XtraLayout.RowDefinition { SizeType = SizeType.AutoSize });
-            for (int i = 0; i < kartlar.Length; i++)
+            var satir = new TableLayoutPanel
             {
-                satir.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition
-                {
-                    SizeType = SizeType.Percent,
-                    Width = 100.0 / kartlar.Length
-                });
-            }
+                Dock = DockStyle.Fill,
+                ColumnCount = kartlar.Length,
+                RowCount = 1
+            };
+            satir.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             for (int i = 0; i < kartlar.Length; i++)
             {
-                var oge = new LayoutControlItem(_yerlesim, kartlar[i]) { TextVisible = false };
-                oge.SizeConstraintsType = SizeConstraintsType.Custom;
-                oge.MinSize = new Size(120, 130);
-                oge.MaxSize = new Size(0, 150);   // yükseklik sınırlı, genişlik serbest
-                oge.OptionsTableLayoutItem.ColumnIndex = i;
-                oge.OptionsTableLayoutItem.RowIndex = 0;
-                satir.AddItem(oge);
+                satir.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / kartlar.Length));
+                kartlar[i].Dock = DockStyle.Fill;
+                kartlar[i].Margin = new Padding(8);   // kartlar arası boşluk
+                satir.Controls.Add(kartlar[i], i, 0);
             }
+            return satir;
         }
 
         /// <summary>Rakamları servisten alıp kartlara yazar.</summary>
