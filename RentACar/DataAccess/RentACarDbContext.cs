@@ -73,6 +73,8 @@ namespace RentACar.DataAccess
             {
                 e.Property(k => k.Durum).HasConversion<string>();
                 e.Ignore(k => k.GunSayisi);                    // Hesaplanan alan
+                e.Ignore(k => k.OdenenTutar);                  // Hesaplanan alan
+                e.Ignore(k => k.KalanBorc);                    // Hesaplanan alan
 
                 // Kiralama geçmişi olan araç/müşteri silinemez
                 e.HasOne(k => k.Arac)

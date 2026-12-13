@@ -32,7 +32,7 @@ namespace RentACar.Business
         /// <summary>Tüm kiralamalar, araç ve müşteri bilgileriyle, en yeniden eskiye.</summary>
         public List<Kiralama> Listele()
         {
-            return _kiralamaRepo.GetAll(k => k.Arac, k => k.Musteri)
+            return _kiralamaRepo.GetAll(k => k.Arac, k => k.Musteri, k => k.Odemeler)
                 .OrderByDescending(k => k.BaslangicTarihi)
                 .ToList();
         }

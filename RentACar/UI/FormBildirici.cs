@@ -6,9 +6,14 @@ namespace RentACar.UI
     /// </summary>
     public static class FormBildirici
     {
-        /// <summary>Kiralama başlatıldığında veya iptal edildiğinde tetiklenir (araç durumu değişmiştir).</summary>
+        /// <summary>Kiralama başlatıldığında, iptal edildiğinde veya teslim alındığında tetiklenir (araç durumu değişmiştir).</summary>
         public static event Action? KiralamaDegisti;
 
+        /// <summary>Bir kiralamaya ödeme alındığında tetiklenir (tahsilat tutarı değişmiştir).</summary>
+        public static event Action? OdemeDegisti;
+
         public static void KiralamaDegistiBildir() => KiralamaDegisti?.Invoke();
+
+        public static void OdemeDegistiBildir() => OdemeDegisti?.Invoke();
     }
 }

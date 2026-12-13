@@ -27,6 +27,7 @@ namespace RentACar.UI
         private readonly KiralamaServisi _kiralamaServisi = new();
         private readonly MusteriServisi _musteriServisi = new();
         private readonly AracServisi _aracServisi = new();
+        private readonly OdemeServisi _odemeServisi = new();
 
         // Liste
         private GridControl _grid = null!;
@@ -48,6 +49,15 @@ namespace RentACar.UI
         private LabelControl _teslimOzet = null!;
         private SimpleButton _teslimDugme = null!;
         private int? _teslimKiralamaId;   // alanların şu an hangi kiralama için doldurulduğu
+
+        // Ödeme alanları
+        private LabelControl _tutarOzet = null!;
+        private SpinEdit _odemeTutarEdit = null!;
+        private ImageComboBoxEdit _odemeTipiEdit = null!;
+        private SimpleButton _odemeDugme = null!;
+        private GridControl _odemeGrid = null!;
+        private GridView _odemeGorunum = null!;
+        private int? _odemeKiralamaId;    // ödeme alanları hangi kiralama için doldurulmuş
 
         // Araç seçim listesindeki satır: plaka + marka model tek yazıda görünür
         private sealed record AracSecenegi(int Id, string Gosterim, string Kategori, decimal GunlukUcret);
@@ -106,6 +116,8 @@ namespace RentACar.UI
             var bitisSutunu = FormYardimci.SutunEkle(_gorunum, "BitisTarihi", "Bitiş", 100);
             FormYardimci.SutunEkle(_gorunum, "GunSayisi", "Gün", 50);
             var ucretSutunu = FormYardimci.SutunEkle(_gorunum, "ToplamUcret", "Toplam Ücret", 120);
+            var odenenSutunu = FormYardimci.SutunEkle(_gorunum, "OdenenTutar", "Ödenen", 110);
+            var borcSutunu = FormYardimci.SutunEkle(_gorunum, "KalanBorc", "Kalan Borç", 110);
             var durumSutunu = FormYardimci.SutunEkle(_gorunum, "Durum", "Durum", 100);
 
             foreach (var tarih in new[] { baslangicSutunu, bitisSutunu })
@@ -113,8 +125,11 @@ namespace RentACar.UI
                 tarih.DisplayFormat.FormatType = FormatType.DateTime;
                 tarih.DisplayFormat.FormatString = "dd.MM.yyyy";
             }
-            ucretSutunu.DisplayFormat.FormatType = FormatType.Numeric;
-            ucretSutunu.DisplayFormat.FormatString = "#,##0.00 ₺";
+            foreach (var para in new[] { ucretSutunu, odenenSutunu, borcSutunu })
+            {
+                para.DisplayFormat.FormatType = FormatType.Numeric;
+                para.DisplayFormat.FormatString = "#,##0.00 ₺";
+            }
 
             // Durum Türkçe yazıyla görünsün
             var durumAyari = new DevExpress.XtraEditors.Repository.RepositoryItemImageComboBox
@@ -130,6 +145,44 @@ namespace RentACar.UI
             _gorunum.FocusedRowChanged += (s, e) => SecimPaneliniGuncelle();
             // Aktif kiralamalar vurgulu renkte görünsün
             _gorunum.RowStyle += GorunumRowStyle;
+            // Borcu olan satırlarda "Kalan Borç" hücresi kırmızı görünsün
+            _gorunum.RowCellStyle += BorcHucresiStili;
+        }
+
+        private void BorcHucresiStili(object? sender, RowCellStyleEventArgs e)
+        {
+            if (e.RowHandle < 0 || e.Column.FieldName != "KalanBorc") return;
+
+            if (_gorunum.GetRow(e.RowHandle) is Kiralama { KalanBorc: > 0 })
+            {
+                e.Appearance.ForeColor = Color.Red;
+                e.Appearance.Font = new Font(e.Appearance.Font, FontStyle.Bold);
+            }
+        }
+
+        // Seçili kiralamanın ödemelerini gösteren küçük, salt okunur liste
+        private void OdemeGridiniOlustur()
+        {
+            _odemeGrid = new GridControl();
+            _odemeGorunum = new GridView(_odemeGrid);
+            _odemeGrid.MainView = _odemeGorunum;
+            _odemeGrid.ViewCollection.Add(_odemeGorunum);
+
+            _odemeGorunum.OptionsBehavior.AutoPopulateColumns = false;
+            _odemeGorunum.OptionsBehavior.ReadOnly = true;
+            _odemeGorunum.OptionsBehavior.Editable = false;
+            _odemeGorunum.OptionsSelection.EnableAppearanceFocusedCell = false;
+            _odemeGorunum.OptionsView.ShowGroupPanel = false;
+            _odemeGorunum.OptionsView.ColumnAutoWidth = true;
+            _odemeGorunum.OptionsDetail.EnableMasterViewMode = false;
+
+            var tarihSutunu = FormYardimci.SutunEkle(_odemeGorunum, "OdemeTarihi", "Tarih", 110);
+            tarihSutunu.DisplayFormat.FormatType = FormatType.DateTime;
+            tarihSutunu.DisplayFormat.FormatString = "dd.MM.yyyy HH:mm";
+            var tutarSutunu = FormYardimci.SutunEkle(_odemeGorunum, "Tutar", "Tutar", 90);
+            tutarSutunu.DisplayFormat.FormatType = FormatType.Numeric;
+            tutarSutunu.DisplayFormat.FormatString = "#,##0.00 ₺";
+            FormYardimci.SutunEkle(_odemeGorunum, "OdemeTipi", "Tip", 60);
         }
 
         private void AracSutunuVerisi(object? sender, CustomColumnDataEventArgs e)
@@ -212,6 +265,28 @@ namespace RentACar.UI
             };
             _teslimDugme = FormYardimci.Dugme("Teslim Al", Simgeler.Baslat, TeslimAl);
 
+            // Ödeme: tutar özeti, ödeme tutarı/tipi ve kiralamanın ödeme listesi
+            _tutarOzet = new LabelControl
+            {
+                AllowHtmlString = true,
+                AutoSizeMode = LabelAutoSizeMode.None,
+                Appearance = { TextOptions = { WordWrap = WordWrap.Wrap } }
+            };
+            _odemeTutarEdit = new SpinEdit();
+            _odemeTutarEdit.Properties.MinValue = 0;
+            _odemeTutarEdit.Properties.MaxValue = 99999999;
+            _odemeTutarEdit.Properties.Increment = 100;
+            _odemeTutarEdit.Properties.Mask.EditMask = "n2";
+            _odemeTutarEdit.Properties.Mask.UseMaskAsDisplayFormat = true;
+
+            _odemeTipiEdit = new ImageComboBoxEdit();
+            _odemeTipiEdit.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
+            EnumYardimci.Doldur(_odemeTipiEdit.Properties, Enum.GetValues<OdemeTipi>(), EnumYardimci.Metin);
+            _odemeTipiEdit.EditValue = OdemeTipi.Nakit;
+
+            _odemeDugme = FormYardimci.Dugme("Ödeme Al", Simgeler.Ekle, OdemeAl);
+            OdemeGridiniOlustur();
+
             _panel.BeginUpdate();
             try
             {
@@ -240,6 +315,21 @@ namespace RentACar.UI
                 teslimOzetOgesi.MinSize = new Size(0, 60);
                 teslimOzetOgesi.MaxSize = new Size(0, 0);
                 secimGrup.AddItem(string.Empty, _teslimDugme).TextVisible = false;
+
+                var tutarOgesi = secimGrup.AddItem(string.Empty, _tutarOzet);
+                tutarOgesi.TextVisible = false;
+                tutarOgesi.SizeConstraintsType = SizeConstraintsType.Custom;
+                tutarOgesi.MinSize = new Size(0, 70);
+                tutarOgesi.MaxSize = new Size(0, 0);
+                secimGrup.AddItem("Ödeme Tutarı", _odemeTutarEdit);
+                secimGrup.AddItem("Ödeme Tipi", _odemeTipiEdit);
+                secimGrup.AddItem(string.Empty, _odemeDugme).TextVisible = false;
+                var odemeListeOgesi = secimGrup.AddItem("Ödemeler", _odemeGrid);
+                odemeListeOgesi.TextLocation = DevExpress.Utils.Locations.Top;
+                odemeListeOgesi.SizeConstraintsType = SizeConstraintsType.Custom;
+                odemeListeOgesi.MinSize = new Size(0, 130);
+                odemeListeOgesi.MaxSize = new Size(0, 0);
+
                 secimGrup.AddItem(string.Empty, _iptalDugme).TextVisible = false;
 
                 // Artan boşluk grupların arasına değil, panelin en altına gitsin
@@ -449,6 +539,90 @@ namespace RentACar.UI
             }
         }
 
+        // ---------------------------------------------------------------- Ödeme
+
+        /// <summary>
+        /// Seçili kiralamanın Toplam / Ödenen / Kalan Borç tutarlarını ve ödeme listesini gösterir.
+        /// Tutarlar OdemeServisi'nden alınır (borç hesabı iş katmanında yapılır).
+        /// </summary>
+        private void OdemePaneliniGuncelle(Kiralama? kiralama, bool varsayilanTutarYaz)
+        {
+            if (kiralama == null)
+            {
+                _odemeKiralamaId = null;
+                _odemeGrid.DataSource = null;
+                _tutarOzet.Text = "<color=gray>Ödeme için listeden bir kiralama seçin.</color>";
+                _odemeTutarEdit.Enabled = _odemeTipiEdit.Enabled = _odemeDugme.Enabled = false;
+                return;
+            }
+
+            try
+            {
+                decimal odenen = _odemeServisi.OdenenToplam(kiralama.Id);
+                decimal kalan = _odemeServisi.KalanBorcHesapla(kiralama.Id);
+                string kalanRenk = kalan > 0 ? "red" : "seagreen";
+
+                _tutarOzet.Text =
+                    $"Toplam: <b>{Para(kiralama.ToplamUcret)}</b><br>" +
+                    $"Ödenen: <b>{Para(odenen)}</b><br>" +
+                    $"Kalan Borç: <b><color={kalanRenk}>{Para(kalan)}</color></b>";
+                _odemeGrid.DataSource = _odemeServisi.Listele(kiralama.Id);
+
+                // Borç yoksa (veya iptal edilmişse) ödeme alınamaz
+                bool odemeAlinabilir = kalan > 0;
+                _odemeTutarEdit.Enabled = _odemeTipiEdit.Enabled = _odemeDugme.Enabled = odemeAlinabilir;
+
+                // Tutar kutusu sadece seçim değişince (veya ödeme alınınca) kalan borçla dolar
+                // (üst sınır önce ayarlanır; yoksa yeni değer eski sınıra göre kırpılır)
+                _odemeTutarEdit.Properties.MaxValue = Math.Max(kalan, 0.01m);   // borçtan fazlası yazılamaz
+                if (varsayilanTutarYaz || _odemeKiralamaId != kiralama.Id)
+                    _odemeTutarEdit.Value = kalan;
+                _odemeKiralamaId = kiralama.Id;
+            }
+            catch (Exception ex)
+            {
+                _tutarOzet.Text = "<color=red>Ödeme bilgileri yüklenemedi: " + ex.Message + "</color>";
+                _odemeTutarEdit.Enabled = _odemeTipiEdit.Enabled = _odemeDugme.Enabled = false;
+            }
+        }
+
+        private void OdemeAl()
+        {
+            if (_gorunum.GetFocusedRow() is not Kiralama kiralama)
+            {
+                FormYardimci.UyariGoster("Ödeme almak için listeden bir kiralama seçin.");
+                return;
+            }
+
+            try
+            {
+                if (_odemeTipiEdit.EditValue is not OdemeTipi odemeTipi)
+                    throw new IsKuraliException("Lütfen ödeme tipini seçin.");
+
+                Odeme odeme = _odemeServisi.OdemeEkle(kiralama.Id, _odemeTutarEdit.Value, odemeTipi);
+
+                // Grid (Ödenen / Kalan Borç) ve ödeme paneli yenilenir
+                ListeyiYenile();
+                OdemePaneliniGuncelle(_gorunum.GetFocusedRow() as Kiralama, varsayilanTutarYaz: true);
+                FormBildirici.OdemeDegistiBildir();   // Ana Sayfa'daki tahsilat güncellensin
+
+                FormYardimci.BilgiGoster($"{Para(odeme.Tutar)} tutarında ödeme ({EnumYardimci.Metin(odeme.OdemeTipi)}) alındı.");
+            }
+            catch (IsKuraliException ex)
+            {
+                // Ör. tutar kalan borçtan fazla, iptal edilmiş kiralama
+                FormYardimci.UyariGoster(ex.Message);
+            }
+            catch (ArgumentException ex)
+            {
+                FormYardimci.UyariGoster(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                FormYardimci.HataGoster("Ödeme alınırken beklenmeyen bir hata oluştu:\n" + ex.Message);
+            }
+        }
+
         // ---------------------------------------------------------------- Teslim alma
 
         /// <summary>
@@ -462,6 +636,7 @@ namespace RentACar.UI
             bool teslimEdilebilir = aktif && kiralama!.BaslangicTarihi.Date <= DateTime.Today;
 
             _iptalDugme.Enabled = aktif;
+            OdemePaneliniGuncelle(kiralama, varsayilanTutarYaz: false);
             _teslimTarihEdit.Enabled = _kilometreEdit.Enabled = _teslimDugme.Enabled = teslimEdilebilir;
 
             if (!teslimEdilebilir)
@@ -544,6 +719,7 @@ namespace RentACar.UI
 
                 // Kiralama tamamlandı, araç müsait oldu: listeler yenilenir
                 _teslimKiralamaId = null;
+                _odemeKiralamaId = null;   // gecikme ücreti toplamı değiştirdi: ödeme tutarı yeniden dolsun
                 SecimListeleriniYukle();
                 ListeyiYenile();
                 FormBildirici.KiralamaDegistiBildir();   // açık Araç formu da yenilensin

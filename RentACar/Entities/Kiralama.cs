@@ -67,6 +67,13 @@ namespace RentACar.Entities
         // Bu kiralamaya yapılan ödemeler (bir kiralamanın birden çok ödemesi olabilir)
         public List<Odeme> Odemeler { get; set; } = new List<Odeme>();
 
+        // Hesaplanan property'ler (tabloya yazılmaz): ödenen tutar ve kalan borç.
+        // Ödemeler yüklü olmalıdır (Listele bunları birlikte getirir).
+        public decimal OdenenTutar => Odemeler.Sum(o => o.Tutar);
+
+        // İptal edilmiş kiralamanın borcu yoktur; borç hiçbir zaman negatif olmaz
+        public decimal KalanBorc => Durum == KiralamaDurumu.Iptal ? 0 : Math.Max(0, ToplamUcret - OdenenTutar);
+
         // Hesaplanan property: kiralama kaç gün sürüyor (en az 1 gün)
         public int GunSayisi => Math.Max(1, (BitisTarihi.Date - BaslangicTarihi.Date).Days);
     }
