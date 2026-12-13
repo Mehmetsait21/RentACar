@@ -20,7 +20,12 @@ namespace RentACar.Business
         private readonly IRepository<Kiralama> _kiralamaRepo;
         private readonly IRepository<Odeme> _odemeRepo;
 
-        public AnaSayfaServisi()
+        public AnaSayfaServisi() : this(PaylasilanBaglam)
+        {
+        }
+
+        /// <summary>Verilen bağlamla çalışır (web: her istek kendi bağlamını kullanır).</summary>
+        public AnaSayfaServisi(RentACarDbContext context) : base(context)
         {
             _aracRepo = new Repository<Arac>(_context);
             _kiralamaRepo = new Repository<Kiralama>(_context);

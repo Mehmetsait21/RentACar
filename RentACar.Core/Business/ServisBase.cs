@@ -16,10 +16,13 @@ namespace RentACar.Business
         // hemen görünür, farklı bağlamlarda eski veri kalmaz.
         private static RentACarDbContext? _paylasilanContext;
 
+        /// <summary>Masaüstü uygulamasının ortak (tek) bağlamı. Web gibi çok kullanıcılı ortamlar bunu kullanmaz; her istek için kendi bağlamını verir.</summary>
+        protected static RentACarDbContext PaylasilanBaglam => _paylasilanContext ??= new RentACarDbContext();
+
         protected readonly RentACarDbContext _context;
 
         protected ServisBase()
-            : this(_paylasilanContext ??= new RentACarDbContext())
+            : this(PaylasilanBaglam)
         {
         }
 
