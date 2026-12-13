@@ -14,6 +14,9 @@ namespace RentACar.Web.Veri
 
         public IReadOnlyList<Sube> Subeler { get; }
         public IReadOnlyList<EkHizmet> EkHizmetler { get; }
+        public IReadOnlyList<Kampanya> Kampanyalar { get; }
+        public IReadOnlyList<Yorum> Yorumlar { get; }
+        public IReadOnlyList<SssOgesi> Sss { get; }
 
         public VeriDeposu(IWebHostEnvironment ortam, ILogger<VeriDeposu> log)
         {
@@ -22,9 +25,14 @@ namespace RentACar.Web.Veri
 
             Subeler = Oku<Sube>("subeler.json");
             EkHizmetler = Oku<EkHizmet>("ek-hizmetler.json");
+            Kampanyalar = Oku<Kampanya>("kampanyalar.json");
+            Yorumlar = Oku<Yorum>("yorumlar.json");
+            Sss = Oku<SssOgesi>("sss.json");
         }
 
         public Sube? SubeBul(string? id) => Subeler.FirstOrDefault(s => s.Id == id);
+
+        public Kampanya? KampanyaBul(string? id) => Kampanyalar.FirstOrDefault(k => k.Id == id);
 
         private List<T> Oku<T>(string dosyaAdi)
         {

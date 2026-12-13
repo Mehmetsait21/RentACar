@@ -296,3 +296,32 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.01em; }
 .hata-yazi { display: block; color: #f87171; font-size: .8rem; margin-top: .3rem; }
 .ozet-liste .ara-toplam { font-weight: 700; }
 .onay-mesaj { border-radius: .8rem; }
+
+/* ---- Kampanya, şube, yorum, koşul kartları ---- */
+.kampanya-kart, .sube-kart, .kosul-kart, .hizli-kart, .icerik-kutu { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 1.1rem; padding: 1.7rem; height: 100%; display: block; color: #fff; text-decoration: none; transition: transform .3s, border-color .3s, box-shadow .3s; }
+.kampanya-kart:hover, .hizli-kart:hover { transform: translateY(-6px); border-color: rgba(201,164,92,.55); box-shadow: 0 18px 40px rgba(0,0,0,.45); color: #fff; }
+.kampanya-kart { background: linear-gradient(150deg, #1a2238, #121828); }
+.kampanya-etiket { display: inline-block; background: rgba(201,164,92,.14); color: var(--altin); border: 1px solid rgba(201,164,92,.4); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .3rem .75rem; border-radius: 2rem; margin-bottom: 1rem; }
+.kampanya-kart h3, .sube-kart h3, .kosul-kart h3, .hizli-kart h3 { font-size: 1.2rem; margin-bottom: .6rem; }
+.kampanya-kart p, .hizli-kart p, .kosul-kart p, .icerik-kutu p { color: var(--soluk); line-height: 1.7; }
+.kampanya-link, .hizli-kart span { color: var(--altin); font-weight: 600; font-size: .9rem; }
+.icerik-kutu h2, .kosul-kart h2 { font-size: 1.3rem; margin: 1.4rem 0 .8rem; }
+.icerik-kutu h2:first-child { margin-top: 0; }
+.madde-liste { padding-left: 1.2rem; color: var(--soluk); line-height: 1.9; }
+.madde-liste li::marker { color: var(--altin); }
+.kosul-tablo { --bs-table-bg: transparent; margin-top: 1rem; }
+.kosul-tablo td { border-color: var(--cizgi); }
+.iletisim-liste li { display: flex; gap: .6rem; margin-bottom: .6rem; color: var(--soluk); }
+.iletisim-liste .ikon { color: var(--altin); flex: none; margin-top: .2rem; }
+.yorum-kart { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 1.1rem; padding: 1.6rem; height: 100%; margin: 0; position: relative; }
+.yorum-kart blockquote { margin: 1rem 0; color: rgba(255,255,255,.88); line-height: 1.7; }
+.yorum-kart figcaption span { display: block; color: var(--soluk); font-size: .82rem; }
+.ornek-etiket { position: absolute; top: 1.2rem; right: 1.2rem; font-size: .66rem; color: var(--soluk); border: 1px dashed var(--soluk); padding: .12rem .5rem; border-radius: 2rem; }
+.yildiz { letter-spacing: .1em; font-size: 1.1rem; }
+.yildiz .dolu { color: var(--altin); }
+.yildiz .bos { color: rgba(255,255,255,.2); }
+.hizli-kart { background: linear-gradient(120deg, #161e33, #0f1626); }
+.ra-sss .accordion-item { background: var(--kart); border-color: var(--cizgi); }
+.ra-sss .accordion-button { background: var(--kart); color: #fff; font-weight: 600; box-shadow: none; }
+.ra-sss .accordion-button:not(.collapsed) { background: #1a2238; color: var(--altin); }
+.ra-sss .accordion-body { color: var(--soluk); line-height: 1.7; }

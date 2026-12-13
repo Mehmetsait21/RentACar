@@ -1,0 +1,7 @@
+@model Kampanya
+<a class="kampanya-kart" asp-page="/Kampanya" asp-route-id="@Model.Id">
+    <span class="kampanya-etiket">@Model.Etiket</span>
+    <h3>@Model.Baslik</h3>
+    <p>@Model.Ozet</p>
+    <span class="kampanya-link">Detayları gör &rarr;</span>
+</a>

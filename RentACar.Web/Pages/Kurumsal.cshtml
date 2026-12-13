@@ -1,0 +1,38 @@
+@page
+@{ ViewData["Title"] = "Kurumsal ve Uzun Dönem Kiralama"; }
+<partial name="_SayfaBasligi" model='("İşletmeler için", "Kurumsal ve Uzun Dönem Kiralama", "Şirketinizin araç ihtiyacını tek elden, esnek ve öngörülebilir maliyetle çözün.")' />
+
+<div class="container py-5">
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-7 belir">
+            <div class="icerik-kutu h-100">
+                <h2>Neden kurumsal kiralama?</h2>
+                <p>Araç satın almak yerine kiralayarak sermayenizi işinize yatırın. Bakım, sigorta ve yedek araç organizasyonunu üstlenir, filonuzu ihtiyacınıza göre büyütüp küçültmenize olanak veririz.</p>
+                <ul class="madde-liste">
+                    <li>Aylık ve yıllık esnek kiralama seçenekleri</li>
+                    <li>Birden fazla araç için tek faturalama</li>
+                    <li>Bakım ve lastik değişimi dahil planlar</li>
+                    <li>Arıza durumunda yedek araç desteği</li>
+                    <li>Farklı şubelerden teslim alma ve bırakma</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-5 belir" style="--gecikme:.1s">
+            <div class="icerik-kutu h-100">
+                <h2>Uzun dönem avantajı</h2>
+                <p>7 günden uzun her kiralamada toplam ücrete otomatik <strong>%10 ek indirim</strong> uygulanır. Fiyat hesaplayıcıda tarih aralığını uzatarak indirimi anında görebilirsiniz.</p>
+                <div class="d-grid gap-2 mt-4">
+                    <a class="btn btn-altin" asp-page="/Araclar">Araçları İncele</a>
+                    <a class="btn btn-altin-cizgi" asp-page="/Iletisim">Teklif İçin Bize Ulaşın</a>
+                </div>
+                <p class="demo-alt text-start">Bu bir demo sitedir; kurumsal teklifler bu sayfadan alınmaz.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-md-4 belir"><div class="avantaj"><div class="adim-ikon"><partial name="_Ikon" model='"arac"' /></div><h3>Filo çözümü</h3><p>İhtiyacınıza göre sedan, SUV ve lüks araçlardan oluşan karma filo.</p></div></div>
+        <div class="col-md-4 belir" style="--gecikme:.08s"><div class="avantaj"><div class="adim-ikon"><partial name="_Ikon" model='"kalkan"' /></div><h3>Güvenceli kullanım</h3><p>Kasko ve ek sürücü seçenekleriyle risklerinizi azaltın.</p></div></div>
+        <div class="col-md-4 belir" style="--gecikme:.16s"><div class="avantaj"><div class="adim-ikon"><partial name="_Ikon" model='"destek"' /></div><h3>Özel temsilci</h3><p>Kurumsal müşterilerimiz için ayrılmış iletişim hattı.</p></div></div>
+    </div>
+</div>

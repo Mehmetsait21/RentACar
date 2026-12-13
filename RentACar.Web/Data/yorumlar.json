@@ -1,0 +1,44 @@
+[
+  {
+    "ad": "Ayşe K.",
+    "sehir": "İstanbul",
+    "puan": 5,
+    "arac": "Orta sınıf sedan",
+    "metin": "Havalimanı şubesinde teslim çok hızlıydı, araç tertemiz geldi. Fiyat başta gördüğümle aynı çıktı."
+  },
+  {
+    "ad": "Mehmet T.",
+    "sehir": "Ankara",
+    "puan": 5,
+    "arac": "SUV",
+    "metin": "Ailecek hafta sonu gezisi için aldık. Bagaj geniş, araç rahattı. Dönüş işlemleri dakikalar sürdü."
+  },
+  {
+    "ad": "Elif D.",
+    "sehir": "İzmir",
+    "puan": 4,
+    "arac": "Ekonomik hatchback",
+    "metin": "Şehir içi kullanım için ideal ve ekonomik. Şubeye ulaşmak biraz uzaktı ama personel çok ilgiliydi."
+  },
+  {
+    "ad": "Can B.",
+    "sehir": "İstanbul",
+    "puan": 5,
+    "arac": "Lüks sedan",
+    "metin": "İş seyahatim için lüks bir araç seçtim. Konfor ve temizlik beklentimin üstündeydi."
+  },
+  {
+    "ad": "Zeynep A.",
+    "sehir": "Ankara",
+    "puan": 4,
+    "arac": "Elektrikli",
+    "metin": "Elektrikli araç deneyimi için güzel bir fırsat oldu. Şarj konusunda şube çalışanı bilgilendirdi."
+  },
+  {
+    "ad": "Burak Y.",
+    "sehir": "İzmir",
+    "puan": 5,
+    "arac": "Orta sınıf sedan",
+    "metin": "Uzun dönem indirimi gerçekten hesaba yansıdı. Hafta boyunca sorunsuz kullandım."
+  }
+]

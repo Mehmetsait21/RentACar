@@ -1,0 +1,68 @@
+[
+  {
+    "id": "hafta-ici",
+    "baslik": "Hafta İçi Fırsatı",
+    "etiket": "Hafta içi",
+    "ozet": "Pazartesi - Perşembe arası başlayan kiralamalarda sakin günlerin avantajını yaşayın.",
+    "detaylar": [
+      "Hafta içi alınan araçlarda şehir trafiği daha rahat, şubelerimizde bekleme süresi daha kısadır. Bu yüzden hafta içi başlayan kiralamalarda özel fiyat sunuyoruz.",
+      "Kampanya; Ekonomik, Orta Sınıf ve SUV kategorilerindeki araçlarda geçerlidir."
+    ],
+    "kosullar": [
+      "Alış günü Pazartesi - Perşembe arasında olmalıdır.",
+      "En az 2 günlük kiralamalarda geçerlidir.",
+      "Diğer kampanyalarla birleştirilemez."
+    ],
+    "gecerlilik": "Yıl boyunca geçerli (demo)",
+    "hesabaYansir": false
+  },
+  {
+    "id": "erken-rezervasyon",
+    "baslik": "Erken Rezervasyon",
+    "etiket": "Erken planla",
+    "ozet": "Yolculuğunuzu önceden planlayın, aracınız ve fiyatınız garanti altında olsun.",
+    "detaylar": [
+      "Tatil ve bayram dönemlerinde araç bulmak zorlaşabilir. Alış tarihinizden en az 30 gün önce rezervasyon yaparak istediğiniz aracı ayırtabilirsiniz.",
+      "Erken rezervasyon yapan müşterilerimize ek hizmetlerde de avantaj tanımlanır."
+    ],
+    "kosullar": [
+      "Alış tarihine en az 30 gün kala yapılan rezervasyonlarda geçerlidir.",
+      "Kampanyalı rezervasyonda tarih değişikliği, müsaitliğe bağlıdır."
+    ],
+    "gecerlilik": "Yıl boyunca geçerli (demo)",
+    "hesabaYansir": false
+  },
+  {
+    "id": "uzun-donem",
+    "baslik": "Uzun Dönem Avantajı",
+    "etiket": "7+ gün",
+    "ozet": "7 günden uzun kiralamalarda toplam ücretten otomatik ek indirim.",
+    "detaylar": [
+      "Haftalık ve daha uzun kiralamalarda, kategori fiyatının üzerine ek %10 indirim uygulanır.",
+      "Bu indirim sitedeki fiyat hesaplayıcıya da yansır: araç sayfasında tarih aralığını 7 günden uzun seçtiğinizde indirimi satır satır görürsünüz."
+    ],
+    "kosullar": [
+      "Kiralama süresi 7 günden uzun olmalıdır.",
+      "İndirim, kategori indirimi uygulandıktan sonraki tutar üzerinden hesaplanır."
+    ],
+    "gecerlilik": "Her zaman geçerli",
+    "hesabaYansir": true
+  },
+  {
+    "id": "luks-firsat",
+    "baslik": "Lüks Araç Fırsatı",
+    "etiket": "Lüks",
+    "ozet": "Lüks kategorideki araçlarda 3 gün ve üzeri kiralamalara navigasyon cihazı hediye.",
+    "detaylar": [
+      "Özel bir akşam, iş seyahati ya da hafta sonu kaçamağı için lüks kategorimizden bir araç seçin; yolunuzu bulmanız için navigasyon cihazını biz hediye edelim.",
+      "Lüks araçlar için sürücü yaşı en az 25'tir."
+    ],
+    "kosullar": [
+      "Lüks kategorideki araçlarda ve en az 3 günlük kiralamalarda geçerlidir.",
+      "Sürücü en az 25 yaşında olmalıdır.",
+      "Hediye ek hizmet, kiralama sırasında şubede tanımlanır."
+    ],
+    "gecerlilik": "Sınırlı süreli (demo)",
+    "hesabaYansir": false
+  }
+]

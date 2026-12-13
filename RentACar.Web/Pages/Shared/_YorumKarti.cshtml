@@ -1,0 +1,7 @@
+@model Yorum
+<figure class="yorum-kart">
+    <partial name="_Yildiz" model="Model.Puan" />
+    <blockquote>"@Model.Metin"</blockquote>
+    <figcaption><strong>@Model.Ad</strong> <span>@Model.Sehir &middot; @Model.Arac</span></figcaption>
+    <span class="ornek-etiket">örnek yorum</span>
+</figure>
