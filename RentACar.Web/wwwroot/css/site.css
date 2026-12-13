@@ -243,3 +243,23 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.01em; }
         linear-gradient(100deg, rgba(5,7,13,.94) 0%, rgba(11,15,25,.82) 45%, rgba(11,15,25,.55) 100%),
         url('/images/hero.jpg');
     background-size: cover; background-position: center; }
+
+/* ---- Rezervasyon kutusu (hero) ---- */
+.rez-kutu { margin-top: 3rem; padding: 1.4rem; background: rgba(20, 27, 45, .78); backdrop-filter: blur(10px); border: 1px solid rgba(201, 164, 92, .35); border-radius: 1rem; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+.rez-izgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; align-items: end; }
+.rez-izgara .alan.genis { grid-column: span 2; }
+.rez-izgara .alan[hidden] { display: none; }
+.rez-izgara .alan label { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--soluk); font-weight: 600; margin-bottom: .35rem; }
+.rez-izgara input, .rez-izgara select { width: 100%; background: #0f1626; color: #fff; border: 1px solid rgba(255,255,255,.14); border-radius: .6rem; padding: .7rem .8rem; font-family: inherit; color-scheme: dark; }
+.rez-izgara input:focus, .rez-izgara select:focus { outline: none; border-color: var(--altin); box-shadow: 0 0 0 .2rem rgba(201,164,92,.2); }
+.rez-izgara .dugme-alan { grid-column: span 2; }
+.farkli-sube { display: inline-flex; align-items: center; gap: .55rem; margin-top: 1rem; font-size: .88rem; color: rgba(255,255,255,.85); cursor: pointer; }
+.farkli-sube input { accent-color: var(--altin); width: 1.05rem; height: 1.05rem; }
+@media (max-width: 767px) { .rez-izgara { grid-template-columns: 1fr 1fr; } .rez-izgara .alan.genis, .rez-izgara .dugme-alan { grid-column: 1 / -1; } }
+
+/* ---- Rezervasyon özeti şeridi (Araçlar sayfası) ---- */
+.rez-ozet { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; background: var(--kart); border: 1px solid rgba(201,164,92,.4); border-radius: 1rem; padding: 1rem 1.4rem; margin-bottom: 1.5rem; }
+.rez-ozet span { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--soluk); }
+.rez-ozet strong { display: block; font-size: 1rem; }
+.rez-ozet small { color: var(--altin); font-weight: 600; }
+.rez-ozet .ok { font-size: 1.6rem; color: var(--altin); }

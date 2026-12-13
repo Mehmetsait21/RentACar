@@ -38,3 +38,19 @@
         eslestir();
     });
 })();
+
+// Rezervasyon kutusu: "Farklı şubeye bırak" seçilince dönüş şubesi görünür
+(function () {
+    document.querySelectorAll('[data-rez]').forEach(form => {
+        const onay = form.querySelector('[data-farkli-sube]');
+        const alan = form.querySelector('[data-donus-sube]');
+        if (!onay || !alan) return;
+        const select = alan.querySelector('select');
+        const guncelle = () => {
+            alan.hidden = !onay.checked;
+            select.disabled = !onay.checked;   // kapalıyken forma gönderilmez; dönüş = alış şubesi sayılır
+        };
+        onay.addEventListener('change', guncelle);
+        guncelle();
+    });
+})();

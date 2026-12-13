@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using RentACar.Business;
 using RentACar.Entities;
+using RentACar.Web.Veri;
 
 namespace RentACar.Web.Pages
 {
@@ -15,7 +16,37 @@ namespace RentACar.Web.Pages
         private static readonly CultureInfo Tr = new("tr-TR");
         private readonly AracServisi _servis;
 
-        public AraclarModel(AracServisi servis) => _servis = servis;
+        private readonly VeriDeposu _veri;
+
+        public AraclarModel(AracServisi servis, VeriDeposu veri)
+        {
+            _servis = servis;
+            _veri = veri;
+        }
+
+        // Hero rezervasyon kutusundan gelen bilgiler
+        [BindProperty(SupportsGet = true)] public string? AlisSube { get; set; }
+        [BindProperty(SupportsGet = true)] public string? DonusSube { get; set; }
+        [BindProperty(SupportsGet = true)] public string? AlisSaati { get; set; }
+        [BindProperty(SupportsGet = true)] public string? DonusSaati { get; set; }
+        [BindProperty(SupportsGet = true)] public int? SurucuYasi { get; set; }
+
+        /// <summary>Linklere taşınacak rezervasyon bilgisi (şube, tarih, saat, yaş).</summary>
+        public RezervasyonBilgisi Rez => new()
+        {
+            AlisSube = AlisSube,
+            DonusSube = DonusSube,
+            AlisSaati = AlisSaati,
+            DonusSaati = DonusSaati,
+            SurucuYasi = SurucuYasi,
+            Baslangic = Baslangic,
+            Bitis = Bitis
+        };
+
+        public Sube? AlisSubesi => _veri.SubeBul(AlisSube);
+        public Sube? DonusSubesi => _veri.SubeBul(string.IsNullOrEmpty(DonusSube) ? AlisSube : DonusSube);
+        public string? YasUyarisi { get; private set; }
+        public string? SaatUyarisi { get; private set; }
 
         [BindProperty(SupportsGet = true)] public DateTime? Baslangic { get; set; }
         [BindProperty(SupportsGet = true)] public DateTime? Bitis { get; set; }
@@ -58,6 +89,29 @@ namespace RentACar.Web.Pages
                     sorgu = hepsi;
                     if (!string.IsNullOrWhiteSpace(Kategori))
                         sorgu = sorgu.Where(a => a.Kategori.Ad == Kategori);
+                }
+
+                // Sürücü yaşı kuralları (Kiralama Koşulları sayfasıyla aynı): en az 21, lüks araçlarda en az 25
+                if (SurucuYasi.HasValue)
+                {
+                    if (SurucuYasi < RezervasyonBilgisi.EnDusukYas)
+                    {
+                        YasUyarisi = $"Araç kiralamak için en az {RezervasyonBilgisi.EnDusukYas} yaşında olmanız gerekir.";
+                        sorgu = Enumerable.Empty<Arac>();
+                    }
+                    else if (SurucuYasi < RezervasyonBilgisi.LuksEnDusukYas)
+                    {
+                        YasUyarisi = $"Lüks kategorideki araçlar için en az {RezervasyonBilgisi.LuksEnDusukYas} yaşında olmanız gerekir; bu araçlar listelenmedi.";
+                        sorgu = sorgu.Where(a => a.Kategori.Ad != "Lüks");
+                    }
+                }
+
+                // Aynı gün teslimde dönüş saati alış saatinden önce olamaz
+                if (Baslangic.HasValue && Bitis.HasValue && Baslangic.Value.Date == Bitis.Value.Date
+                    && !string.IsNullOrEmpty(AlisSaati) && !string.IsNullOrEmpty(DonusSaati)
+                    && string.CompareOrdinal(DonusSaati, AlisSaati) < 0)
+                {
+                    SaatUyarisi = "Aynı gün içinde dönüş saati, alış saatinden önce olamaz.";
                 }
 
                 if (!string.IsNullOrWhiteSpace(Ara))

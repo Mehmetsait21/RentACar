@@ -22,6 +22,9 @@ VeritabaniBaslatici.Baslat();
 
 builder.Services.AddRazorPages();
 
+// Şube, kampanya, yorum gibi vitrin verileri Data klasöründeki JSON dosyalarından okunur
+builder.Services.AddSingleton<RentACar.Web.Veri.VeriDeposu>();
+
 // Web'de her istek kendi DbContext'ini kullanır (masaüstündeki gibi ortak bağlam paylaşılmaz)
 builder.Services.AddDbContext<RentACarDbContext>();
 builder.Services.AddScoped<AracServisi>();

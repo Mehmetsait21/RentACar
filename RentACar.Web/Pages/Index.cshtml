@@ -14,27 +14,7 @@
             <p>Ekonomikten lükse özenle seçilmiş filomuzdan size uygun aracı bulun. Fiyat şeffaf, süreç hızlı, yolculuk keyifli.</p>
         </div>
 
-        <form method="get" asp-page="/Araclar" class="hizli-arama belir" data-tarih-cifti>
-            <div class="alan">
-                <label for="hBas">Alış Tarihi</label>
-                <input id="hBas" name="Baslangic" type="date" data-bas value="@bugun" min="@bugun" required />
-            </div>
-            <div class="alan">
-                <label for="hBit">Dönüş Tarihi</label>
-                <input id="hBit" name="Bitis" type="date" data-bit value="@DateTime.Today.AddDays(3).ToString("yyyy-MM-dd")" min="@bugun" required />
-            </div>
-            <div class="alan">
-                <label for="hKat">Kategori</label>
-                <select id="hKat" name="Kategori">
-                    <option value="">Tüm kategoriler</option>
-                    @foreach (var k in Model.Kategoriler)
-                    {
-                        <option value="@k.Ad">@k.Ad</option>
-                    }
-                </select>
-            </div>
-            <button type="submit" class="btn btn-altin btn-lg">Müsait Araçları Gör</button>
-        </form>
+        <partial name="_RezervasyonKutusu" model="new RezervasyonBilgisi()" />
     </div>
 </section>
 

@@ -7,8 +7,7 @@
     {
         // Kartlar "müsait" olarak işaretlenir ve seçilen tarihler detay sayfasına taşınır
         ViewData["TarihModu"] = true;
-        ViewData["Baslangic"] = Model.Baslangic!.Value.ToString("yyyy-MM-dd");
-        ViewData["Bitis"] = Model.Bitis!.Value.ToString("yyyy-MM-dd");
+        ViewData["Rota"] = Model.Rez.Rota();
     }
 }
 
@@ -30,7 +29,23 @@
 </section>
 
 <div class="container py-5">
+    @if (Model.AlisSubesi != null)
+    {
+        <div class="rez-ozet">
+            <div><span>Alış</span><strong>@Model.AlisSubesi.Ad</strong><small>@Model.Baslangic?.ToString("dd.MM.yyyy") @Model.AlisSaati</small></div>
+            <div class="ok">&rarr;</div>
+            <div><span>Dönüş</span><strong>@(Model.DonusSubesi?.Ad ?? Model.AlisSubesi.Ad)</strong><small>@Model.Bitis?.ToString("dd.MM.yyyy") @Model.DonusSaati</small></div>
+            @if (Model.SurucuYasi.HasValue) { <div><span>Sürücü yaşı</span><strong>@Model.SurucuYasi</strong></div> }
+        </div>
+    }
+    @if (Model.YasUyarisi != null) { <div class="alert alert-warning">@Model.YasUyarisi</div> }
+    @if (Model.SaatUyarisi != null) { <div class="alert alert-warning">@Model.SaatUyarisi</div> }
     <form method="get" class="filtre-kutu" data-tarih-cifti>
+        <input type="hidden" name="AlisSube" value="@Model.AlisSube" />
+        <input type="hidden" name="DonusSube" value="@Model.DonusSube" />
+        <input type="hidden" name="AlisSaati" value="@Model.AlisSaati" />
+        <input type="hidden" name="DonusSaati" value="@Model.DonusSaati" />
+        <input type="hidden" name="SurucuYasi" value="@Model.SurucuYasi" />
         <div class="row g-3">
             <div class="col-6 col-lg-2">
                 <label class="etiket-kucuk" for="fBas">Alış</label>
