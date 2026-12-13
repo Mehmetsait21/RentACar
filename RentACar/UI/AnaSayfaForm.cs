@@ -90,20 +90,29 @@ namespace RentACar.UI
             var satir = _yerlesim.Root.AddGroup();
             satir.GroupBordersVisible = false;
 
-            LayoutControlItem? onceki = null;
-            foreach (var kart in kartlar)
+            // Tablo düzeni: her kart kendi sütununa girer ve sütunlar eşit yüzde alır,
+            // böylece satırdaki kartların genişliği her zaman aynı olur
+            satir.LayoutMode = DevExpress.XtraLayout.Utils.LayoutMode.Table;
+            satir.OptionsTableLayoutGroup.RowDefinitions.Add(
+                new DevExpress.XtraLayout.RowDefinition { SizeType = SizeType.AutoSize });
+            for (int i = 0; i < kartlar.Length; i++)
             {
-                var oge = new LayoutControlItem(_yerlesim, kart) { TextVisible = false };
-                oge.SizeConstraintsType = SizeConstraintsType.Custom;
-                oge.MinSize = new Size(170, 130);
-                oge.MaxSize = new Size(0, 150);   // yükseklik sınırlı, genişlik serbest
+                satir.OptionsTableLayoutGroup.ColumnDefinitions.Add(new DevExpress.XtraLayout.ColumnDefinition
+                {
+                    SizeType = SizeType.Percent,
+                    Width = 100.0 / kartlar.Length
+                });
+            }
 
-                // İlk kart gruba eklenir, diğerleri bir öncekinin sağına dizilir (yan yana)
-                if (onceki == null)
-                    satir.AddItem(oge);
-                else
-                    satir.AddItem(oge, onceki, DevExpress.XtraLayout.Utils.InsertType.Right);
-                onceki = oge;
+            for (int i = 0; i < kartlar.Length; i++)
+            {
+                var oge = new LayoutControlItem(_yerlesim, kartlar[i]) { TextVisible = false };
+                oge.SizeConstraintsType = SizeConstraintsType.Custom;
+                oge.MinSize = new Size(120, 130);
+                oge.MaxSize = new Size(0, 150);   // yükseklik sınırlı, genişlik serbest
+                oge.OptionsTableLayoutItem.ColumnIndex = i;
+                oge.OptionsTableLayoutItem.RowIndex = 0;
+                satir.AddItem(oge);
             }
         }
 
