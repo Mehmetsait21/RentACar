@@ -42,6 +42,13 @@ namespace RentACar.UI
         private SimpleButton _baslatDugme = null!;
         private SimpleButton _iptalDugme = null!;
 
+        // Teslim alma alanları ("Listeden Seçilen Kiralama" bölümü)
+        private DateEdit _teslimTarihEdit = null!;
+        private SpinEdit _kilometreEdit = null!;
+        private LabelControl _teslimOzet = null!;
+        private SimpleButton _teslimDugme = null!;
+        private int? _teslimKiralamaId;   // alanların şu an hangi kiralama için doldurulduğu
+
         // Araç seçim listesindeki satır: plaka + marka model tek yazıda görünür
         private sealed record AracSecenegi(int Id, string Gosterim, string Kategori, decimal GunlukUcret);
 
@@ -120,7 +127,7 @@ namespace RentACar.UI
             durumSutunu.ColumnEdit = durumAyari;
 
             // Seçili satıra göre "İptal Et" düğmesi açılıp kapanır
-            _gorunum.FocusedRowChanged += (s, e) => IptalDugmesiniAyarla();
+            _gorunum.FocusedRowChanged += (s, e) => SecimPaneliniGuncelle();
             // Aktif kiralamalar vurgulu renkte görünsün
             _gorunum.RowStyle += GorunumRowStyle;
         }
@@ -184,6 +191,27 @@ namespace RentACar.UI
             FormYardimci.DugmeyiOneCikar(_baslatDugme);
             _iptalDugme = FormYardimci.Dugme("Seçili Kiralamayı İptal Et", Simgeler.Iptal, KiralamaIptalEt);
 
+            // Teslim alma: tarih, dönüş kilometresi ve gecikme önizlemesi
+            _teslimTarihEdit = new DateEdit { DateTime = DateTime.Today };
+            _teslimTarihEdit.Properties.Mask.EditMask = "dd.MM.yyyy";
+            _teslimTarihEdit.Properties.Mask.UseMaskAsDisplayFormat = true;
+            _teslimTarihEdit.EditValueChanged += (s, e) => TeslimOnizlemeGuncelle();
+
+            _kilometreEdit = new SpinEdit();
+            _kilometreEdit.Properties.IsFloatValue = false;
+            _kilometreEdit.Properties.MinValue = 0;
+            _kilometreEdit.Properties.MaxValue = 9999999;
+            _kilometreEdit.Properties.Mask.EditMask = "n0";
+            _kilometreEdit.Properties.Mask.UseMaskAsDisplayFormat = true;
+
+            _teslimOzet = new LabelControl
+            {
+                AllowHtmlString = true,
+                AutoSizeMode = LabelAutoSizeMode.None,
+                Appearance = { TextOptions = { WordWrap = WordWrap.Wrap } }
+            };
+            _teslimDugme = FormYardimci.Dugme("Teslim Al", Simgeler.Baslat, TeslimAl);
+
             _panel.BeginUpdate();
             try
             {
@@ -204,6 +232,14 @@ namespace RentACar.UI
                 _panel.AddItem(string.Empty, _baslatDugme).TextVisible = false;
 
                 var secimGrup = _panel.AddGroup("Listeden Seçilen Kiralama");
+                secimGrup.AddItem("Teslim Tarihi", _teslimTarihEdit);
+                secimGrup.AddItem("Dönüş Km", _kilometreEdit);
+                var teslimOzetOgesi = secimGrup.AddItem(string.Empty, _teslimOzet);
+                teslimOzetOgesi.TextVisible = false;
+                teslimOzetOgesi.SizeConstraintsType = SizeConstraintsType.Custom;
+                teslimOzetOgesi.MinSize = new Size(0, 60);
+                teslimOzetOgesi.MaxSize = new Size(0, 0);
+                secimGrup.AddItem(string.Empty, _teslimDugme).TextVisible = false;
                 secimGrup.AddItem(string.Empty, _iptalDugme).TextVisible = false;
 
                 // Artan boşluk grupların arasına değil, panelin en altına gitsin
@@ -214,7 +250,7 @@ namespace RentACar.UI
                 _panel.EndUpdate();
             }
 
-            IptalDugmesiniAyarla();
+            SecimPaneliniGuncelle();
         }
 
         private static DateEdit TarihEditoru(DateTime varsayilan)
@@ -284,7 +320,7 @@ namespace RentACar.UI
                 FormYardimci.HataGoster("Kiralamalar yüklenirken bir hata oluştu:\n" + ex.Message);
             }
 
-            IptalDugmesiniAyarla();
+            SecimPaneliniGuncelle();
         }
 
         // ---------------------------------------------------------------- Fiyat özeti
@@ -413,10 +449,124 @@ namespace RentACar.UI
             }
         }
 
-        // Sadece aktif bir kiralama seçiliyken "İptal Et" kullanılabilir
-        private void IptalDugmesiniAyarla()
+        // ---------------------------------------------------------------- Teslim alma
+
+        /// <summary>
+        /// Seçili satıra göre "Listeden Seçilen Kiralama" bölümünü ayarlar:
+        /// sadece aktif kiralamada iptal, başlamış aktif kiralamada ayrıca teslim alma açılır.
+        /// </summary>
+        private void SecimPaneliniGuncelle()
         {
-            _iptalDugme.Enabled = _gorunum.GetFocusedRow() is Kiralama { Durum: KiralamaDurumu.Aktif };
+            var kiralama = _gorunum.GetFocusedRow() as Kiralama;
+            bool aktif = kiralama is { Durum: KiralamaDurumu.Aktif };
+            bool teslimEdilebilir = aktif && kiralama!.BaslangicTarihi.Date <= DateTime.Today;
+
+            _iptalDugme.Enabled = aktif;
+            _teslimTarihEdit.Enabled = _kilometreEdit.Enabled = _teslimDugme.Enabled = teslimEdilebilir;
+
+            if (!teslimEdilebilir)
+            {
+                _teslimKiralamaId = null;
+                _teslimOzet.Text = aktif
+                    ? "<color=gray>Kiralama henüz başlamadı; teslim alınamaz.</color>"
+                    : "<color=gray>Teslim almak için listeden aktif bir kiralama seçin.</color>";
+                return;
+            }
+
+            // Alanlar sadece seçim değişince varsayılana döner; kullanıcının yazdığı değer liste yenilenince silinmez
+            if (_teslimKiralamaId != kiralama!.Id)
+            {
+                _teslimKiralamaId = kiralama.Id;
+                _teslimTarihEdit.Properties.MinValue = kiralama.BaslangicTarihi.Date;
+                _teslimTarihEdit.Properties.MaxValue = DateTime.Today;
+                _teslimTarihEdit.EditValue = DateTime.Today;
+                _kilometreEdit.Properties.MinValue = kiralama.Arac.Kilometre;   // km geriye gidemez
+                _kilometreEdit.Value = kiralama.Arac.Kilometre;
+            }
+
+            TeslimOnizlemeGuncelle();
+        }
+
+        /// <summary>Seçilen teslim tarihine göre gecikme ve ek ücreti, teslim almadan önce gösterir.</summary>
+        private void TeslimOnizlemeGuncelle()
+        {
+            if (_gorunum.GetFocusedRow() is not Kiralama { Durum: KiralamaDurumu.Aktif } kiralama
+                || _teslimTarihEdit.EditValue is not DateTime teslimTarihi)
+                return;
+
+            try
+            {
+                TeslimOnizlemesi onizleme = _kiralamaServisi.TeslimOnizle(kiralama.Id, teslimTarihi);
+
+                string planlanan = $"Planlanan bitiş: <b>{kiralama.BitisTarihi:dd.MM.yyyy}</b><br>";
+                _teslimOzet.Text = onizleme.GecikmeGunu == 0
+                    ? planlanan + "<color=seagreen>Zamanında teslim: ek ücret yok.</color>" +
+                      $"<br>Toplam ücret: <b>{Para(onizleme.YeniToplam)}</b>"
+                    : planlanan + $"<color=red>Gecikme: {onizleme.GecikmeGunu} gün, ek ücret: <b>{Para(onizleme.GecikmeUcreti)}</b></color>" +
+                      $"<br>Yeni toplam ücret: <b>{Para(onizleme.YeniToplam)}</b>";
+            }
+            catch (Exception ex) when (ex is IsKuraliException || ex is ArgumentException)
+            {
+                _teslimOzet.Text = $"<color=darkorange>{ex.Message}</color>";
+            }
+            catch (Exception ex)
+            {
+                _teslimOzet.Text = "<color=red>Önizleme hesaplanamadı: " + ex.Message + "</color>";
+            }
+        }
+
+        private void TeslimAl()
+        {
+            if (_gorunum.GetFocusedRow() is not Kiralama { Durum: KiralamaDurumu.Aktif } kiralama)
+            {
+                FormYardimci.UyariGoster("Teslim almak için listeden aktif bir kiralama seçin.");
+                return;
+            }
+
+            try
+            {
+                if (_teslimTarihEdit.EditValue is not DateTime teslimTarihi)
+                    throw new IsKuraliException("Lütfen teslim tarihini seçin.");
+                int kilometre = (int)_kilometreEdit.Value;
+
+                // Onay penceresinde gecikme ücreti de görünsün
+                TeslimOnizlemesi onizleme = _kiralamaServisi.TeslimOnizle(kiralama.Id, teslimTarihi);
+                string gecikmeYazisi = onizleme.GecikmeGunu > 0
+                    ? $"\nGecikme: {onizleme.GecikmeGunu} gün, ek ücret: {Para(onizleme.GecikmeUcreti)}"
+                    : string.Empty;
+                var onay = XtraMessageBox.Show(
+                    $"{kiralama.Arac} aracı {kiralama.Musteri.AdSoyad} adına teslim alınacak.{gecikmeYazisi}\nEmin misiniz?",
+                    "Teslim Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (onay != DialogResult.Yes)
+                    return;
+
+                decimal gecikmeUcreti = _kiralamaServisi.TeslimAl(kiralama.Id, teslimTarihi, kilometre);
+
+                // Kiralama tamamlandı, araç müsait oldu: listeler yenilenir
+                _teslimKiralamaId = null;
+                SecimListeleriniYukle();
+                ListeyiYenile();
+                FormBildirici.KiralamaDegistiBildir();   // açık Araç formu da yenilensin
+                OzetiGuncelle();
+
+                FormYardimci.BilgiGoster(gecikmeUcreti > 0
+                    ? $"Araç teslim alındı.\nGecikme ücreti: {Para(gecikmeUcreti)}"
+                    : "Araç teslim alındı.");
+            }
+            catch (IsKuraliException ex)
+            {
+                // Ör. km mevcut km'den küçük, tarih geçersiz
+                FormYardimci.UyariGoster(ex.Message);
+                ListeyiYenile();
+            }
+            catch (ArgumentException ex)
+            {
+                FormYardimci.UyariGoster(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                FormYardimci.HataGoster("Araç teslim alınırken beklenmeyen bir hata oluştu:\n" + ex.Message);
+            }
         }
 
         // ---------------------------------------------------------------- Görünüm

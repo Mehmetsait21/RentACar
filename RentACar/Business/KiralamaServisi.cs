@@ -5,6 +5,9 @@ using RentACar.Entities;
 
 namespace RentACar.Business
 {
+    /// <summary>Teslim öncesi gösterilen hesap: gecikme günü, ek ücret ve yeni toplam ücret.</summary>
+    public sealed record TeslimOnizlemesi(int GecikmeGunu, decimal GecikmeUcreti, decimal YeniToplam);
+
     /// <summary>Kiralama başlatma, teslim alma ve iptal işlemleri.</summary>
     public class KiralamaServisi : ServisBase
     {
@@ -158,6 +161,17 @@ namespace RentACar.Business
         // ---------------- Teslim al ----------------
 
         /// <summary>
+        /// Teslim almadan önce formda gösterilecek önizleme: gecikme günü, ek ücret ve yeni toplam.
+        /// Hiçbir şey kaydetmez; sadece hesaplar.
+        /// </summary>
+        public TeslimOnizlemesi TeslimOnizle(int kiralamaId, DateTime teslimTarihi)
+        {
+            Kiralama kiralama = AktifKiralamayiGetir(kiralamaId);
+            TeslimTarihiniKontrolEt(kiralama, teslimTarihi);
+            return GecikmeHesapla(kiralama, teslimTarihi);
+        }
+
+        /// <summary>
         /// Aracı teslim alır. Geç teslimde ek ücret toplam ücrete eklenir.
         /// Dönüş değeri: uygulanan gecikme ücreti (gecikme yoksa 0).
         /// </summary>
@@ -166,18 +180,13 @@ namespace RentACar.Business
             Kiralama kiralama = AktifKiralamayiGetir(kiralamaId);
             Arac arac = kiralama.Arac;
 
-            if (teslimTarihi.Date < kiralama.BaslangicTarihi.Date)
-                throw new IsKuraliException("Teslim tarihi kiralama başlangıcından önce olamaz.");
-            if (teslimTarihi.Date > DateTime.Today)
-                throw new IsKuraliException("Teslim tarihi ileri bir tarih olamaz.");
+            TeslimTarihiniKontrolEt(kiralama, teslimTarihi);
             if (teslimKilometresi < arac.Kilometre)
                 throw new IsKuraliException(
                     $"Teslim kilometresi, aracın mevcut kilometresinden ({arac.Kilometre:N0} km) az olamaz.");
 
             // Gecikme: planlanan bitişten sonraki her gün için ek ücret
-            int gecikmeGunu = (teslimTarihi.Date - kiralama.BitisTarihi.Date).Days;
-            IFiyatHesaplayici hesaplayici = FiyatHesaplayiciFabrikasi.Olustur(arac.Kategori);
-            decimal gecikmeUcreti = hesaplayici.GecikmeUcretiHesapla(arac.GunlukUcret, gecikmeGunu);
+            decimal gecikmeUcreti = GecikmeHesapla(kiralama, teslimTarihi).GecikmeUcreti;
 
             using var islem = _context.Database.BeginTransaction();
             try
@@ -247,6 +256,25 @@ namespace RentACar.Business
                 throw new IsKuraliException("Kiralama başlangıç tarihi geçmiş bir tarih olamaz.");
             if (bitis.Date < baslangic.Date)
                 throw new IsKuraliException("Bitiş tarihi başlangıç tarihinden önce olamaz.");
+        }
+
+        // Teslim tarihi kuralları hem önizlemede hem teslim almada aynıdır
+        private static void TeslimTarihiniKontrolEt(Kiralama kiralama, DateTime teslimTarihi)
+        {
+            if (teslimTarihi.Date < kiralama.BaslangicTarihi.Date)
+                throw new IsKuraliException("Teslim tarihi kiralama başlangıcından önce olamaz.");
+            if (teslimTarihi.Date > DateTime.Today)
+                throw new IsKuraliException("Teslim tarihi ileri bir tarih olamaz.");
+        }
+
+        // Gecikme günü ve ek ücret hesabı (kayıt yapmaz)
+        private static TeslimOnizlemesi GecikmeHesapla(Kiralama kiralama, DateTime teslimTarihi)
+        {
+            Arac arac = kiralama.Arac;
+            int gecikmeGunu = Math.Max(0, (teslimTarihi.Date - kiralama.BitisTarihi.Date).Days);
+            IFiyatHesaplayici hesaplayici = FiyatHesaplayiciFabrikasi.Olustur(arac.Kategori);
+            decimal gecikmeUcreti = hesaplayici.GecikmeUcretiHesapla(arac.GunlukUcret, gecikmeGunu);
+            return new TeslimOnizlemesi(gecikmeGunu, gecikmeUcreti, kiralama.ToplamUcret + gecikmeUcreti);
         }
 
         private Arac AraciKategorisiyleGetir(int aracId)
