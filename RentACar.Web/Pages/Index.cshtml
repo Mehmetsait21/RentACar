@@ -1,0 +1,45 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<section class="ra-hero">
+    <h1>Genel Durum</h1>
+    <p>Filonuzun ve kiralamalarınızın anlık özeti</p>
+</section>
+
+@if (Model.Hata != null)
+{
+    <div class="alert alert-danger">@Model.Hata</div>
+}
+else
+{
+    var o = Model.Ozet;
+
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="ra-kart" style="--vurgu:#2f6f9f"><div class="baslik">Toplam Araç</div><div class="deger">@o.ToplamArac</div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="ra-kart" style="--vurgu:#198754"><div class="baslik">Müsait Araç</div><div class="deger">@o.MusaitArac</div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="ra-kart" style="--vurgu:#e8890c"><div class="baslik">Kirada Araç</div><div class="deger">@o.KiradaArac</div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="ra-kart" style="--vurgu:#d9534f"><div class="baslik">Bakımdaki Araç</div><div class="deger">@o.BakimdaArac</div></div>
+        </div>
+    </div>
+    <div class="row g-4">
+        <div class="col-12 col-md-4">
+            <div class="ra-kart" style="--vurgu:#2f6f9f"><div class="baslik">Aktif Kiralama</div><div class="deger">@o.AktifKiralama</div></div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="ra-kart" style="--vurgu:#e8890c"><div class="baslik">Bugün Teslim Edilecek</div><div class="deger">@o.BugunTeslimEdilecek</div></div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="ra-kart" style="--vurgu:#198754"><div class="baslik">Toplam Tahsilat</div><div class="deger">@Bicim.Para(o.ToplamTahsilat)</div></div>
+        </div>
+    </div>
+}
