@@ -37,6 +37,8 @@
         <div class="arac-ozellik">
             <span><partial name="_Ikon" model='"yakit"' />@Model.YakitTipi</span>
             <span><partial name="_Ikon" model='"vites"' />@Model.VitesTipi</span>
+            <span><partial name="_Ikon" model='"koltuk"' />@Bicim.KoltukBagaj(Model.Kategori.Ad).Koltuk</span>
+            <span><partial name="_Ikon" model='"bagaj"' />@Bicim.KoltukBagaj(Model.Kategori.Ad).Bagaj L</span>
         </div>
         <div class="arac-fiyat-satir">
             <div><span class="fiyat">@Bicim.Para(Model.GunlukUcret)</span><span class="fiyat-etiket"> / gün</span></div>

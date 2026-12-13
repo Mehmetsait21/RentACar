@@ -54,3 +54,12 @@
         guncelle();
     });
 })();
+
+// Filtre formu: seçim değişince otomatik arar (fiyat kutuları Enter veya Filtrele ile gönderilir)
+(function () {
+    document.querySelectorAll('[data-otomatik-gonder]').forEach(form => {
+        form.querySelectorAll('input[type=radio], select, input[type=date]').forEach(oge => {
+            oge.addEventListener('change', () => form.requestSubmit());
+        });
+    });
+})();

@@ -263,3 +263,17 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.01em; }
 .rez-ozet strong { display: block; font-size: 1rem; }
 .rez-ozet small { color: var(--altin); font-weight: 600; }
 .rez-ozet .ok { font-size: 1.6rem; color: var(--altin); }
+
+/* ---- Araçlar: sol filtre paneli ---- */
+.filtre-panel { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 1.1rem; padding: 1.4rem; position: sticky; top: 90px; }
+.filtre-baslik { font-size: 1.05rem; }
+.temizle { color: var(--altin); font-size: .85rem; text-decoration: none; }
+.temizle:hover { text-decoration: underline; }
+.filtre-grup { padding: 1rem 0; border-top: 1px solid var(--cizgi); }
+.filtre-grup h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--soluk); font-weight: 700; margin-bottom: .7rem; }
+.secenek { display: flex; align-items: center; gap: .6rem; padding: .22rem 0; cursor: pointer; font-size: .92rem; }
+.secenek input { accent-color: var(--altin); width: 1rem; height: 1rem; }
+.sonuc-ust { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem; }
+.sirala-secim { width: auto; min-width: 12rem; }
+.arac-ozellik { flex-wrap: wrap; gap: .6rem 1.1rem; }
+@media (max-width: 991px) { .filtre-panel { position: static; } }

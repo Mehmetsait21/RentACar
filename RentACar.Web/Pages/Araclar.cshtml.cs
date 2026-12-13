@@ -55,6 +55,11 @@ namespace RentACar.Web.Pages
         [BindProperty(SupportsGet = true)] public YakitTipi? Yakit { get; set; }
         [BindProperty(SupportsGet = true)] public VitesTipi? Vites { get; set; }
         [BindProperty(SupportsGet = true)] public string? Sirala { get; set; }
+        [BindProperty(SupportsGet = true)] public decimal? FiyatMin { get; set; }
+        [BindProperty(SupportsGet = true)] public decimal? FiyatMax { get; set; }
+
+        /// <summary>Filodaki en düşük ve en yüksek günlük ücret (fiyat aralığı alanlarında ipucu olarak gösterilir).</summary>
+        public (decimal Min, decimal Max) FiloFiyatAraligi { get; private set; }
 
         public List<Arac> Araclar { get; private set; } = new();
         public List<string> KategoriAdlari { get; private set; } = new();
@@ -68,6 +73,8 @@ namespace RentACar.Web.Pages
             {
                 List<Arac> hepsi = _servis.Listele();
                 KategoriAdlari = hepsi.Select(a => a.Kategori.Ad).Distinct().OrderBy(k => k).ToList();
+                if (hepsi.Count > 0)
+                    FiloFiyatAraligi = (hepsi.Min(a => a.GunlukUcret), hepsi.Max(a => a.GunlukUcret));
 
                 IEnumerable<Arac> sorgu;
                 if (Baslangic.HasValue && Bitis.HasValue)
@@ -120,6 +127,8 @@ namespace RentACar.Web.Pages
                     sorgu = sorgu.Where(a => Icerir(a.Marka, aranan) || Icerir(a.Model, aranan) || Icerir(a.Kategori.Ad, aranan));
                 }
                 if (Yakit.HasValue) sorgu = sorgu.Where(a => a.YakitTipi == Yakit.Value);
+                if (FiyatMin.HasValue) sorgu = sorgu.Where(a => a.GunlukUcret >= FiyatMin.Value);
+                if (FiyatMax.HasValue) sorgu = sorgu.Where(a => a.GunlukUcret <= FiyatMax.Value);
                 if (Vites.HasValue) sorgu = sorgu.Where(a => a.VitesTipi == Vites.Value);
 
                 sorgu = Sirala switch
