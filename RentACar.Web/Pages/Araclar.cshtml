@@ -1,26 +1,49 @@
 @page
 @model AraclarModel
 @{
-    ViewData["Title"] = "Araçlarımız";
+    ViewData["Title"] = "Araçlar";
+    string bugun = DateTime.Today.ToString("yyyy-MM-dd");
+    if (Model.TarihModu)
+    {
+        // Kartlar "müsait" olarak işaretlenir ve seçilen tarihler detay sayfasına taşınır
+        ViewData["TarihModu"] = true;
+        ViewData["Baslangic"] = Model.Baslangic!.Value.ToString("yyyy-MM-dd");
+        ViewData["Bitis"] = Model.Bitis!.Value.ToString("yyyy-MM-dd");
+    }
 }
 
 <section class="sayfa-baslik">
-    <div class="container">
+    <div class="container belir">
         <span>Filomuz</span>
-        <h1>Araçlarımız</h1>
-        <p>Kategori, yakıt ve vites tipine göre süzün; fiyatı anında hesaplayın.</p>
+        <h1>Araçlar</h1>
+        <p>
+            @if (Model.TarihModu)
+            {
+                <text>@Model.Baslangic!.Value.ToString("dd.MM.yyyy") - @Model.Bitis!.Value.ToString("dd.MM.yyyy") tarihleri arasında müsait araçlar.</text>
+            }
+            else
+            {
+                <text>Tüm filomuz. Tarih seçerek o günlerde müsait araçları görebilirsiniz.</text>
+            }
+        </p>
     </div>
 </section>
 
-<div class="container py-4">
-    <form method="get" class="filtre-kutu">
-        <div class="row g-2">
-            <div class="col-12 col-lg-4">
-                <input type="search" name="Ara" value="@Model.Ara" class="form-control" placeholder="Plaka, marka veya model ara..." />
+<div class="container py-5">
+    <form method="get" class="filtre-kutu" data-tarih-cifti>
+        <div class="row g-3">
+            <div class="col-6 col-lg-2">
+                <label class="etiket-kucuk" for="fBas">Alış</label>
+                <input id="fBas" name="Baslangic" type="date" data-bas class="form-control" min="@bugun" value="@Model.Baslangic?.ToString("yyyy-MM-dd")" />
             </div>
             <div class="col-6 col-lg-2">
-                <select name="Kategori" class="form-select">
-                    <option value="">Tüm kategoriler</option>
+                <label class="etiket-kucuk" for="fBit">Dönüş</label>
+                <input id="fBit" name="Bitis" type="date" data-bit class="form-control" min="@bugun" value="@Model.Bitis?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="etiket-kucuk" for="fKat">Kategori</label>
+                <select id="fKat" name="Kategori" class="form-select">
+                    <option value="">Tümü</option>
                     @foreach (var k in Model.KategoriAdlari)
                     {
                         <option value="@k" selected="@(Model.Kategori == k)">@k</option>
@@ -28,17 +51,9 @@
                 </select>
             </div>
             <div class="col-6 col-lg-2">
-                <select name="Durum" class="form-select">
-                    <option value="">Tüm durumlar</option>
-                    @foreach (var d in Enum.GetValues<AracDurumu>())
-                    {
-                        <option value="@d" selected="@(Model.Durum == d)">@Bicim.DurumYazisi(d)</option>
-                    }
-                </select>
-            </div>
-            <div class="col-6 col-lg-2">
-                <select name="Yakit" class="form-select">
-                    <option value="">Tüm yakıtlar</option>
+                <label class="etiket-kucuk" for="fYakit">Yakıt</label>
+                <select id="fYakit" name="Yakit" class="form-select">
+                    <option value="">Tümü</option>
                     @foreach (var y in Enum.GetValues<YakitTipi>())
                     {
                         <option value="@y" selected="@(Model.Yakit == y)">@y</option>
@@ -46,42 +61,54 @@
                 </select>
             </div>
             <div class="col-6 col-lg-2">
-                <select name="Vites" class="form-select">
-                    <option value="">Tüm vitesler</option>
+                <label class="etiket-kucuk" for="fVites">Vites</label>
+                <select id="fVites" name="Vites" class="form-select">
+                    <option value="">Tümü</option>
                     @foreach (var v in Enum.GetValues<VitesTipi>())
                     {
                         <option value="@v" selected="@(Model.Vites == v)">@v</option>
                     }
                 </select>
             </div>
-            <div class="col-8 col-lg-4">
-                <select name="Sirala" class="form-select">
-                    <option value="">Sıralama: Marka</option>
-                    <option value="ucret-artan" selected="@(Model.Sirala == "ucret-artan")">Fiyat: düşükten yükseğe</option>
-                    <option value="ucret-azalan" selected="@(Model.Sirala == "ucret-azalan")">Fiyat: yüksekten düşüğe</option>
-                    <option value="yil" selected="@(Model.Sirala == "yil")">Model yılı: yeniden eskiye</option>
+            <div class="col-6 col-lg-2">
+                <label class="etiket-kucuk" for="fSirala">Sırala</label>
+                <select id="fSirala" name="Sirala" class="form-select">
+                    <option value="">Marka</option>
+                    <option value="ucret-artan" selected="@(Model.Sirala == "ucret-artan")">Fiyat (artan)</option>
+                    <option value="ucret-azalan" selected="@(Model.Sirala == "ucret-azalan")">Fiyat (azalan)</option>
+                    <option value="yil" selected="@(Model.Sirala == "yil")">Model yılı</option>
                 </select>
             </div>
-            <div class="col-4 col-lg-2 d-grid"><button type="submit" class="btn btn-ra">Filtrele</button></div>
-            <div class="col-12 col-lg-2 d-grid"><a class="btn btn-outline-dark" asp-page="/Araclar">Temizle</a></div>
+            <div class="col-12 col-lg-8">
+                <input type="search" name="Ara" value="@Model.Ara" class="form-control" placeholder="Marka, model veya kategori ara..." />
+            </div>
+            <div class="col-6 col-lg-2 d-grid"><button type="submit" class="btn btn-altin">Ara</button></div>
+            <div class="col-6 col-lg-2 d-grid"><a class="btn btn-altin-cizgi" asp-page="/Araclar">Temizle</a></div>
         </div>
     </form>
 
+    @if (Model.Uyari != null)
+    {
+        <div class="alert alert-warning">@Model.Uyari</div>
+    }
     @if (Model.Hata != null)
     {
         <div class="alert alert-danger">@Model.Hata</div>
     }
     else if (Model.Araclar.Count == 0)
     {
-        <div class="alert alert-secondary">Aramanıza uyan araç bulunamadı.</div>
+        <div class="bos-durum">
+            <h3>Araç bulunamadı</h3>
+            <p>@(Model.TarihModu ? "Seçtiğiniz tarihlerde bu kriterlere uyan müsait araç yok. Tarihleri veya kategoriyi değiştirmeyi deneyin." : "Aramanıza uyan araç bulunamadı.")</p>
+        </div>
     }
     else
     {
-        <div class="text-muted small mb-3">@Model.Araclar.Count araç listeleniyor</div>
+        <div class="text-secondary small mb-3">@Model.Araclar.Count araç listeleniyor</div>
         <div class="row g-4">
             @foreach (var a in Model.Araclar)
             {
-                <div class="col-12 col-md-6 col-xl-4"><partial name="_AracKarti" model="a" /></div>
+                <div class="col-12 col-md-6 col-xl-4 belir"><partial name="_AracKarti" model="a" /></div>
             }
         </div>
     }

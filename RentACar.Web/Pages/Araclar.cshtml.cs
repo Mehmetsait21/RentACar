@@ -6,7 +6,10 @@ using RentACar.Entities;
 
 namespace RentACar.Web.Pages
 {
-    /// <summary>Araç listesi: arama, kategori/durum/yakıt/vites süzgeçleri ve fiyata göre sıralama.</summary>
+    /// <summary>
+    /// Araç listesi. Alış/dönüş tarihi verilirse sadece o tarihlerde MÜSAİT araçlar gelir;
+    /// verilmezse tüm filo listelenir. Ayrıca arama, kategori, yakıt, vites süzgeçleri ve sıralama vardır.
+    /// </summary>
     public class AraclarModel : PageModel
     {
         private static readonly CultureInfo Tr = new("tr-TR");
@@ -14,15 +17,18 @@ namespace RentACar.Web.Pages
 
         public AraclarModel(AracServisi servis) => _servis = servis;
 
+        [BindProperty(SupportsGet = true)] public DateTime? Baslangic { get; set; }
+        [BindProperty(SupportsGet = true)] public DateTime? Bitis { get; set; }
         [BindProperty(SupportsGet = true)] public string? Ara { get; set; }
         [BindProperty(SupportsGet = true)] public string? Kategori { get; set; }
-        [BindProperty(SupportsGet = true)] public AracDurumu? Durum { get; set; }
         [BindProperty(SupportsGet = true)] public YakitTipi? Yakit { get; set; }
         [BindProperty(SupportsGet = true)] public VitesTipi? Vites { get; set; }
         [BindProperty(SupportsGet = true)] public string? Sirala { get; set; }
 
         public List<Arac> Araclar { get; private set; } = new();
         public List<string> KategoriAdlari { get; private set; } = new();
+        public bool TarihModu => Baslangic.HasValue && Bitis.HasValue && Uyari == null;
+        public string? Uyari { get; private set; }
         public string? Hata { get; private set; }
 
         public void OnGet()
@@ -32,18 +38,33 @@ namespace RentACar.Web.Pages
                 List<Arac> hepsi = _servis.Listele();
                 KategoriAdlari = hepsi.Select(a => a.Kategori.Ad).Distinct().OrderBy(k => k).ToList();
 
-                IEnumerable<Arac> sorgu = hepsi;
+                IEnumerable<Arac> sorgu;
+                if (Baslangic.HasValue && Bitis.HasValue)
+                {
+                    try
+                    {
+                        // O tarihlerde başka bir kiralamayla çakışmayan, bakımda olmayan araçlar
+                        sorgu = _servis.MusaitAraclariListele(Baslangic.Value, Bitis.Value, Kategori);
+                    }
+                    catch (IsKuraliException ex)
+                    {
+                        // Geçmiş tarih gibi durumlarda uyarı gösterilir, tüm filo listelenir
+                        Uyari = ex.Message;
+                        sorgu = hepsi;
+                    }
+                }
+                else
+                {
+                    sorgu = hepsi;
+                    if (!string.IsNullOrWhiteSpace(Kategori))
+                        sorgu = sorgu.Where(a => a.Kategori.Ad == Kategori);
+                }
 
                 if (!string.IsNullOrWhiteSpace(Ara))
                 {
                     string aranan = Ara.Trim();
-                    sorgu = sorgu.Where(a =>
-                        Icerir(a.Plaka, aranan) || Icerir(a.Marka, aranan) ||
-                        Icerir(a.Model, aranan) || Icerir(a.Kategori.Ad, aranan));
+                    sorgu = sorgu.Where(a => Icerir(a.Marka, aranan) || Icerir(a.Model, aranan) || Icerir(a.Kategori.Ad, aranan));
                 }
-                if (!string.IsNullOrWhiteSpace(Kategori))
-                    sorgu = sorgu.Where(a => a.Kategori.Ad == Kategori);
-                if (Durum.HasValue) sorgu = sorgu.Where(a => a.Durum == Durum.Value);
                 if (Yakit.HasValue) sorgu = sorgu.Where(a => a.YakitTipi == Yakit.Value);
                 if (Vites.HasValue) sorgu = sorgu.Where(a => a.VitesTipi == Vites.Value);
 

@@ -4,22 +4,15 @@ using RentACar.Entities;
 
 namespace RentACar.Web.Pages
 {
-    /// <summary>Ana Sayfa: arama formu, öne çıkan araçlar, kategoriler ve filo özeti (7 kart).</summary>
+    /// <summary>Ana Sayfa: hero arama kutusu, öne çıkan araçlar ve kategoriler (sadece okuma).</summary>
     public class IndexModel : PageModel
     {
-        private readonly AnaSayfaServisi _ozetServisi;
         private readonly AracServisi _aracServisi;
 
-        public IndexModel(AnaSayfaServisi ozetServisi, AracServisi aracServisi)
-        {
-            _ozetServisi = ozetServisi;
-            _aracServisi = aracServisi;
-        }
+        public IndexModel(AracServisi aracServisi) => _aracServisi = aracServisi;
 
         public sealed record KategoriKarti(string Ad, int AracSayisi, decimal EnDusukUcret);
 
-        public AnaSayfaOzeti? Ozet { get; private set; }
-        public List<Arac> Araclar { get; private set; } = new();
         public List<Arac> OneCikanlar { get; private set; } = new();
         public List<KategoriKarti> Kategoriler { get; private set; } = new();
         public string? Hata { get; private set; }
@@ -28,18 +21,17 @@ namespace RentACar.Web.Pages
         {
             try
             {
-                Ozet = _ozetServisi.OzetGetir();
-                Araclar = _aracServisi.Listele();
+                List<Arac> araclar = _aracServisi.Listele();
 
-                // Öne çıkanlar: müsait araçlardan en yeni model yıllıları
-                OneCikanlar = Araclar
-                    .Where(a => a.Durum == AracDurumu.Musait)
+                // Öne çıkanlar: bakımda olmayan araçlardan en yeni model yıllıları
+                OneCikanlar = araclar
+                    .Where(a => a.Durum != AracDurumu.Bakimda)
                     .OrderByDescending(a => a.Yil)
                     .ThenByDescending(a => a.GunlukUcret)
                     .Take(6)
                     .ToList();
 
-                Kategoriler = Araclar
+                Kategoriler = araclar
                     .GroupBy(a => a.Kategori.Ad)
                     .Select(g => new KategoriKarti(g.Key, g.Count(), g.Min(a => a.GunlukUcret)))
                     .OrderBy(k => k.EnDusukUcret)
@@ -48,7 +40,7 @@ namespace RentACar.Web.Pages
             catch (Exception ex)
             {
                 // Veritabanına ulaşılamazsa sayfa çökmez, Türkçe mesaj gösterilir
-                Hata = "Bilgiler yüklenirken bir hata oluştu: " + ex.Message;
+                Hata = "Araçlar yüklenirken bir hata oluştu: " + ex.Message;
             }
         }
     }

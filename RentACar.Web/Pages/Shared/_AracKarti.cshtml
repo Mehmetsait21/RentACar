@@ -1,26 +1,36 @@
 @model Arac
-@* Araç kartı: görsel yerine kategoriye göre renkli zemin ve araç silueti kullanılır *@
-<div class="arac-kart">
+@{
+    // Tarihle arama yapıldıysa kart "seçilen tarihlerde müsait" olarak işaretlenir ve tarihler detay sayfasına taşınır
+    bool tarihModu = ViewData["TarihModu"] is true;
+    string? bas = ViewData["Baslangic"] as string;
+    string? bit = ViewData["Bitis"] as string;
+}
+<article class="arac-kart">
     <div class="arac-gorsel @Bicim.KategoriRengi(Model.Kategori.Ad)">
-        <span class="badge rounded-pill @Bicim.DurumRozeti(Model.Durum) arac-durum">@Bicim.DurumYazisi(Model.Durum)</span>
         <span class="arac-kategori">@Model.Kategori.Ad</span>
-        <svg viewBox="0 0 120 48" aria-hidden="true">
+        @if (tarihModu)
+        {
+            <span class="durum-rozet musait">Müsait</span>
+        }
+        else
+        {
+            <span class="durum-rozet @Bicim.DurumSinifi(Model.Durum)">@Bicim.DurumYazisi(Model.Durum)</span>
+        }
+        <svg class="arac-silüet" viewBox="0 0 120 48" aria-hidden="true">
             <path d="M12 34c0-5 2-8 7-9l9-11c2-3 5-4 9-4h32c4 0 7 1 9 4l9 11c6 1 9 4 9 9v4c0 2-1 3-3 3h-6a8 8 0 0 1-16 0H41a8 8 0 0 1-16 0h-8c-3 0-5-1-5-3zm24-10h20V14h-9c-3 0-4 1-6 3zm28 0h20l-7-8c-2-2-4-2-6-2h-7z" fill="currentColor"/>
-            <circle cx="33" cy="41" r="5" fill="#111"/><circle cx="87" cy="41" r="5" fill="#111"/>
+            <circle cx="33" cy="41" r="5" fill="#0B0F19"/><circle cx="87" cy="41" r="5" fill="#0B0F19"/>
         </svg>
     </div>
     <div class="arac-icerik">
-        <div class="arac-marka">@Model.Marka @Model.Model</div>
-        <div class="arac-plaka">@Model.Plaka</div>
-        <ul class="arac-ozellik">
-            <li><span>Yıl</span>@Model.Yil</li>
-            <li><span>Yakıt</span>@Model.YakitTipi</li>
-            <li><span>Vites</span>@Model.VitesTipi</li>
-            <li><span>Km</span>@Model.Kilometre.ToString("N0")</li>
-        </ul>
-        <div class="arac-alt">
-            <div><div class="fiyat">@Bicim.Para(Model.GunlukUcret)</div><div class="fiyat-etiket">günlük</div></div>
-            <a class="btn btn-ra" asp-page="/FiyatHesapla" asp-route-AracId="@Model.Id">Fiyat Hesapla</a>
+        <h3 class="arac-marka">@Model.Marka @Model.Model</h3>
+        <div class="arac-alt-bilgi">@Model.Yil &middot; @Model.Kilometre.ToString("N0") km</div>
+        <div class="arac-ozellik">
+            <span><partial name="_Ikon" model='"yakit"' />@Model.YakitTipi</span>
+            <span><partial name="_Ikon" model='"vites"' />@Model.VitesTipi</span>
+        </div>
+        <div class="arac-fiyat-satir">
+            <div><span class="fiyat">@Bicim.Para(Model.GunlukUcret)</span><span class="fiyat-etiket"> / gün</span></div>
+            <a class="btn btn-altin btn-sm" asp-page="/AracDetay" asp-route-id="@Model.Id" asp-route-baslangic="@bas" asp-route-bitis="@bit">İncele</a>
         </div>
     </div>
-</div>
+</article>

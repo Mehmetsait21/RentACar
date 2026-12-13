@@ -38,6 +38,44 @@ namespace RentACar.Business
                 .ToList();
         }
 
+        /// <summary>
+        /// Verilen tarih aralığında kiralanabilecek araçlar: bakımda olmayan ve o tarihlerde
+        /// başka bir aktif kiralaması çakışmayan araçlar. kategoriAdi boşsa tüm kategoriler gelir.
+        /// </summary>
+        public List<Arac> MusaitAraclariListele(DateTime baslangic, DateTime bitis, string? kategoriAdi = null)
+        {
+            TarihAraliginiKontrolEt(baslangic, bitis);
+
+            DateTime bas = baslangic.Date;
+            DateTime bit = bitis.Date;
+
+            // Çakışma kuralı KiralamaServisi ile aynı: mevcut başlangıç <= yeni bitiş VE yeni başlangıç <= mevcut bitiş
+            var mesgulAracIdleri = _kiralamaRepo
+                .Find(k => k.Durum == KiralamaDurumu.Aktif && k.BaslangicTarihi <= bit && bas <= k.BitisTarihi)
+                .Select(k => k.AracId)
+                .ToHashSet();
+
+            return _aracRepo.Find(a => a.Durum != AracDurumu.Bakimda, a => a.Kategori)
+                .Where(a => !mesgulAracIdleri.Contains(a.Id))
+                .Where(a => string.IsNullOrWhiteSpace(kategoriAdi) || a.Kategori.Ad == kategoriAdi)
+                .OrderBy(a => a.GunlukUcret)
+                .ToList();
+        }
+
+        /// <summary>Tek bir aracın verilen tarihlerde kiralanabilir olup olmadığı.</summary>
+        public bool MusaitMi(int aracId, DateTime baslangic, DateTime bitis)
+        {
+            return MusaitAraclariListele(baslangic, bitis).Any(a => a.Id == aracId);
+        }
+
+        private static void TarihAraliginiKontrolEt(DateTime baslangic, DateTime bitis)
+        {
+            if (baslangic.Date < DateTime.Today)
+                throw new IsKuraliException("Alış tarihi geçmiş bir tarih olamaz.");
+            if (bitis.Date < baslangic.Date)
+                throw new IsKuraliException("Dönüş tarihi alış tarihinden önce olamaz.");
+        }
+
         public Arac? Getir(int id)
         {
             return _aracRepo.Find(a => a.Id == id, a => a.Kategori).FirstOrDefault();

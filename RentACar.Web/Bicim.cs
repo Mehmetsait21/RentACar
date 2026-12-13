@@ -18,6 +18,15 @@ namespace RentACar.Web
             _ => "kat-orta"
         };
 
+        /// <summary>Kart üzerindeki durum etiketinin CSS sınıfı.</summary>
+        public static string DurumSinifi(AracDurumu durum) => durum switch
+        {
+            AracDurumu.Musait => "musait",
+            AracDurumu.Kirada => "kirada",
+            AracDurumu.Bakimda => "bakimda",
+            _ => string.Empty
+        };
+
         public static string Para(decimal tutar) => tutar.ToString("N2", Tr) + " ₺";
 
         public static string DurumYazisi(AracDurumu durum) => durum switch

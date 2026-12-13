@@ -23,7 +23,6 @@ builder.Services.AddRazorPages();
 
 // Web'de her istek kendi DbContext'ini kullanır (masaüstündeki gibi ortak bağlam paylaşılmaz)
 builder.Services.AddDbContext<RentACarDbContext>();
-builder.Services.AddScoped<AnaSayfaServisi>();
 builder.Services.AddScoped<AracServisi>();
 builder.Services.AddScoped<KiralamaServisi>();
 

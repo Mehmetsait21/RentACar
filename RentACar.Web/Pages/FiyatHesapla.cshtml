@@ -3,101 +3,84 @@
 @{
     ViewData["Title"] = "Fiyat Hesapla";
     var oz = Model.Ozet;
+    string bugun = DateTime.Today.ToString("yyyy-MM-dd");
 }
 
-<section class="sayfa-baslik"><div class="container">
-    <span>Şeffaf fiyat</span><h1>Fiyat Hesapla</h1>
-    <p>Aracı ve tarihleri seçin, kiralama ücretini anında görün</p></div>
+<section class="sayfa-baslik">
+    <div class="container belir">
+        <span>Şeffaf fiyat</span>
+        <h1>Fiyat Hesapla</h1>
+        <p>Aracı ve tarihleri seçin, kiralama ücretini dökümüyle birlikte görün.</p>
+    </div>
 </section>
 
-<div class="container py-4"><div class="row g-4">
-    <div class="col-12 col-lg-5">
-        <div class="ra-panel">
-            <form method="get">
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-12 col-lg-5 belir">
+            <form method="get" class="rezerv-kutu" data-tarih-cifti>
+                <h2>Kiralama bilgileri</h2>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold" for="AracId">Araç</label>
-                    <select id="AracId" name="AracId" class="form-select form-select-lg" required>
+                    <label class="etiket-kucuk" for="AracId">Araç</label>
+                    <select id="AracId" name="AracId" class="form-select" required>
                         <option value="">Araç seçin...</option>
-                        @foreach (var a in Model.Araclar)
+                        @foreach (var grup in Model.Araclar.GroupBy(x => x.Kategori.Ad))
                         {
-                            <option value="@a.Id" selected="@(Model.AracId == a.Id)">
-                                @a.Plaka - @a.Marka @a.Model (@a.Kategori.Ad, @Bicim.Para(a.GunlukUcret)/gün)
-                            </option>
+                            <optgroup label="@grup.Key">
+                                @foreach (var a in grup)
+                                {
+                                    <option value="@a.Id" selected="@(Model.AracId == a.Id)">@a.Marka @a.Model - @Bicim.Para(a.GunlukUcret)/gün</option>
+                                }
+                            </optgroup>
                         }
                     </select>
                 </div>
                 <div class="row g-3 mb-4">
                     <div class="col-6">
-                        <label class="form-label fw-semibold" for="Baslangic">Başlangıç</label>
-                        <input id="Baslangic" name="Baslangic" type="date" class="form-control form-control-lg"
-                               value="@Model.Baslangic?.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        <label class="etiket-kucuk" for="Baslangic">Alış</label>
+                        <input id="Baslangic" name="Baslangic" type="date" data-bas class="form-control" min="@bugun" value="@Model.Baslangic?.ToString("yyyy-MM-dd")" required />
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-semibold" for="Bitis">Bitiş</label>
-                        <input id="Bitis" name="Bitis" type="date" class="form-control form-control-lg"
-                               value="@Model.Bitis?.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        <label class="etiket-kucuk" for="Bitis">Dönüş</label>
+                        <input id="Bitis" name="Bitis" type="date" data-bit class="form-control" min="@bugun" value="@Model.Bitis?.ToString("yyyy-MM-dd")" required />
                     </div>
                 </div>
-                <div class="d-grid">
-                    <button type="submit" class="btn btn-ra btn-lg">Fiyatı Hesapla</button>
-                </div>
+                <div class="d-grid"><button type="submit" class="btn btn-altin btn-lg">Fiyatı Hesapla</button></div>
             </form>
         </div>
-    </div>
 
-    <div class="col-12 col-lg-7">
-        <div class="ra-panel h-100">
-            <h5 class="fw-bold mb-3">Fiyat Özeti</h5>
-
-            @if (Model.Uyari != null)
-            {
-                <div class="alert alert-warning mb-0">@Model.Uyari</div>
-            }
-            else if (oz == null)
-            {
-                <div class="text-muted">Fiyat özeti için araç ve tarih seçip "Fiyatı Hesapla" düğmesine basın.</div>
-            }
-            else
-            {
-                @if (Model.SeciliArac != null)
+        <div class="col-12 col-lg-7 belir" style="--gecikme:.1s">
+            <div class="rezerv-kutu h-100">
+                <h2>Fiyat özeti</h2>
+                @if (Model.Uyari != null)
                 {
-                    <div class="mb-3">
-                        <span class="fw-semibold">@Model.SeciliArac.Plaka - @Model.SeciliArac.Marka @Model.SeciliArac.Model</span>
-                        <span class="badge rounded-pill @Bicim.DurumRozeti(Model.SeciliArac.Durum) ms-2">@Bicim.DurumYazisi(Model.SeciliArac.Durum)</span>
-                    </div>
+                    <div class="alert alert-warning mb-0">@Model.Uyari</div>
                 }
-                <table class="table mb-3">
-                    <tbody>
-                        <tr><td>Gün sayısı</td><td class="text-end fw-semibold">@oz.GunSayisi gün</td></tr>
-                        <tr><td>Günlük ücret</td><td class="text-end fw-semibold">@Bicim.Para(oz.GunlukUcret)</td></tr>
-                        <tr><td>Ara tutar</td><td class="text-end">@Bicim.Para(oz.AraTutar)</td></tr>
-                        <tr>
-                            <td>Kategori (@oz.KategoriAciklama)</td>
-                            <td class="text-end fw-semibold @(oz.KategoriFarki < 0 ? "text-success" : oz.KategoriFarki > 0 ? "text-danger" : "text-muted")">
-                                @(oz.KategoriFarki == 0 ? "Standart fiyat" : (oz.KategoriFarki > 0 ? "+" : "") + Bicim.Para(oz.KategoriFarki))
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Uzun dönem indirimi</td>
-                            <td class="text-end fw-semibold">
-                                @if (oz.UzunDonemUygulandi)
-                                {
-                                    <span class="text-success">-@Bicim.Para(oz.UzunDonemIndirimi)</span>
-                                }
-                                else
-                                {
-                                    <span class="text-muted">yok (@FiyatHesaplayiciBase.UzunDonemGunSiniri günden uzun kiralamalarda %@((int)(FiyatHesaplayiciBase.UzunDonemIndirimOrani * 100))) </span>
-                                }
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-                <div class="ra-toplam d-flex justify-content-between align-items-center">
-                    <span class="fw-semibold">Toplam</span>
-                    <span class="tutar">@Bicim.Para(oz.Toplam)</span>
-                </div>
-            }
+                else if (oz == null)
+                {
+                    <p class="text-secondary mb-0">Fiyat özeti için araç ve tarih seçip "Fiyatı Hesapla" düğmesine basın.</p>
+                }
+                else
+                {
+                    @if (Model.SeciliArac != null)
+                    {
+                        <p class="fw-semibold mb-3">@Model.SeciliArac.Marka @Model.SeciliArac.Model <span class="text-secondary">&middot; @Model.SeciliArac.Kategori.Ad</span></p>
+                    }
+                    <dl class="ozet-liste">
+                        <div><dt>Gün sayısı</dt><dd>@oz.GunSayisi gün</dd></div>
+                        <div><dt>Günlük ücret</dt><dd>@Bicim.Para(oz.GunlukUcret)</dd></div>
+                        <div><dt>Ara tutar</dt><dd>@Bicim.Para(oz.AraTutar)</dd></div>
+                        <div><dt>Kategori (@oz.KategoriAciklama)</dt>
+                            <dd class="@(oz.KategoriFarki < 0 ? "yesil" : "")">@(oz.KategoriFarki == 0 ? "Standart fiyat" : (oz.KategoriFarki > 0 ? "+" : "") + Bicim.Para(oz.KategoriFarki))</dd></div>
+                        <div><dt>Uzun dönem indirimi</dt>
+                            <dd class="@(oz.UzunDonemUygulandi ? "yesil" : "soluk")">@(oz.UzunDonemUygulandi ? "-" + Bicim.Para(oz.UzunDonemIndirimi) : $"Yok ({FiyatHesaplayiciBase.UzunDonemGunSiniri} günden uzun kiralamalarda %{(int)(FiyatHesaplayiciBase.UzunDonemIndirimOrani * 100)})")</dd></div>
+                    </dl>
+                    <div class="toplam-kutu"><span>Toplam</span><strong>@Bicim.Para(oz.Toplam)</strong></div>
+                    @if (Model.SeciliArac != null)
+                    {
+                        <a class="btn btn-altin-cizgi mt-3" asp-page="/AracDetay" asp-route-id="@Model.SeciliArac.Id" asp-route-baslangic="@Model.Baslangic?.ToString("yyyy-MM-dd")" asp-route-bitis="@Model.Bitis?.ToString("yyyy-MM-dd")">Araç detayını gör</a>
+                    }
+                }
+            </div>
         </div>
     </div>
-</div>
 </div>

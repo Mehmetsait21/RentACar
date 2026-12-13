@@ -1,4 +1,40 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+// Menü: sayfa kaydırılınca koyulaşır
+(function () {
+    const menu = document.getElementById('ustMenu');
+    const guncelle = () => menu && menu.classList.toggle('kaydirildi', window.scrollY > 40);
+    window.addEventListener('scroll', guncelle, { passive: true });
+    guncelle();
+})();
 
-// Write your JavaScript code.
+// Yumuşak giriş animasyonu: .belir öğeleri ekrana girince görünür olur
+(function () {
+    const ogeler = document.querySelectorAll('.belir');
+    if (!('IntersectionObserver' in window)) {
+        ogeler.forEach(o => o.classList.add('goruldu'));
+        return;
+    }
+    const gozlemci = new IntersectionObserver((kayitlar) => {
+        kayitlar.forEach(k => {
+            if (k.isIntersecting) {
+                k.target.classList.add('goruldu');
+                gozlemci.unobserve(k.target);
+            }
+        });
+    }, { threshold: 0.12 });
+    ogeler.forEach(o => gozlemci.observe(o));
+})();
+
+// Tarih alanlarında bitiş, başlangıçtan önce seçilemesin
+(function () {
+    document.querySelectorAll('[data-tarih-cifti]').forEach(form => {
+        const bas = form.querySelector('[data-bas]');
+        const bit = form.querySelector('[data-bit]');
+        if (!bas || !bit) return;
+        const eslestir = () => {
+            bit.min = bas.value || bit.min;
+            if (bit.value && bas.value && bit.value < bas.value) bit.value = bas.value;
+        };
+        bas.addEventListener('change', eslestir);
+        eslestir();
+    });
+})();
