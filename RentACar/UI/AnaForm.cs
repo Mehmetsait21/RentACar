@@ -22,7 +22,7 @@ namespace RentACar.UI
 
         public AnaForm()
         {
-            Text = "Rent a Car - Araç Kiralama";
+            Text = "TAYŞİ Rent a Car";   // pencere başlığı
             WindowState = FormWindowState.Maximized;
             IsMdiContainer = true;   // alt formlar bu pencerenin içinde açılır
 
