@@ -1,3 +1,4 @@
+using RentACar.Web;
 using System.Globalization;
 using RentACar.Business;
 using RentACar.DataAccess;
@@ -27,6 +28,7 @@ builder.Services.AddScoped<AracServisi>();
 builder.Services.AddScoped<KiralamaServisi>();
 
 var app = builder.Build();
+Bicim.WebRoot = app.Environment.WebRootPath ?? string.Empty;
 
 if (!app.Environment.IsDevelopment())
 {

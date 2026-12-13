@@ -231,3 +231,15 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.01em; }
     .belir { opacity: 1; transform: none; transition: none; }
     html { scroll-behavior: auto; }
 }
+
+/* ---- Fotoğraflar (dosya yoksa SVG simge gösterilir) ---- */
+.arac-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; transition: transform .6s ease; z-index: 0; }
+.arac-kart:hover .arac-foto { transform: scale(1.06); }
+.arac-gorsel::before, .detay-gorsel::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(11,15,25,.35) 0%, rgba(11,15,25,0) 40%, rgba(11,15,25,.45) 100%); pointer-events: none; }
+.detay-gorsel .arac-foto { border-radius: inherit; }
+.benzeri { font-size: .62em; font-weight: 500; color: var(--soluk); white-space: nowrap; }
+.hero { background-image:
+        radial-gradient(900px 500px at 78% 15%, rgba(201, 164, 92, .18), transparent 60%),
+        linear-gradient(100deg, rgba(5,7,13,.94) 0%, rgba(11,15,25,.82) 45%, rgba(11,15,25,.55) 100%),
+        url('/images/hero.jpg');
+    background-size: cover; background-position: center; }

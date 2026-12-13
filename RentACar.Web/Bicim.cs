@@ -27,6 +27,20 @@ namespace RentACar.Web
             _ => string.Empty
         };
 
+        /// <summary>wwwroot klasörünün yolu (Program.cs başlangıçta ayarlar).</summary>
+        public static string WebRoot { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Aracın fotoğrafı wwwroot/images/araclar altında plakaya göre adlandırılmıştır (34-ABC-101.jpg).
+        /// Dosya yoksa null döner ve sayfa SVG araç simgesini gösterir.
+        /// </summary>
+        public static string? GorselYolu(Arac arac)
+        {
+            string dosya = arac.Plaka.Replace(' ', '-') + ".jpg";
+            string tam = Path.Combine(WebRoot, "images", "araclar", dosya);
+            return File.Exists(tam) ? "/images/araclar/" + dosya : null;
+        }
+
         public static string Para(decimal tutar) => tutar.ToString("N2", Tr) + " ₺";
 
         public static string DurumYazisi(AracDurumu durum) => durum switch
