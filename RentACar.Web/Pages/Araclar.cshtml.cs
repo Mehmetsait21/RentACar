@@ -6,7 +6,7 @@ using RentACar.Entities;
 
 namespace RentACar.Web.Pages
 {
-    /// <summary>Araç listesi: plaka, marka, model veya kategoriye göre aranabilir; duruma göre süzülebilir.</summary>
+    /// <summary>Araç listesi: arama, kategori/durum/yakıt/vites süzgeçleri ve fiyata göre sıralama.</summary>
     public class AraclarModel : PageModel
     {
         private static readonly CultureInfo Tr = new("tr-TR");
@@ -15,16 +15,24 @@ namespace RentACar.Web.Pages
         public AraclarModel(AracServisi servis) => _servis = servis;
 
         [BindProperty(SupportsGet = true)] public string? Ara { get; set; }
+        [BindProperty(SupportsGet = true)] public string? Kategori { get; set; }
         [BindProperty(SupportsGet = true)] public AracDurumu? Durum { get; set; }
+        [BindProperty(SupportsGet = true)] public YakitTipi? Yakit { get; set; }
+        [BindProperty(SupportsGet = true)] public VitesTipi? Vites { get; set; }
+        [BindProperty(SupportsGet = true)] public string? Sirala { get; set; }
 
         public List<Arac> Araclar { get; private set; } = new();
+        public List<string> KategoriAdlari { get; private set; } = new();
         public string? Hata { get; private set; }
 
         public void OnGet()
         {
             try
             {
-                IEnumerable<Arac> sorgu = _servis.Listele();
+                List<Arac> hepsi = _servis.Listele();
+                KategoriAdlari = hepsi.Select(a => a.Kategori.Ad).Distinct().OrderBy(k => k).ToList();
+
+                IEnumerable<Arac> sorgu = hepsi;
 
                 if (!string.IsNullOrWhiteSpace(Ara))
                 {
@@ -33,8 +41,19 @@ namespace RentACar.Web.Pages
                         Icerir(a.Plaka, aranan) || Icerir(a.Marka, aranan) ||
                         Icerir(a.Model, aranan) || Icerir(a.Kategori.Ad, aranan));
                 }
-                if (Durum.HasValue)
-                    sorgu = sorgu.Where(a => a.Durum == Durum.Value);
+                if (!string.IsNullOrWhiteSpace(Kategori))
+                    sorgu = sorgu.Where(a => a.Kategori.Ad == Kategori);
+                if (Durum.HasValue) sorgu = sorgu.Where(a => a.Durum == Durum.Value);
+                if (Yakit.HasValue) sorgu = sorgu.Where(a => a.YakitTipi == Yakit.Value);
+                if (Vites.HasValue) sorgu = sorgu.Where(a => a.VitesTipi == Vites.Value);
+
+                sorgu = Sirala switch
+                {
+                    "ucret-artan" => sorgu.OrderBy(a => a.GunlukUcret),
+                    "ucret-azalan" => sorgu.OrderByDescending(a => a.GunlukUcret),
+                    "yil" => sorgu.OrderByDescending(a => a.Yil),
+                    _ => sorgu.OrderBy(a => a.Marka).ThenBy(a => a.Model)
+                };
 
                 Araclar = sorgu.ToList();
             }

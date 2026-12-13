@@ -1,31 +1,69 @@
 @page
 @model AraclarModel
 @{
-    ViewData["Title"] = "Araçlar";
+    ViewData["Title"] = "Araçlarımız";
 }
 
-<section class="ra-hero">
-    <h1>Araçlar</h1>
-    <p>Filodaki tüm araçlar ve anlık durumları</p>
+<section class="sayfa-baslik">
+    <div class="container">
+        <span>Filomuz</span>
+        <h1>Araçlarımız</h1>
+        <p>Kategori, yakıt ve vites tipine göre süzün; fiyatı anında hesaplayın.</p>
+    </div>
 </section>
 
-<div class="ra-panel">
-    <form method="get" class="row g-2 mb-4">
-        <div class="col-12 col-md-7">
-            <input type="search" name="Ara" value="@Model.Ara" class="form-control form-control-lg"
-                   placeholder="Plaka, marka, model veya kategori ara..." />
-        </div>
-        <div class="col-8 col-md-3">
-            <select name="Durum" class="form-select form-select-lg">
-                <option value="">Tüm durumlar</option>
-                @foreach (var d in Enum.GetValues<AracDurumu>())
-                {
-                    <option value="@d" selected="@(Model.Durum == d)">@Bicim.DurumYazisi(d)</option>
-                }
-            </select>
-        </div>
-        <div class="col-4 col-md-2 d-grid">
-            <button type="submit" class="btn btn-ra btn-lg">Ara</button>
+<div class="container py-4">
+    <form method="get" class="filtre-kutu">
+        <div class="row g-2">
+            <div class="col-12 col-lg-4">
+                <input type="search" name="Ara" value="@Model.Ara" class="form-control" placeholder="Plaka, marka veya model ara..." />
+            </div>
+            <div class="col-6 col-lg-2">
+                <select name="Kategori" class="form-select">
+                    <option value="">Tüm kategoriler</option>
+                    @foreach (var k in Model.KategoriAdlari)
+                    {
+                        <option value="@k" selected="@(Model.Kategori == k)">@k</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <select name="Durum" class="form-select">
+                    <option value="">Tüm durumlar</option>
+                    @foreach (var d in Enum.GetValues<AracDurumu>())
+                    {
+                        <option value="@d" selected="@(Model.Durum == d)">@Bicim.DurumYazisi(d)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <select name="Yakit" class="form-select">
+                    <option value="">Tüm yakıtlar</option>
+                    @foreach (var y in Enum.GetValues<YakitTipi>())
+                    {
+                        <option value="@y" selected="@(Model.Yakit == y)">@y</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <select name="Vites" class="form-select">
+                    <option value="">Tüm vitesler</option>
+                    @foreach (var v in Enum.GetValues<VitesTipi>())
+                    {
+                        <option value="@v" selected="@(Model.Vites == v)">@v</option>
+                    }
+                </select>
+            </div>
+            <div class="col-8 col-lg-4">
+                <select name="Sirala" class="form-select">
+                    <option value="">Sıralama: Marka</option>
+                    <option value="ucret-artan" selected="@(Model.Sirala == "ucret-artan")">Fiyat: düşükten yükseğe</option>
+                    <option value="ucret-azalan" selected="@(Model.Sirala == "ucret-azalan")">Fiyat: yüksekten düşüğe</option>
+                    <option value="yil" selected="@(Model.Sirala == "yil")">Model yılı: yeniden eskiye</option>
+                </select>
+            </div>
+            <div class="col-4 col-lg-2 d-grid"><button type="submit" class="btn btn-ra">Filtrele</button></div>
+            <div class="col-12 col-lg-2 d-grid"><a class="btn btn-outline-dark" asp-page="/Araclar">Temizle</a></div>
         </div>
     </form>
 
@@ -35,43 +73,16 @@
     }
     else if (Model.Araclar.Count == 0)
     {
-        <div class="alert alert-secondary mb-0">Aramanıza uyan araç bulunamadı.</div>
+        <div class="alert alert-secondary">Aramanıza uyan araç bulunamadı.</div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-hover ra-tablo align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Plaka</th>
-                        <th>Araç</th>
-                        <th>Kategori</th>
-                        <th>Yıl</th>
-                        <th>Yakıt</th>
-                        <th>Vites</th>
-                        <th class="text-end">Kilometre</th>
-                        <th class="text-end">Günlük Ücret</th>
-                        <th>Durum</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var a in Model.Araclar)
-                    {
-                        <tr>
-                            <td class="fw-semibold">@a.Plaka</td>
-                            <td>@a.Marka @a.Model</td>
-                            <td>@a.Kategori.Ad</td>
-                            <td>@a.Yil</td>
-                            <td>@a.YakitTipi</td>
-                            <td>@a.VitesTipi</td>
-                            <td class="text-end">@a.Kilometre.ToString("N0") km</td>
-                            <td class="text-end">@Bicim.Para(a.GunlukUcret)</td>
-                            <td><span class="badge rounded-pill @Bicim.DurumRozeti(a.Durum) px-3 py-2">@Bicim.DurumYazisi(a.Durum)</span></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        <div class="text-muted small mb-3">@Model.Araclar.Count araç listeleniyor</div>
+        <div class="row g-4">
+            @foreach (var a in Model.Araclar)
+            {
+                <div class="col-12 col-md-6 col-xl-4"><partial name="_AracKarti" model="a" /></div>
+            }
         </div>
-        <div class="text-muted small mt-3">@Model.Araclar.Count araç listeleniyor</div>
     }
 </div>

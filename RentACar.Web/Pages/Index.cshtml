@@ -2,44 +2,166 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Ana Sayfa";
+    var o = Model.Ozet;
 }
 
-<section class="ra-hero">
-    <h1>Genel Durum</h1>
-    <p>Filonuzun ve kiralamalarınızın anlık özeti</p>
+@* ---------- HERO + ARAMA ---------- *@
+<section class="ra-hero-buyuk">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="ust-etiket">Premium araç kiralama</div>
+                <h1>Yolculuğunuza<br />doğru araçla başlayın</h1>
+                <p>Ekonomikten lükse geniş filo, şeffaf fiyat. Aracınızı seçin, tarihleri girin, kiralama ücretini anında görün.</p>
+                <div class="hero-rakam">
+                    <div><strong>@(o?.ToplamArac ?? 0)</strong><span>araçlık filo</span></div>
+                    <div><strong>@Model.Kategoriler.Count</strong><span>kategori</span></div>
+                    <div><strong>7/24</strong><span>destek</span></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <form method="get" asp-page="/FiyatHesapla" class="arama-kutu">
+                    <h5>Fiyatı hemen öğrenin</h5>
+                    <div class="mb-3">
+                        <label class="form-label" for="hAracId">Araç</label>
+                        <select id="hAracId" name="AracId" class="form-select form-select-lg" required>
+                            <option value="">Araç seçin...</option>
+                            @foreach (var grup in Model.Araclar.GroupBy(a => a.Kategori.Ad))
+                            {
+                                <optgroup label="@grup.Key">
+                                    @foreach (var a in grup)
+                                    {
+                                        <option value="@a.Id">@a.Marka @a.Model - @Bicim.Para(a.GunlukUcret)/gün</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="hBas">Alış tarihi</label>
+                            <input id="hBas" name="Baslangic" type="date" class="form-control form-control-lg"
+                                   value="@DateTime.Today.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="hBit">Dönüş tarihi</label>
+                            <input id="hBit" name="Bitis" type="date" class="form-control form-control-lg"
+                                   value="@DateTime.Today.AddDays(3).ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        </div>
+                    </div>
+                    <div class="d-grid"><button class="btn btn-ra btn-lg" type="submit">Fiyatı Gör</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
 </section>
 
+<div class="container">
 @if (Model.Hata != null)
 {
-    <div class="alert alert-danger">@Model.Hata</div>
+    <div class="alert alert-danger my-4">@Model.Hata</div>
 }
 else
 {
-    var o = Model.Ozet;
+    @* ---------- NASIL ÇALIŞIR ---------- *@
+    <section id="nasil" class="bolum">
+        <div class="bolum-baslik"><span>Kolay ve hızlı</span><h2>Nasıl Çalışır?</h2></div>
+        <div class="row g-4">
+            <div class="col-md-4"><div class="adim"><div class="no">1</div><h5>Aracı seçin</h5><p>Filodaki araçları kategori, yakıt ve vites tipine göre filtreleyin.</p></div></div>
+            <div class="col-md-4"><div class="adim"><div class="no">2</div><h5>Tarihleri girin</h5><p>Alış ve dönüş tarihini seçin; kategori ve süre indirimleri otomatik uygulanır.</p></div></div>
+            <div class="col-md-4"><div class="adim"><div class="no">3</div><h5>Ücreti görün</h5><p>Gizli ücret yok. Günlük ücret, indirimler ve toplam tutar tek ekranda.</p></div></div>
+        </div>
+    </section>
 
-    <div class="row g-4 mb-4">
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="ra-kart" style="--vurgu:#2f6f9f"><div class="baslik">Toplam Araç</div><div class="deger">@o.ToplamArac</div></div>
+    @* ---------- ÖNE ÇIKAN ARAÇLAR ---------- *@
+    <section class="bolum">
+        <div class="bolum-baslik d-flex justify-content-between align-items-end">
+            <div><span>Hemen teslim</span><h2>Öne Çıkan Araçlar</h2></div>
+            <a class="btn btn-outline-dark" asp-page="/Araclar">Tüm araçlar</a>
         </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="ra-kart" style="--vurgu:#198754"><div class="baslik">Müsait Araç</div><div class="deger">@o.MusaitArac</div></div>
+        @if (Model.OneCikanlar.Count == 0)
+        {
+            <div class="alert alert-secondary">Şu anda müsait araç bulunmuyor.</div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var a in Model.OneCikanlar)
+                {
+                    <div class="col-12 col-md-6 col-lg-4"><partial name="_AracKarti" model="a" /></div>
+                }
+            </div>
+        }
+    </section>
+
+    @* ---------- KATEGORİLER ---------- *@
+    <section class="bolum">
+        <div class="bolum-baslik"><span>İhtiyacınıza göre</span><h2>Araç Kategorileri</h2></div>
+        <div class="row g-4">
+            @foreach (var k in Model.Kategoriler)
+            {
+                <div class="col-6 col-lg-3">
+                    <a class="kategori-kart @Bicim.KategoriRengi(k.Ad)" asp-page="/Araclar" asp-route-Kategori="@k.Ad">
+                        <div class="ad">@k.Ad</div>
+                        <div class="alt">@k.AracSayisi araç</div>
+                        <div class="fiyat">@Bicim.Para(k.EnDusukUcret)<small> / gün'den</small></div>
+                    </a>
+                </div>
+            }
         </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="ra-kart" style="--vurgu:#e8890c"><div class="baslik">Kirada Araç</div><div class="deger">@o.KiradaArac</div></div>
+    </section>
+
+    @* ---------- NEDEN BİZ ---------- *@
+    <section class="bolum">
+        <div class="bolum-baslik"><span>Farkımız</span><h2>Neden Rent a Car?</h2></div>
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-3"><div class="avantaj"><div class="ikon">₺</div><h6>Şeffaf fiyat</h6><p>Ücret hesabı sayfada adım adım görünür.</p></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="avantaj"><div class="ikon">✓</div><h6>Bakımlı filo</h6><p>Araçlar teslimden önce kontrol edilir.</p></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="avantaj"><div class="ikon">%</div><h6>Uzun dönem indirimi</h6><p>7 günden uzun kiralamalarda ek indirim.</p></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="avantaj"><div class="ikon">☎</div><h6>Destek hattı</h6><p>Yol boyunca yanınızdayız.</p></div></div>
         </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="ra-kart" style="--vurgu:#d9534f"><div class="baslik">Bakımdaki Araç</div><div class="deger">@o.BakimdaArac</div></div>
+    </section>
+
+    @* ---------- FİLO DURUMU (7 ÖZET KART) ---------- *@
+    @if (o != null)
+    {
+        <section class="bolum">
+            <div class="bolum-baslik"><span>Anlık veriler</span><h2>Filo ve Kiralama Durumu</h2></div>
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-sm-6 col-lg-3"><div class="ra-kart" style="--vurgu:#2f6f9f"><div class="baslik">Toplam Araç</div><div class="deger">@o.ToplamArac</div></div></div>
+                <div class="col-12 col-sm-6 col-lg-3"><div class="ra-kart" style="--vurgu:#198754"><div class="baslik">Müsait Araç</div><div class="deger">@o.MusaitArac</div></div></div>
+                <div class="col-12 col-sm-6 col-lg-3"><div class="ra-kart" style="--vurgu:#e8890c"><div class="baslik">Kirada Araç</div><div class="deger">@o.KiradaArac</div></div></div>
+                <div class="col-12 col-sm-6 col-lg-3"><div class="ra-kart" style="--vurgu:#d9534f"><div class="baslik">Bakımdaki Araç</div><div class="deger">@o.BakimdaArac</div></div></div>
+            </div>
+            <div class="row g-4">
+                <div class="col-12 col-md-4"><div class="ra-kart" style="--vurgu:#2f6f9f"><div class="baslik">Aktif Kiralama</div><div class="deger">@o.AktifKiralama</div></div></div>
+                <div class="col-12 col-md-4"><div class="ra-kart" style="--vurgu:#e8890c"><div class="baslik">Bugün Teslim Edilecek</div><div class="deger">@o.BugunTeslimEdilecek</div></div></div>
+                <div class="col-12 col-md-4"><div class="ra-kart" style="--vurgu:#198754"><div class="baslik">Toplam Tahsilat</div><div class="deger">@Bicim.Para(o.ToplamTahsilat)</div></div></div>
+            </div>
+        </section>
+    }
+
+    @* ---------- SSS ---------- *@
+    <section id="sss" class="bolum">
+        <div class="bolum-baslik"><span>Merak edilenler</span><h2>Sıkça Sorulan Sorular</h2></div>
+        <div class="accordion ra-sss" id="sssListe">
+            <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#s1">Araç kiralamak için hangi şartlar gerekir?</button></h2>
+                <div id="s1" class="accordion-collapse collapse show" data-bs-parent="#sssListe"><div class="accordion-body">Sürücünün ehliyeti en az 1 yıllık olmalıdır. Kiralama başlangıç tarihi geçmiş bir tarih olamaz.</div></div></div>
+            <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#s2">Fiyat nasıl hesaplanıyor?</button></h2>
+                <div id="s2" class="accordion-collapse collapse" data-bs-parent="#sssListe"><div class="accordion-body">Günlük ücret gün sayısıyla çarpılır, aracın kategorisine göre indirim veya ek ücret uygulanır. 7 günden uzun kiralamalarda %10 ek indirim yapılır.</div></div></div>
+            <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#s3">Aracı geç teslim edersem ne olur?</button></h2>
+                <div id="s3" class="accordion-collapse collapse" data-bs-parent="#sssListe"><div class="accordion-body">Planlanan bitişten sonraki her gün için günlük ücretin 1,5 katı ek ücret alınır.</div></div></div>
+            <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#s4">Kiralamayı iptal edebilir miyim?</button></h2>
+                <div id="s4" class="accordion-collapse collapse" data-bs-parent="#sssListe"><div class="accordion-body">Henüz başlamamış ve ödemesi alınmamış kiralamalar iptal edilebilir.</div></div></div>
         </div>
-    </div>
-    <div class="row g-4">
-        <div class="col-12 col-md-4">
-            <div class="ra-kart" style="--vurgu:#2f6f9f"><div class="baslik">Aktif Kiralama</div><div class="deger">@o.AktifKiralama</div></div>
-        </div>
-        <div class="col-12 col-md-4">
-            <div class="ra-kart" style="--vurgu:#e8890c"><div class="baslik">Bugün Teslim Edilecek</div><div class="deger">@o.BugunTeslimEdilecek</div></div>
-        </div>
-        <div class="col-12 col-md-4">
-            <div class="ra-kart" style="--vurgu:#198754"><div class="baslik">Toplam Tahsilat</div><div class="deger">@Bicim.Para(o.ToplamTahsilat)</div></div>
-        </div>
-    </div>
+    </section>
 }
+</div>
+
+@* ---------- ÇAĞRI BANDI ---------- *@
+<section class="cagri">
+    <div class="container d-md-flex justify-content-between align-items-center">
+        <div><h3>Aracınızı seçin, ücreti hemen görün</h3><p class="mb-0">Kayıt gerekmez, fiyat hesaplama ücretsizdir.</p></div>
+        <a class="btn btn-ra btn-lg mt-3 mt-md-0" asp-page="/Araclar">Araçları İncele</a>
+    </div>
+</section>

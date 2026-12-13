@@ -8,6 +8,16 @@ namespace RentACar.Web
     {
         private static readonly CultureInfo Tr = new("tr-TR");
 
+        /// <summary>Araç kartı görselinin kategoriye göre renk sınıfı.</summary>
+        public static string KategoriRengi(string kategori) => kategori.Trim().ToLowerInvariant() switch
+        {
+            "ekonomik" => "kat-ekonomik",
+            "orta sınıf" => "kat-orta",
+            "suv" => "kat-suv",
+            "lüks" => "kat-luks",
+            _ => "kat-orta"
+        };
+
         public static string Para(decimal tutar) => tutar.ToString("N2", Tr) + " ₺";
 
         public static string DurumYazisi(AracDurumu durum) => durum switch
