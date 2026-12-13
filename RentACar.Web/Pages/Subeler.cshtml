@@ -1,0 +1,23 @@
+@page
+@inject VeriDeposu Veri
+@{ ViewData["Title"] = "Şubelerimiz"; }
+<partial name="_SayfaBasligi" model='("Size yakınız", "Şubelerimiz", "Aracınızı teslim alacağınız ve bırakacağınız şubelerimiz. (Adres ve telefonlar örnektir.)")' />
+
+<div class="container py-5">
+    <div class="row g-4">
+        @foreach (var s in Veri.Subeler)
+        {
+            <div class="col-md-6 belir">
+                <div class="sube-kart">
+                    <span class="kampanya-etiket">@s.Sehir</span>
+                    <h3>@s.Ad</h3>
+                    <ul class="iletisim-liste list-unstyled mb-0">
+                        <li><partial name="_Ikon" model='"konum"' /> @s.Adres</li>
+                        <li><partial name="_Ikon" model='"telefon"' /> @s.Telefon</li>
+                        <li><partial name="_Ikon" model='"takvim"' /> @s.CalismaSaatleri</li>
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+</div>

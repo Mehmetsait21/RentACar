@@ -1,0 +1,144 @@
+@page
+@model AraclarModel
+@{
+    ViewData["Title"] = "Araçlar";
+    string bugun = DateTime.Today.ToString("yyyy-MM-dd");
+    if (Model.TarihModu)
+    {
+        // Kartlar "müsait" olarak işaretlenir ve rezervasyon bilgileri detay sayfasına taşınır
+        ViewData["TarihModu"] = true;
+        ViewData["Rota"] = Model.Rez.Rota();
+    }
+}
+
+<section class="sayfa-baslik">
+    <div class="container belir">
+        <span>Filomuz</span>
+        <h1>Araçlar</h1>
+        <p>
+            @if (Model.TarihModu)
+            {
+                <text>@Model.Baslangic!.Value.ToString("dd.MM.yyyy") - @Model.Bitis!.Value.ToString("dd.MM.yyyy") tarihleri arasında müsait araçlar.</text>
+            }
+            else
+            {
+                <text>Tüm filomuz. Tarih seçerek o günlerde müsait araçları görebilirsiniz.</text>
+            }
+        </p>
+    </div>
+</section>
+
+<div class="container py-5">
+    @if (Model.AlisSubesi != null)
+    {
+        <div class="rez-ozet">
+            <div><span>Alış</span><strong>@Model.AlisSubesi.Ad</strong><small>@Model.Baslangic?.ToString("dd.MM.yyyy") @Model.AlisSaati</small></div>
+            <div class="ok">&rarr;</div>
+            <div><span>Dönüş</span><strong>@(Model.DonusSubesi?.Ad ?? Model.AlisSubesi.Ad)</strong><small>@Model.Bitis?.ToString("dd.MM.yyyy") @Model.DonusSaati</small></div>
+            @if (Model.SurucuYasi.HasValue) { <div><span>Sürücü yaşı</span><strong>@Model.SurucuYasi</strong></div> }
+        </div>
+    }
+    @if (Model.YasUyarisi != null) { <div class="alert alert-warning">@Model.YasUyarisi</div> }
+    @if (Model.SaatUyarisi != null) { <div class="alert alert-warning">@Model.SaatUyarisi</div> }
+    @if (Model.Uyari != null) { <div class="alert alert-warning">@Model.Uyari</div> }
+    @if (Model.Hata != null) { <div class="alert alert-danger">@Model.Hata</div> }
+
+    <form method="get" id="filtreForm" data-tarih-cifti data-otomatik-gonder>
+        @* Hero kutusundan gelen bilgiler kaybolmasın *@
+        <input type="hidden" name="AlisSube" value="@Model.AlisSube" />
+        <input type="hidden" name="DonusSube" value="@Model.DonusSube" />
+        <input type="hidden" name="AlisSaati" value="@Model.AlisSaati" />
+        <input type="hidden" name="DonusSaati" value="@Model.DonusSaati" />
+        <input type="hidden" name="SurucuYasi" value="@Model.SurucuYasi" />
+
+        <div class="row g-4">
+            @* ---------- SOL: FİLTRELER ---------- *@
+            <aside class="col-lg-3">
+                <div class="filtre-panel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="filtre-baslik mb-0">Filtreler</h2>
+                        <a class="temizle" asp-page="/Araclar">Temizle</a>
+                    </div>
+
+                    <div class="filtre-grup">
+                        <h3>Tarih</h3>
+                        <label class="etiket-kucuk" for="fBas">Alış</label>
+                        <input id="fBas" name="Baslangic" type="date" data-bas class="form-control mb-2" min="@bugun" value="@Model.Baslangic?.ToString("yyyy-MM-dd")" />
+                        <label class="etiket-kucuk" for="fBit">Dönüş</label>
+                        <input id="fBit" name="Bitis" type="date" data-bit class="form-control" min="@bugun" value="@Model.Bitis?.ToString("yyyy-MM-dd")" />
+                    </div>
+
+                    <div class="filtre-grup">
+                        <h3>Kategori</h3>
+                        <label class="secenek"><input type="radio" name="Kategori" value="" checked="@string.IsNullOrEmpty(Model.Kategori)" /> Tümü</label>
+                        @foreach (var k in Model.KategoriAdlari)
+                        {
+                            <label class="secenek"><input type="radio" name="Kategori" value="@k" checked="@(Model.Kategori == k)" /> @k</label>
+                        }
+                    </div>
+
+                    <div class="filtre-grup">
+                        <h3>Vites</h3>
+                        <label class="secenek"><input type="radio" name="Vites" value="" checked="@(!Model.Vites.HasValue)" /> Tümü</label>
+                        @foreach (var v in Enum.GetValues<VitesTipi>())
+                        {
+                            <label class="secenek"><input type="radio" name="Vites" value="@v" checked="@(Model.Vites == v)" /> @v</label>
+                        }
+                    </div>
+
+                    <div class="filtre-grup">
+                        <h3>Yakıt</h3>
+                        <label class="secenek"><input type="radio" name="Yakit" value="" checked="@(!Model.Yakit.HasValue)" /> Tümü</label>
+                        @foreach (var y in Enum.GetValues<YakitTipi>())
+                        {
+                            <label class="secenek"><input type="radio" name="Yakit" value="@y" checked="@(Model.Yakit == y)" /> @y</label>
+                        }
+                    </div>
+
+                    <div class="filtre-grup">
+                        <h3>Günlük fiyat (₺)</h3>
+                        <div class="row g-2">
+                            <div class="col-6"><input name="FiyatMin" type="number" min="0" step="50" class="form-control" placeholder="@Model.FiloFiyatAraligi.Min.ToString("N0")" value="@Model.FiyatMin" aria-label="En düşük fiyat" /></div>
+                            <div class="col-6"><input name="FiyatMax" type="number" min="0" step="50" class="form-control" placeholder="@Model.FiloFiyatAraligi.Max.ToString("N0")" value="@Model.FiyatMax" aria-label="En yüksek fiyat" /></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-altin w-100">Filtrele</button>
+                </div>
+            </aside>
+
+            @* ---------- SAĞ: SONUÇLAR ---------- *@
+            <section class="col-lg-9">
+                <div class="sonuc-ust">
+                    <div class="text-secondary">@Model.Araclar.Count araç listeleniyor</div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <label class="etiket-kucuk mb-0" for="fSirala">Sırala</label>
+                        <select id="fSirala" name="Sirala" class="form-select form-select-sm sirala-secim">
+                            <option value="">Marka (A-Z)</option>
+                            <option value="ucret-artan" selected="@(Model.Sirala == "ucret-artan")">Fiyat: düşükten yükseğe</option>
+                            <option value="ucret-azalan" selected="@(Model.Sirala == "ucret-azalan")">Fiyat: yüksekten düşüğe</option>
+                            <option value="yil" selected="@(Model.Sirala == "yil")">Model yılı: yeniden eskiye</option>
+                        </select>
+                    </div>
+                </div>
+
+                @if (Model.Araclar.Count == 0 && Model.Hata == null)
+                {
+                    <div class="bos-durum">
+                        <h3>Araç bulunamadı</h3>
+                        <p>@(Model.TarihModu ? "Seçtiğiniz tarihlerde ve filtrelerde müsait araç yok. Tarihleri veya filtreleri değiştirmeyi deneyin." : "Filtrelere uyan araç bulunamadı.")</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="row g-4">
+                        @foreach (var a in Model.Araclar)
+                        {
+                            <div class="col-12 col-md-6 col-xl-4 belir"><partial name="_AracKarti" model="a" /></div>
+                        }
+                    </div>
+                }
+            </section>
+        </div>
+    </form>
+</div>

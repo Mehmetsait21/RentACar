@@ -1,0 +1,47 @@
+@page
+@{ ViewData["Title"] = "Kiralama Koşulları"; }
+<partial name="_SayfaBasligi" model='("Bilmeniz gerekenler", "Kiralama Koşulları", "Araç kiralamadan önce yaş, ehliyet, depozito ve iptal kurallarını inceleyin.")' />
+
+<div class="container py-5">
+    <div class="demo-not"><strong>Demo notu:</strong> Depozito tutarları örnektir. Yaş, ehliyet, geç teslim ve iptal kuralları masaüstü kiralama uygulamasındaki kurallarla aynıdır.</div>
+
+    <div class="row g-4">
+        <div class="col-md-6 belir"><div class="kosul-kart">
+            <div class="adim-ikon"><partial name="_Ikon" model='"kalkan"' /></div>
+            <h3>Sürücü yaşı</h3>
+            <p>Araç kiralamak için en az <strong>@RezervasyonBilgisi.EnDusukYas yaşında</strong> olmak gerekir. Lüks kategorideki araçlarda alt sınır <strong>@RezervasyonBilgisi.LuksEnDusukYas yaş</strong>tır.</p>
+        </div></div>
+        <div class="col-md-6 belir" style="--gecikme:.08s"><div class="kosul-kart">
+            <div class="adim-ikon"><partial name="_Ikon" model='"arac"' /></div>
+            <h3>Ehliyet</h3>
+            <p>Sürücünün ehliyeti en az <strong>1 yıllık</strong> olmalıdır. Kiralama sırasında geçerli bir ehliyet ve kimlik belgesi gösterilir.</p>
+        </div></div>
+        <div class="col-md-6 belir"><div class="kosul-kart">
+            <div class="adim-ikon"><partial name="_Ikon" model='"fiyat"' /></div>
+            <h3>Depozito (örnek)</h3>
+            <p>Depozito, kredi kartında provizyon olarak bloke edilir ve aracı hasarsız teslim ettiğinizde kaldırılır.</p>
+            <table class="table kosul-tablo mb-0">
+                <tbody>
+                    <tr><td>Ekonomik</td><td class="text-end">2.000,00 ₺</td></tr>
+                    <tr><td>Orta Sınıf</td><td class="text-end">3.000,00 ₺</td></tr>
+                    <tr><td>SUV</td><td class="text-end">5.000,00 ₺</td></tr>
+                    <tr><td>Lüks</td><td class="text-end">10.000,00 ₺</td></tr>
+                </tbody>
+            </table>
+        </div></div>
+        <div class="col-md-6 belir" style="--gecikme:.08s"><div class="kosul-kart">
+            <div class="adim-ikon"><partial name="_Ikon" model='"takvim"' /></div>
+            <h3>İptal ve gecikme</h3>
+            <ul class="madde-liste">
+                <li>Kiralama başlamadan ve ödeme alınmadan önce iptal edilebilir.</li>
+                <li>Başlamış kiralama iptal edilemez; araç teslim alınarak kiralama tamamlanır.</li>
+                <li>Geç teslimde her gecikme günü için günlük ücretin <strong>1,5 katı</strong> ek ücret alınır.</li>
+            </ul>
+        </div></div>
+        <div class="col-12 belir"><div class="kosul-kart">
+            <div class="adim-ikon"><partial name="_Ikon" model='"yuzde"' /></div>
+            <h3>Fiyatlandırma</h3>
+            <p class="mb-0">Günlük ücret gün sayısıyla çarpılır; Ekonomik kategoride %10 indirim, Lüks kategoride %20 ek ücret uygulanır. 7 günden uzun kiralamalarda ek %10 uzun dönem indirimi yapılır. Ek hizmetler günlük ücretlidir.</p>
+        </div></div>
+    </div>
+</div>

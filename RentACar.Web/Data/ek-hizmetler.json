@@ -1,0 +1,6 @@
+[
+  { "id": "bebek-koltugu", "ad": "Bebek koltuğu", "aciklama": "0-4 yaş için güvenli, onaylı çocuk koltuğu.", "gunlukUcret": 150 },
+  { "id": "ek-surucu", "ad": "Ek sürücü", "aciklama": "Kiralamaya ikinci bir sürücü ekleyin.", "gunlukUcret": 200 },
+  { "id": "tam-kasko", "ad": "Tam kasko", "aciklama": "Hasar durumunda muafiyetsiz tam koruma.", "gunlukUcret": 350 },
+  { "id": "navigasyon", "ad": "Navigasyon cihazı", "aciklama": "Güncel haritalı, Türkçe sesli yönlendirme.", "gunlukUcret": 100 }
+]

@@ -1,0 +1,21 @@
+@page
+@inject VeriDeposu Veri
+@{ ViewData["Title"] = "Sıkça Sorulan Sorular"; }
+<partial name="_SayfaBasligi" model='("Merak edilenler", "Sıkça Sorulan Sorular", "Kiralama sürecine dair en çok sorulan soruların cevapları.")' />
+
+<div class="container py-5">
+    <div class="accordion ra-sss belir" id="sssListe">
+        @for (int i = 0; i < Veri.Sss.Count; i++)
+        {
+            var s = Veri.Sss[i];
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button @(i == 0 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#s@(i)">@s.Soru</button>
+                </h2>
+                <div id="s@(i)" class="accordion-collapse collapse @(i == 0 ? "show" : "")" data-bs-parent="#sssListe">
+                    <div class="accordion-body">@s.Cevap</div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

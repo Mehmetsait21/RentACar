@@ -1,0 +1,157 @@
+@page
+@model IndexModel
+@inject VeriDeposu Veri
+@{
+    ViewData["Title"] = "Premium Araç Kiralama";
+    string bugun = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+@* ---------- HERO ---------- *@
+<section class="hero">
+    <div class="container hero-ic">
+        <div class="hero-metin belir">
+            <span class="etiket">Premium araç kiralama</span>
+            <h1>Yola çıkmanın en <em>seçkin</em> yolu</h1>
+            <p>Ekonomikten lükse özenle seçilmiş filomuzdan size uygun aracı bulun. Fiyat şeffaf, süreç hızlı, yolculuk keyifli.</p>
+        </div>
+
+        <partial name="_RezervasyonKutusu" model="new RezervasyonBilgisi()" />
+    </div>
+</section>
+
+@if (Model.Hata != null)
+{
+    <div class="container py-5"><div class="alert alert-danger">@Model.Hata</div></div>
+}
+else
+{
+    @* ---------- NASIL ÇALIŞIR ---------- *@
+    <section class="bolum">
+        <div class="container">
+            <div class="bolum-baslik belir"><span>Üç adımda</span><h2>Nasıl Çalışır?</h2></div>
+            <div class="row g-4">
+                <div class="col-md-4 belir">
+                    <div class="adim-kart">
+                        <div class="adim-ikon"><partial name="_Ikon" model='"arac"' /></div>
+                        <div class="adim-no">01</div>
+                        <h3>Aracını seç</h3>
+                        <p>Kategori, yakıt ve vites tipine göre filomuzu keşfet; ihtiyacına en uygun aracı belirle.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 belir" style="--gecikme:.1s">
+                    <div class="adim-kart">
+                        <div class="adim-ikon"><partial name="_Ikon" model='"takvim"' /></div>
+                        <div class="adim-no">02</div>
+                        <h3>Tarihini belirle</h3>
+                        <p>Alış ve dönüş gününü seç. O tarihlerde müsait araçlar ve toplam ücret anında görünür.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 belir" style="--gecikme:.2s">
+                    <div class="adim-kart">
+                        <div class="adim-ikon"><partial name="_Ikon" model='"yol"' /></div>
+                        <div class="adim-no">03</div>
+                        <h3>Yola çık</h3>
+                        <p>Aracını teslim al ve keyfini çıkar. Dönüşte işlemler dakikalar içinde tamamlanır.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @* ---------- ÖNE ÇIKAN ARAÇLAR ---------- *@
+    <section class="bolum koyu-ton">
+        <div class="container">
+            <div class="bolum-baslik belir d-flex justify-content-between align-items-end flex-wrap gap-3">
+                <div><span>Filomuzdan seçmeler</span><h2>Öne Çıkan Araçlar</h2></div>
+                <a class="btn btn-altin-cizgi" asp-page="/Araclar">Tüm Araçlar</a>
+            </div>
+            @if (Model.OneCikanlar.Count == 0)
+            {
+                <div class="alert alert-secondary">Şu anda listelenecek araç bulunmuyor.</div>
+            }
+            else
+            {
+                <div class="row g-4">
+                    @foreach (var a in Model.OneCikanlar)
+                    {
+                        <div class="col-12 col-md-6 col-lg-4 belir"><partial name="_AracKarti" model="a" /></div>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    @* ---------- KATEGORİLER ---------- *@
+    <section class="bolum">
+        <div class="container">
+            <div class="bolum-baslik belir"><span>İhtiyacına göre</span><h2>Araç Kategorileri</h2></div>
+            <div class="row g-4">
+                @foreach (var k in Model.Kategoriler)
+                {
+                    <div class="col-6 col-lg-3 belir">
+                        <a class="kategori-kart @Bicim.KategoriRengi(k.Ad)" asp-page="/Araclar" asp-route-Kategori="@k.Ad">
+                            <div class="ad">@k.Ad</div>
+                            <div class="alt">@k.AracSayisi araç</div>
+                            <div class="fiyat">@Bicim.Para(k.EnDusukUcret)<small> / günden başlayan</small></div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    @* ---------- NEDEN BİZ ---------- *@
+    <section class="bolum koyu-ton">
+        <div class="container">
+            <div class="bolum-baslik belir"><span>Farkımız</span><h2>Neden TAYŞİ Rent a Car?</h2></div>
+            <div class="row g-4">
+                <div class="col-sm-6 col-lg-3 belir"><div class="avantaj"><div class="adim-ikon"><partial name="_Ikon" model='"fiyat"' /></div><h3>Şeffaf fiyat</h3><p>Ücret hesabı adım adım görünür; sürpriz kalem yok.</p></div></div>
+                <div class="col-sm-6 col-lg-3 belir" style="--gecikme:.08s"><div class="avantaj"><div class="adim-ikon"><partial name="_Ikon" model='"kalkan"' /></div><h3>Bakımlı filo</h3><p>Araçlar teslimden önce titizlikle kontrol edilir.</p></div></div>
+                <div class="col-sm-6 col-lg-3 belir" style="--gecikme:.16s"><div class="avantaj"><div class="adim-ikon"><partial name="_Ikon" model='"yuzde"' /></div><h3>Uzun kiralama avantajı</h3><p>7 günü aşan kiralamalarda ek indirim uygulanır.</p></div></div>
+                <div class="col-sm-6 col-lg-3 belir" style="--gecikme:.24s"><div class="avantaj"><div class="adim-ikon"><partial name="_Ikon" model='"destek"' /></div><h3>Kesintisiz destek</h3><p>Yolculuğun her aşamasında yanındayız.</p></div></div>
+            </div>
+        </div>
+    </section>
+
+    @* ---------- KAMPANYALAR ---------- *@
+    <section class="bolum">
+        <div class="container">
+            <div class="bolum-baslik belir d-flex justify-content-between align-items-end flex-wrap gap-3">
+                <div><span>Fırsatlar</span><h2>Kampanyalar</h2></div>
+                <a class="btn btn-altin-cizgi" asp-page="/Kampanyalar">Tüm Kampanyalar</a>
+            </div>
+            <div class="row g-4">
+                @foreach (var k in Veri.Kampanyalar)
+                {
+                    <div class="col-md-6 col-lg-3 belir"><partial name="_KampanyaKarti" model="k" /></div>
+                }
+            </div>
+        </div>
+    </section>
+
+    @* ---------- MÜŞTERİ YORUMLARI ---------- *@
+    <section class="bolum koyu-ton">
+        <div class="container">
+            <div class="bolum-baslik belir d-flex justify-content-between align-items-end flex-wrap gap-3">
+                <div><span>Memnuniyet (örnek yorumlar)</span><h2>Müşteri Yorumları</h2></div>
+                <a class="btn btn-altin-cizgi" asp-page="/Yorumlar">Tüm Yorumlar</a>
+            </div>
+            <div class="row g-4">
+                @foreach (var y in Veri.Yorumlar.Take(3))
+                {
+                    <div class="col-md-4 belir"><partial name="_YorumKarti" model="y" /></div>
+                }
+            </div>
+        </div>
+    </section>
+
+    @* ---------- ŞUBELER VE KURUMSAL ---------- *@
+    <section class="bolum">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-6 belir"><a class="hizli-kart" asp-page="/Subeler"><h3>Şubelerimiz</h3><p>@Veri.Subeler.Count şubede, adres ve çalışma saatleriyle yanınızdayız.</p><span>Şubeleri gör &rarr;</span></a></div>
+                <div class="col-md-6 belir" style="--gecikme:.1s"><a class="hizli-kart" asp-page="/Kurumsal"><h3>Kurumsal ve Uzun Dönem</h3><p>İşletmeniz için esnek, öngörülebilir maliyetli araç çözümleri.</p><span>Detayları gör &rarr;</span></a></div>
+            </div>
+        </div>
+    </section>
+}

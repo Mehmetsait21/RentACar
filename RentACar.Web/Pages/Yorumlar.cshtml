@@ -1,0 +1,14 @@
+@page
+@inject VeriDeposu Veri
+@{ ViewData["Title"] = "Müşteri Yorumları"; }
+<partial name="_SayfaBasligi" model='("Memnuniyet", "Müşteri Yorumları", "Yolculuğunu bizimle yapanların deneyimleri.")' />
+
+<div class="container py-5">
+    <div class="demo-not"><strong>Örnek yorumlar:</strong> Bu sayfadaki yorumlar tasarım amacıyla yazılmış örneklerdir; gerçek müşterilere ait değildir.</div>
+    <div class="row g-4">
+        @foreach (var y in Veri.Yorumlar)
+        {
+            <div class="col-md-6 col-lg-4 belir"><partial name="_YorumKarti" model="y" /></div>
+        }
+    </div>
+</div>

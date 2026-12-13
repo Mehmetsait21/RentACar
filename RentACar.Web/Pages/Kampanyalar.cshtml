@@ -1,0 +1,14 @@
+@page
+@inject VeriDeposu Veri
+@{ ViewData["Title"] = "Kampanyalar"; }
+<partial name="_SayfaBasligi" model='("Fırsatlar", "Kampanyalar", "Yolculuğunuzu daha avantajlı hale getiren güncel kampanyalarımız.")' />
+
+<div class="container py-5">
+    <div class="demo-not"><strong>Demo notu:</strong> Bu sitede yalnızca "Uzun Dönem Avantajı" fiyat hesaplayıcıya gerçekten uygulanır. Diğer kampanyalar vitrin amaçlı örnektir.</div>
+    <div class="row g-4">
+        @foreach (var k in Veri.Kampanyalar)
+        {
+            <div class="col-md-6 belir"><partial name="_KampanyaKarti" model="k" /></div>
+        }
+    </div>
+</div>

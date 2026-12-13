@@ -1,0 +1,37 @@
+@page "/kampanya/{id}"
+@model KampanyaModel
+@{ ViewData["Title"] = Model.Kampanya.Baslik; var k = Model.Kampanya; }
+<partial name="_SayfaBasligi" model='(k.Etiket, k.Baslik, k.Ozet)' />
+
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-8 belir">
+            <div class="icerik-kutu">
+                @foreach (var p in k.Detaylar) { <p>@p</p> }
+                <h2>Koşullar</h2>
+                <ul class="madde-liste">
+                    @foreach (var c in k.Kosullar) { <li>@c</li> }
+                </ul>
+                <p class="soluk">Geçerlilik: @k.Gecerlilik</p>
+                @if (!k.HesabaYansir)
+                {
+                    <div class="demo-not mb-0"><strong>Demo notu:</strong> Bu kampanya vitrin amaçlı örnektir; fiyat hesaplayıcıya uygulanmaz.</div>
+                }
+                else
+                {
+                    <div class="demo-not mb-0">Bu indirim fiyat hesaplayıcıya otomatik yansır.</div>
+                }
+                <div class="mt-4 d-flex gap-2 flex-wrap">
+                    <a class="btn btn-altin" asp-page="/Araclar">Araçları İncele</a>
+                    <a class="btn btn-altin-cizgi" asp-page="/Kampanyalar">Tüm kampanyalar</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 belir" style="--gecikme:.1s">
+            <h2 class="ek-baslik mt-0">Diğer kampanyalar</h2>
+            <div class="d-grid gap-3">
+                @foreach (var d in Model.Digerleri) { <partial name="_KampanyaKarti" model="d" /> }
+            </div>
+        </div>
+    </div>
+</div>

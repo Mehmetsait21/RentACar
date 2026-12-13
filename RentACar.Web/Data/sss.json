@@ -1,0 +1,34 @@
+[
+  {
+    "soru": "Araç kiralamak için hangi şartlar gerekir?",
+    "cevap": "Sürücünün en az 21 yaşında olması (lüks araçlarda 25) ve ehliyetinin en az 1 yıllık olması gerekir. Kiralama sırasında kimlik ve ehliyet belgesi ibraz edilir."
+  },
+  {
+    "soru": "Fiyat nasıl hesaplanıyor?",
+    "cevap": "Günlük ücret gün sayısıyla çarpılır. Aracın kategorisine göre indirim ya da ek ücret uygulanır; 7 günden uzun kiralamalarda ayrıca %10 uzun dönem indirimi yapılır. Araç sayfasında tüm kalemleri tarih seçerek canlı görebilirsiniz."
+  },
+  {
+    "soru": "Aracı farklı bir şubeye bırakabilir miyim?",
+    "cevap": "Evet. Rezervasyon kutusunda \"Farklı şubeye bırak\" seçeneğini işaretleyip dönüş şubesini seçebilirsiniz."
+  },
+  {
+    "soru": "Aracı geç teslim edersem ne olur?",
+    "cevap": "Planlanan dönüş tarihinden sonraki her gün için günlük ücretin 1,5 katı ek ücret alınır. Geç kalacağınızı önceden bildirirseniz size yardımcı oluruz."
+  },
+  {
+    "soru": "Kiralamayı iptal edebilir miyim?",
+    "cevap": "Kiralama başlamadan ve ödeme alınmadan önce iptal edilebilir. Başlamış bir kiralama iptal edilmez; araç teslim alınarak kiralama tamamlanır."
+  },
+  {
+    "soru": "Depozito alınıyor mu?",
+    "cevap": "Evet, aracın kategorisine göre kredi kartı provizyonu şeklinde depozito alınır. Aracı hasarsız teslim ettiğinizde provizyon kaldırılır. Güncel tutarlar Kiralama Koşulları sayfasındadır."
+  },
+  {
+    "soru": "Ek sürücü ekleyebilir miyim?",
+    "cevap": "Evet. Ek sürücü hizmetini araç sayfasındaki ek hizmetlerden seçebilirsiniz. Ek sürücünün de yaş ve ehliyet şartlarını sağlaması gerekir."
+  },
+  {
+    "soru": "Bu siteden gerçek rezervasyon yapabilir miyim?",
+    "cevap": "Hayır. Bu site bir demo önizlemesidir. Rezervasyon talebi formu bilgileri kaydetmez ve kimseye iletmez."
+  }
+]
