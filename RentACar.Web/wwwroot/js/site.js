@@ -63,3 +63,28 @@
         });
     });
 })();
+
+// "Bize Ulaşın" düğmesi: iletişim seçeneklerini açar/kapatır
+(function () {
+    const dugme = document.getElementById('bizeDugme');
+    const panel = document.getElementById('bizePanel');
+    if (!dugme || !panel) return;
+    const ayarla = (ac) => { panel.hidden = !ac; dugme.setAttribute('aria-expanded', String(ac)); };
+    dugme.addEventListener('click', () => ayarla(panel.hidden));
+    document.addEventListener('click', (e) => { if (!document.getElementById('bizeUlasin').contains(e.target)) ayarla(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ayarla(false); });
+})();
+
+// Çerez bilgilendirme bandı: "Anladım" denince tarayıcıda hatırlanır, bir daha çıkmaz
+(function () {
+    const bant = document.getElementById('cerezBandi');
+    const kabul = document.getElementById('cerezKabul');
+    if (!bant || !kabul) return;
+    let goruldu = false;
+    try { goruldu = localStorage.getItem('cerezBilgisi') === '1'; } catch (e) { /* depolama kapalıysa bant gösterilir */ }
+    bant.hidden = goruldu;
+    kabul.addEventListener('click', () => {
+        bant.hidden = true;
+        try { localStorage.setItem('cerezBilgisi', '1'); } catch (e) { /* önemli değil */ }
+    });
+})();
