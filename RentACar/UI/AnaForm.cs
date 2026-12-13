@@ -27,6 +27,9 @@ namespace RentACar.UI
             IsMdiContainer = true;   // alt formlar bu pencerenin içinde açılır
 
             ArayuzuOlustur();
+
+            // Uygulama açılınca ilk sekme olarak Ana Sayfa gelir (pencere göründükten sonra açılır)
+            Shown += (s, e) => AnaSayfaAc();
         }
 
         private void ArayuzuOlustur()
@@ -49,6 +52,7 @@ namespace RentACar.UI
             sayfa.Groups.Add(grup);
             _ribbon.Pages.Add(sayfa);
 
+            DugmeEkle(grup, "Ana Sayfa", Simgeler.AnaSayfa, AnaSayfaAc);
             DugmeEkle(grup, "Araçlar", Simgeler.Arac, AraclarAc);
             DugmeEkle(grup, "Kategoriler", Simgeler.Kategori, KategorilerAc);
             DugmeEkle(grup, "Müşteriler", Simgeler.Musteri, MusterilerAc);
@@ -74,6 +78,7 @@ namespace RentACar.UI
             grup.ItemLinks.Add(dugme);
         }
 
+        private void AnaSayfaAc() => AltFormAc<AnaSayfaForm>();
         private void AraclarAc() => AltFormAc<AracForm>();
         private void KategorilerAc() => AltFormAc<KategoriForm>();
         private void MusterilerAc() => AltFormAc<MusteriForm>();

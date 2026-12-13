@@ -14,6 +14,7 @@ namespace RentACar.UI
         public const string Kategori = "svgimages/scheduling/categorize.svg";
         public const string Musteri = "svgimages/outlook%20inspired/customers.svg";
         public const string Kiralama = "svgimages/scheduling/calendar.svg";
+        public const string AnaSayfa = "svgimages/navigation/home.svg";
 
         public const string Yeni = "svgimages/outlook%20inspired/new.svg";
         public const string Ekle = "devav/actions/add.svg";
