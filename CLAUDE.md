@@ -41,6 +41,14 @@ Proje aşağıdaki klasörlere ayrılır:
 - Arayüz metinleri ve kullanıcıya gösterilen tüm mesajlar **Türkçe** olur.
 - Kodlara kısa, açıklayıcı **Türkçe yorumlar** yazılır; öğrenci demoda kodu anlatacaktır. Yorumlar "ne" ve "neden"i sade dille açıklar.
 
+## Yapay Zekâ Özelliği (Araç Asistanı)
+- Kod: `RentACar.Core/Business/Oneri/` — `IAracOneriServisi`, `GeminiOneriServisi`, `KuralTabanliOneriServisi`, `OneriServisiSecici`. Masaüstü ve web aynı servisi kullanır.
+- API anahtarı yalnızca `GEMINI_API_KEY` **ortam değişkeninden** okunur; koda, ayar dosyasına veya repoya yazılmaz.
+  - Windows'ta: `setx GEMINI_API_KEY "anahtar"` (ardından Visual Studio / terminal yeniden açılır).
+  - Model `GEMINI_MODEL` ile değiştirilebilir (varsayılan `gemini-3.8-flash`).
+- Anahtar yoksa ya da API hata verirse **kural tabanlı yedek motor** otomatik devreye girer; ekranda hangi motorun kullanıldığı yazar.
+- Gemini'ye müşteri kişisel verisi gönderilmez; toplam fiyat `IFiyatHesaplayici` ile uygulamada hesaplanır.
+
 ## Güvenlik
 - API anahtarları, parolalar ve bağlantı dizeleri repoya **girmez**.
 - Bu tür bilgiler ayrı dosyalarda tutulur (ör. `appsettings.Local.json`, `secrets.json`, `.env`) ve `.gitignore` ile hariç tutulur.
