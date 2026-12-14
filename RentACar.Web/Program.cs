@@ -1,6 +1,7 @@
 using RentACar.Web;
 using System.Globalization;
 using RentACar.Business;
+using RentACar.Business.Oneri;
 using RentACar.DataAccess;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,6 +30,9 @@ builder.Services.AddSingleton<RentACar.Web.Veri.VeriDeposu>();
 builder.Services.AddDbContext<RentACarDbContext>();
 builder.Services.AddScoped<AracServisi>();
 builder.Services.AddScoped<KiralamaServisi>();
+
+// Yapay zekâ önerisi: GEMINI_API_KEY varsa Gemini, yoksa kural tabanlı motor
+builder.Services.AddSingleton(OneriServisiFabrikasi.Olustur());
 
 var app = builder.Build();
 Bicim.WebRoot = app.Environment.WebRootPath ?? string.Empty;

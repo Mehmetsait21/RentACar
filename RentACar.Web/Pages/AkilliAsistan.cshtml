@@ -1,0 +1,84 @@
+@page
+@model AkilliAsistanModel
+@{
+    ViewData["Title"] = "Akıllı Asistan";
+    string bugun = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<partial name="_SayfaBasligi" model='(Ust: "Yapay zekâ destekli", Baslik: "Akıllı Asistan", Alt: "İhtiyacınızı yazın, size en uygun araçları gerekçesiyle önerelim.")' />
+
+<div class="container py-5">
+    <form method="post" class="rezerv-kutu mb-4" data-tarih-cifti data-bekleme>
+        <div class="mb-3">
+            <label class="etiket-kucuk" for="Istek">İhtiyacınız</label>
+            <textarea id="Istek" name="Istek" class="form-control" rows="3" maxlength="@RentACar.Business.Oneri.OneriServisiSecici.EnFazlaMetinUzunlugu" required
+                      placeholder="Örnek: 4 kişiyiz, 3 valizimiz var, otomatik vites ve dizel olsun, bütçemiz 10.000 TL.">@Model.Istek</textarea>
+            <div class="form-text">Lütfen ad, telefon gibi kişisel bilgi yazmayın; isteğiniz öneri için yapay zekâ servisine gönderilebilir.</div>
+        </div>
+        <div class="row g-3 align-items-end">
+            <div class="col-6 col-md-4">
+                <label class="etiket-kucuk" for="Baslangic">Alış</label>
+                <input id="Baslangic" name="Baslangic" type="date" data-bas class="form-control" min="@bugun" value="@Model.Baslangic?.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-6 col-md-4">
+                <label class="etiket-kucuk" for="Bitis">Dönüş</label>
+                <input id="Bitis" name="Bitis" type="date" data-bit class="form-control" min="@bugun" value="@Model.Bitis?.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-12 col-md-4 d-grid">
+                <button type="submit" class="btn btn-altin btn-lg">
+                    <span class="spinner-border spinner-border-sm me-2" data-donen hidden aria-hidden="true"></span><span data-yazi data-bekleme-yazisi="Araçlar aranıyor...">Öner</span>
+                </button>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.Uyari != null)
+    {
+        <div class="alert alert-warning">@Model.Uyari</div>
+    }
+    else if (Model.Sonuc != null)
+    {
+        if (Model.Sonuc.Oneriler.Count == 0)
+        {
+            <div class="bos-durum">
+                <h3>Uygun araç bulunamadı</h3>
+                <p>İsteğinizi ya da tarihleri değiştirip tekrar deneyin.</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var oneri in Model.Sonuc.Oneriler)
+                {
+                    var arac = oneri.Arac;
+                    string? foto = Bicim.GorselYolu(arac);
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <article class="arac-kart">
+                            <div class="arac-gorsel @Bicim.KategoriRengi(arac.Kategori.Ad)">
+                                @if (foto != null)
+                                {
+                                    <img class="arac-foto" src="@foto" loading="lazy" alt="@arac.Marka @arac.Model veya benzeri" />
+                                }
+                                <span class="arac-kategori">@arac.Kategori.Ad</span>
+                            </div>
+                            <div class="arac-icerik">
+                                <h3 class="arac-marka">@arac.Marka @arac.Model <small class="benzeri">veya benzeri</small></h3>
+                                <div class="arac-alt-bilgi">@arac.YakitTipi &middot; @arac.VitesTipi &middot; @Bicim.Para(arac.GunlukUcret) / gün</div>
+                                <p class="oneri-gerekce">@oneri.Gerekce</p>
+                                <div class="arac-fiyat-satir">
+                                    <div><span class="fiyat">@Bicim.Para(oneri.ToplamUcret)</span><span class="fiyat-etiket"> tahmini toplam</span></div>
+                                    <a class="btn btn-altin btn-sm" asp-page="/AracDetay" asp-route-id="@arac.Id"
+                                       asp-route-baslangic="@Model.Baslangic?.ToString("yyyy-MM-dd")" asp-route-bitis="@Model.Bitis?.ToString("yyyy-MM-dd")">İncele</a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+
+        <p class="text-secondary small mt-4 mb-0">
+            Motor: <strong>@Model.Sonuc.MotorAdi</strong>@if (Model.Sonuc.Motor == RentACar.Business.Oneri.OneriMotoru.KuralTabanli) {<text> (yapay zekâ kullanılamadığında devreye girer)</text>}
+        </p>
+    }
+</div>

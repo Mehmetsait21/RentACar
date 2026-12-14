@@ -105,3 +105,21 @@
         try { localStorage.setItem('cerezBilgisi', '1'); } catch (e) { /* önemli değil */ }
     });
 })();
+
+// Akıllı Asistan: form gönderilirken yükleniyor göstergesi çıkar, düğme ikinci kez basılamaz
+(function () {
+    document.querySelectorAll('form[data-bekleme]').forEach(form => {
+        const dugme = form.querySelector('button[type=submit]');
+        const donen = form.querySelector('[data-donen]');
+        const yazi = form.querySelector('[data-yazi]');
+        if (!dugme || !donen || !yazi) return;
+        const ilkYazi = yazi.textContent;
+        const ayarla = (bekliyor) => {
+            dugme.disabled = bekliyor;
+            donen.hidden = !bekliyor;
+            yazi.textContent = bekliyor ? yazi.dataset.beklemeYazisi : ilkYazi;
+        };
+        form.addEventListener('submit', () => ayarla(true));
+        window.addEventListener('pageshow', () => ayarla(false));   // geri tuşuyla dönünce düğme kilitli kalmasın
+    });
+})();

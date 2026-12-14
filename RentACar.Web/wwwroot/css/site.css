@@ -355,3 +355,6 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.01em; }
 .cerez-bandi p { margin: 0; font-size: .85rem; color: rgba(255,255,255,.8); }
 @media (max-width: 575px) { .cerez-bandi { right: 1.2rem; bottom: 5.2rem; flex-direction: column; align-items: stretch; } }
 @media (max-width: 1199px) { .ra-menu { background: rgba(11, 15, 25, .97); } .ra-menu .navbar-collapse { padding: .8rem 0 .4rem; } }
+
+/* ---- Akıllı Asistan ---- */
+.oneri-gerekce { color: rgba(255, 255, 255, .82); font-size: .9rem; line-height: 1.6; margin: 1rem 0 1.2rem; }
