@@ -387,6 +387,25 @@ namespace RentACar.UI
             OzetiGuncelle();
         }
 
+        /// <summary>
+        /// Araç Asistanı'ndan gelen araç ve tarihleri "Yeni Kiralama" panelinde seçili hale getirir.
+        /// Araç artık müsait değilse kullanıcı uyarılır.
+        /// </summary>
+        public void AracSec(int aracId, DateTime baslangic, DateTime bitis)
+        {
+            SecimListeleriniYukle();
+
+            _baslangicEdit.EditValue = baslangic;
+            _bitisEdit.EditValue = bitis;
+
+            bool listede = _aracEdit.Properties.DataSource is List<AracSecenegi> secenekler
+                && secenekler.Any(a => a.Id == aracId);
+            _aracEdit.EditValue = listede ? aracId : null;
+
+            if (!listede)
+                FormYardimci.UyariGoster("Seçtiğiniz araç artık müsait değil.");
+        }
+
         // ---------------------------------------------------------------- Veri yükleme
 
         /// <summary>Müşteri ve müsait araç listelerini yeniler; kullanıcının seçimini korur.</summary>

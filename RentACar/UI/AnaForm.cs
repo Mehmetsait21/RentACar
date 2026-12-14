@@ -58,6 +58,13 @@ namespace RentACar.UI
             DugmeEkle(grup, "Müşteriler", Simgeler.Musteri, MusterilerAc);
             DugmeEkle(grup, "Kiralamalar", Simgeler.Kiralama, KiralamalarAc);
 
+            // "Yapay Zekâ" sayfası
+            var yzSayfa = new RibbonPage("Yapay Zekâ");
+            var yzGrup = new RibbonPageGroup("Asistan");
+            yzSayfa.Groups.Add(yzGrup);
+            _ribbon.Pages.Add(yzSayfa);
+            DugmeEkle(yzGrup, "Araç Asistanı", Simgeler.Asistan, AracAsistaniAc);
+
             Ribbon = _ribbon;
             StatusBar = _durumCubugu;
             Controls.Add(_durumCubugu);
@@ -84,15 +91,27 @@ namespace RentACar.UI
         private void MusterilerAc() => AltFormAc<MusteriForm>();
         private void KiralamalarAc() => AltFormAc<KiralamaForm>();
 
+        private void AracAsistaniAc()
+        {
+            bool yeni = !_acikFormlar.ContainsKey(typeof(AracAsistaniForm));
+            var asistan = AltFormAc<AracAsistaniForm>();
+            if (yeni)
+                asistan.KiralaIstendi += AsistandanKirala;
+        }
+
+        // Asistanda "Bu Aracı Kirala" denince Kiralama sekmesi araç seçili olarak açılır
+        private void AsistandanKirala(int aracId, DateTime baslangic, DateTime bitis) =>
+            AltFormAc<KiralamaForm>().AracSec(aracId, baslangic, bitis);
+
         /// <summary>
         /// T tipindeki alt formu sekmede açar. Zaten açıksa yenisini oluşturmaz, mevcut sekmeyi öne getirir.
         /// </summary>
-        private void AltFormAc<T>() where T : XtraForm, new()
+        private T AltFormAc<T>() where T : XtraForm, new()
         {
             if (_acikFormlar.TryGetValue(typeof(T), out var mevcut) && !mevcut.IsDisposed)
             {
                 mevcut.Activate();
-                return;
+                return (T)mevcut;
             }
 
             var form = new T { MdiParent = this };
@@ -100,6 +119,7 @@ namespace RentACar.UI
             form.FormClosed += (s, e) => _acikFormlar.Remove(typeof(T));
             _acikFormlar[typeof(T)] = form;
             form.Show();
+            return form;
         }
     }
 }
