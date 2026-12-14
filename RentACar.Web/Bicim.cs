@@ -41,15 +41,9 @@ namespace RentACar.Web
             return File.Exists(tam) ? "/images/araclar/" + dosya : null;
         }
 
-        /// <summary>Kategoriye göre tipik koltuk sayısı ve bagaj hacmi (litre). Veritabanında bu alan yoktur; vitrin bilgisidir.</summary>
-        public static (int Koltuk, int Bagaj) KoltukBagaj(string kategori) => kategori.Trim().ToLowerInvariant() switch
-        {
-            "ekonomik" => (5, 330),
-            "orta sınıf" => (5, 480),
-            "suv" => (5, 560),
-            "lüks" => (5, 520),
-            _ => (5, 400)
-        };
+        /// <summary>Kategoriye göre koltuk ve bagaj bilgisi (Core kütüphanesindeki ortak tablodan).</summary>
+        public static (int Koltuk, int Bagaj) KoltukBagaj(string kategori) =>
+            Business.KategoriDonanimi.Getir(kategori);
 
         public static string Para(decimal tutar) => tutar.ToString("N2", Tr) + " ₺";
 
