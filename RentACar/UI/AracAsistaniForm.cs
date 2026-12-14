@@ -86,6 +86,9 @@ namespace RentACar.UI
             GridiOlustur();
 
             _motorYazisi = new LabelControl { Text = "Motor: henüz öneri alınmadı" };
+            // Google'ın hata mesajı uzun olabilir; kesilmesin diye alt satıra geçer
+            _motorYazisi.AutoSizeMode = LabelAutoSizeMode.Vertical;
+            _motorYazisi.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
 
             var panel = new LayoutControl { Dock = DockStyle.Fill };
             panel.BeginUpdate();

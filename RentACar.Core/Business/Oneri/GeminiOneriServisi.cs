@@ -14,6 +14,7 @@ namespace RentACar.Business.Oneri
         public const string VarsayilanModel = "gemini-3.8-flash";
 
         private const int EnFazlaOneri = 3;
+        private const int EnFazlaHataUzunlugu = 150;
 
         // HttpClient her istekte yeniden oluşturulmaz; tek nesne paylaşılır
         private static readonly HttpClient OrtakIstemci = new() { Timeout = TimeSpan.FromSeconds(30) };
@@ -50,11 +51,37 @@ namespace RentACar.Business.Oneri
 
             using var yanit = await _istemci.SendAsync(mesaj, iptal).ConfigureAwait(false);
             if (!yanit.IsSuccessStatusCode)
-                throw new HttpRequestException($"Gemini API {(int)yanit.StatusCode} hatası döndürdü.",
+            {
+                // Hatanın asıl nedeni (geçersiz anahtar, yanlış model, kota...) yanıtın gövdesinde yazar
+                string? ayrinti = HataMesajiniOku(await yanit.Content.ReadAsStringAsync(iptal).ConfigureAwait(false));
+                string baslik = $"Gemini API hata döndürdü ({(int)yanit.StatusCode})";
+                throw new HttpRequestException(ayrinti == null ? baslik + "." : $"{baslik}: {ayrinti}",
                     null, yanit.StatusCode);
+            }
 
             string govde = await yanit.Content.ReadAsStringAsync(iptal).ConfigureAwait(false);
             return new OneriSonucu(YanitiCoz(govde, istek, musaitAraclar), OneriMotoru.Gemini);
+        }
+
+        // Google hata gövdesi: {"error":{"message":"..."}}. Ekrana sığsın diye mesajın kısa hali alınır.
+        private string? HataMesajiniOku(string govde)
+        {
+            try
+            {
+                using var belge = JsonDocument.Parse(govde);
+                string? mesaj = belge.RootElement.GetProperty("error").GetProperty("message").GetString();
+                if (string.IsNullOrWhiteSpace(mesaj))
+                    return null;
+
+                // Anahtar mesajda geçerse ekrana yazılmasın
+                mesaj = mesaj.Replace(_anahtar, "***").Trim().Split('\n')[0].Trim();
+                return mesaj.Length <= EnFazlaHataUzunlugu ? mesaj : mesaj[..EnFazlaHataUzunlugu] + "...";
+            }
+            // Gövde beklenen JSON değilse yalnızca hata kodu gösterilir
+            catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
+            {
+                return null;
+            }
         }
 
         // Gemini'ye SADECE müsait araçların özellikleri ve kullanıcının isteği gönderilir.

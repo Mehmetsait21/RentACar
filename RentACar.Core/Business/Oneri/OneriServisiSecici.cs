@@ -45,7 +45,7 @@ namespace RentACar.Business.Oneri
                 {
                     neden = ex switch
                     {
-                        HttpRequestException { StatusCode: { } kod } => $"Gemini API hata döndürdü ({(int)kod}).",
+                        HttpRequestException { StatusCode: not null } => ex.Message,   // Google'ın kısa mesajını içerir
                         HttpRequestException => "Gemini'ye bağlanılamadı.",
                         TaskCanceledException => "Gemini zamanında yanıt vermedi.",
                         _ => "Gemini yanıtı kullanılamadı."
