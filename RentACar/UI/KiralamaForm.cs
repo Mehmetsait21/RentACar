@@ -389,11 +389,16 @@ namespace RentACar.UI
 
         /// <summary>
         /// Araç Asistanı'ndan gelen araç ve tarihleri "Yeni Kiralama" panelinde seçili hale getirir.
-        /// Araç artık müsait değilse kullanıcı uyarılır.
+        /// Araç artık müsait değilse kullanıcı uyarılır ve false döner.
         /// </summary>
-        public void AracSec(int aracId, DateTime baslangic, DateTime bitis)
+        public bool AracSec(int aracId, DateTime baslangic, DateTime bitis)
         {
             SecimListeleriniYukle();
+
+            // Yeni kiralama hazırlanıyor: imleç filtre satırına alınarak eski seçim kaldırılır, üstteki gruplar açılır
+            _gorunum.FocusedRowHandle = GridControl.AutoFilterRowHandle;
+            SecimPaneliniGuncelle();
+            _yeniGrup.Expanded = _ozetGrup.Expanded = true;
 
             _baslangicEdit.EditValue = baslangic;
             _bitisEdit.EditValue = bitis;
@@ -404,6 +409,19 @@ namespace RentACar.UI
 
             if (!listede)
                 FormYardimci.UyariGoster("Seçtiğiniz araç artık müsait değil.");
+
+            // İmleç Müşteri alanına alınır. Form ilk açılırken grid arama kutusu odağı gecikmeli olarak kendine çektiği için
+            // bekleyen işler bitince (uygulama boşta kalınca) odaklanılır
+            Application.Idle += MusteriAlaninaOdaklan;
+            return listede;
+        }
+
+        // Tek seferlik çalışır: odağı verdikten sonra kendini olaydan çıkarır
+        private void MusteriAlaninaOdaklan(object? sender, EventArgs e)
+        {
+            Application.Idle -= MusteriAlaninaOdaklan;
+            if (!IsDisposed)
+                _musteriEdit.Focus();
         }
 
         // ---------------------------------------------------------------- Veri yükleme
@@ -436,6 +454,8 @@ namespace RentACar.UI
             try
             {
                 int? seciliId = (_gorunum.GetFocusedRow() as Kiralama)?.Id;
+                // Seçim bilerek boş bırakıldıysa (Araç Asistanı'ndan gelince) yenilemede de boş kalsın
+                bool secimBos = _gorunum.DataRowCount > 0 && _gorunum.FocusedRowHandle == GridControl.AutoFilterRowHandle;
 
                 _grid.DataSource = _kiralamaServisi.Listele();
                 GridYardimci.SutunlariSigdir(_gorunum);
@@ -445,6 +465,11 @@ namespace RentACar.UI
                     int satir = _gorunum.LocateByValue("Id", seciliId.Value);
                     if (satir != GridControl.InvalidRowHandle)
                         _gorunum.FocusedRowHandle = satir;
+                }
+                else if (secimBos)
+                {
+                    // Grid veri gelince ilk satırı kendiliğinden seçer; filtre satırına dönülür (kayıt seçili olmaz)
+                    _gorunum.FocusedRowHandle = GridControl.AutoFilterRowHandle;
                 }
             }
             catch (Exception ex)

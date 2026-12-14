@@ -30,6 +30,14 @@ namespace RentACar.UI
 
             // Uygulama açılınca ilk sekme olarak Ana Sayfa gelir (pencere göründükten sonra açılır)
             Shown += (s, e) => AnaSayfaAc();
+
+            // Kiralama başlatılınca ya da başka sekmeye geçilince durum çubuğundaki yönlendirme silinir
+            FormBildirici.KiralamaDegisti += () => _durumYazisi.Caption = "Hazır";
+            MdiChildActivate += (s, e) =>
+            {
+                if (ActiveMdiChild is not KiralamaForm)
+                    _durumYazisi.Caption = "Hazır";
+            };
         }
 
         private void ArayuzuOlustur()
@@ -100,8 +108,11 @@ namespace RentACar.UI
         }
 
         // Asistanda "Bu Aracı Kirala" denince Kiralama sekmesi araç seçili olarak açılır
-        private void AsistandanKirala(int aracId, DateTime baslangic, DateTime bitis) =>
-            AltFormAc<KiralamaForm>().AracSec(aracId, baslangic, bitis);
+        private void AsistandanKirala(int aracId, DateTime baslangic, DateTime bitis)
+        {
+            if (AltFormAc<KiralamaForm>().AracSec(aracId, baslangic, bitis))
+                _durumYazisi.Caption = "Müşteri seçip Kiralamayı Başlat'a basın";
+        }
 
         /// <summary>
         /// T tipindeki alt formu sekmede açar. Zaten açıksa yenisini oluşturmaz, mevcut sekmeyi öne getirir.
