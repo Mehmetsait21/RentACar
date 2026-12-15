@@ -32,8 +32,12 @@ namespace RentACar.Business.Oneri
     }
 
     /// <summary>Öneri listesi, kullanılan motor ve (varsa) kullanıcıya gösterilecek bilgi notu.</summary>
-    public sealed record OneriSonucu(IReadOnlyList<AracOnerisi> Oneriler, OneriMotoru Motor, string? Not = null)
+    public sealed record OneriSonucu(IReadOnlyList<AracOnerisi> Oneriler, OneriMotoru Motor, string? Not = null,
+        string? ModelAdi = null)
     {
-        public string MotorAdi => Motor == OneriMotoru.Gemini ? "Gemini" : "Kural tabanlı";
+        // Gemini kullanıldıysa hangi modelin yanıt verdiği de yazılır: "Gemini (gemini-3.8-flash)"
+        public string MotorAdi => Motor == OneriMotoru.Gemini
+            ? (string.IsNullOrEmpty(ModelAdi) ? "Gemini" : $"Gemini ({ModelAdi})")
+            : "Kural tabanlı";
     }
 }

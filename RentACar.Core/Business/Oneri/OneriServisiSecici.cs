@@ -72,5 +72,6 @@ namespace RentACar.Business.Oneri
 
             return new OneriServisiSecici(gemini, new KuralTabanliOneriServisi());
         }
+
     }
 }
