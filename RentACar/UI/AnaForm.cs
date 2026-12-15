@@ -1,3 +1,4 @@
+using DevExpress.LookAndFeel;
 using DevExpress.XtraBars;
 using DevExpress.XtraBars.Ribbon;
 using DevExpress.XtraEditors;
@@ -72,6 +73,22 @@ namespace RentACar.UI
             yzSayfa.Groups.Add(yzGrup);
             _ribbon.Pages.Add(yzSayfa);
             DugmeEkle(yzGrup, "Araç Asistanı", Simgeler.Asistan, AracAsistaniAc);
+
+            // "Görünüm" sayfası: hazır tema ve renk paleti seçiciler
+            var gorunumSayfa = new RibbonPage("Görünüm");
+            var temaGrup = new RibbonPageGroup("Tema");
+            gorunumSayfa.Groups.Add(temaGrup);
+            _ribbon.Pages.Add(gorunumSayfa);
+
+            var temaSecici = new SkinDropDownButtonItem { Caption = "Tema", RibbonStyle = RibbonItemStyles.Large };
+            var paletSecici = new SkinPaletteDropDownButtonItem { Caption = "Renk Paleti", RibbonStyle = RibbonItemStyles.Large };
+            _ribbon.Items.Add(temaSecici);
+            _ribbon.Items.Add(paletSecici);
+            temaGrup.ItemLinks.Add(temaSecici);
+            temaGrup.ItemLinks.Add(paletSecici);
+
+            // Tema ya da palet değişince seçim dosyaya yazılır; sonraki açılışta hatırlanır
+            UserLookAndFeel.Default.StyleChanged += (s, e) => TemaYoneticisi.Kaydet();
 
             Ribbon = _ribbon;
             StatusBar = _durumCubugu;

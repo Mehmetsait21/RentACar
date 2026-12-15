@@ -16,8 +16,8 @@ namespace RentACar
         {
             ApplicationConfiguration.Initialize();
 
-            // Modern DevExpress teması (WXI) tüm formlara uygulanır
-            UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+            // Kayıtlı tema yüklenir; yoksa WXI koyu tema tüm formlara uygulanır
+            TemaYoneticisi.Yukle();
 
             // Grid yazıları (arama, filtre, menü...) Türkçe görünsün
             GridLocalizer.Active = new TurkceGridLocalizer();
