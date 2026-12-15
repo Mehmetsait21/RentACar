@@ -144,4 +144,4 @@ Toplam fiyatı yapay zekâ değil, uygulamanın kendi fiyat hesaplayıcısı (`I
 
 ## Geliştirme notu
 
-Bu proje, geliştirme sürecinde yapay zekâ aracı **Claude Code** (Anthropic) yardımıyla hazırlanmıştır; proje kuralları `CLAUDE.md` dosyasındadır. Kodun tamamı geliştirici tarafından incelenmiş ve anlaşılmıştır.
+Bu proje, geliştirme sürecinde yapay zekâ aracı **Claude Code** (Anthropic) yardımıyla hazırlanmıştır; proje kuralları `CLAUDE.md` dosyasındadır.
