@@ -1,29 +1,113 @@
 # TAYŞİ Rent a Car
 
-Nesne Tabanlı Programlama dersi dönem projesi: araç kiralama masaüstü uygulaması ve web sitesi.
+Nesne Tabanlı Programlama dersi dönem projesi: **araç kiralama masaüstü uygulaması** (DevExpress WinForms) ve aynı iş katmanını kullanan **web sitesi** (ASP.NET Core Razor Pages).
+Araç, kategori, müşteri, kiralama ve ödeme yönetimi yapılır; ayrıca yapay zekâ destekli bir **Araç Asistanı** ihtiyaca uygun araçları önerir.
 
-| Proje | İçerik |
+## Özellikler
+
+**Masaüstü uygulaması**
+- Ana Sayfa: araç sayıları, aktif kiralama, bugün teslim edilecekler ve toplam tahsilat özeti
+- Araç, Kategori ve Müşteri yönetimi (ekle, düzenle, sil, ara, filtrele)
+- Kiralama: müsaitlik kontrolü, kategoriye göre fiyat özeti, kiralamayı başlatma, iptal
+- Ödeme alma (nakit/kart…), kalan borç takibi ve araç teslim alma
+- Araç Asistanı: ihtiyacı yazıp tarih seçince en uygun 3 araç + gerekçe + tahmini toplam
+- Görünüm sayfası: DevExpress tema ve renk paleti seçici; seçim sonraki açılışta hatırlanır (varsayılan: WXI koyu)
+- Tüm arayüz ve mesajlar Türkçe
+
+**Web sitesi**
+- Araç listesi (kategori, vites, tarih filtreleri), araç detayı, fiyat hesaplama
+- Akıllı Asistan (masaüstüyle aynı öneri servisi), kampanyalar, şubeler, kurumsal, SSS, iletişim
+
+## Ekran görüntüleri
+
+### Masaüstü uygulaması
+| Ana Sayfa | Araçlar |
 |---|---|
-| `RentACar.Core` | Entity'ler, veri erişimi (SQLite + EF Core), iş kuralları, araç öneri servisi |
-| `RentACar` | DevExpress WinForms masaüstü uygulaması |
-| `RentACar.Web` | ASP.NET Core Razor Pages web sitesi |
+| ![Ana Sayfa](docs/ekran-goruntuleri/01-ana-sayfa.png) | ![Araçlar](docs/ekran-goruntuleri/02-araclar.png) |
 
-## Çalıştırma
+| Kiralama ve fiyat özeti | Ödeme ve teslim alma |
+|---|---|
+| ![Kiralama](docs/ekran-goruntuleri/03-kiralama-fiyat-ozeti.png) | ![Ödeme](docs/ekran-goruntuleri/04-odeme-teslim.png) |
 
-`RentACar.sln` dosyasını Visual Studio ile açıp `RentACar` (masaüstü) veya `RentACar.Web` (web) projesini başlatın.
-Komut satırından:
+**Araç Asistanı**
 
+![Araç Asistanı](docs/ekran-goruntuleri/05-arac-asistani.png)
+
+### Web sitesi
+![Web ana sayfa](docs/ekran-goruntuleri/06-web-ana-sayfa.png)
+![Web araçlar](docs/ekran-goruntuleri/07-web-araclar.png)
+![Web akıllı asistan](docs/ekran-goruntuleri/08-web-asistan.png)
+
+## Kullanılan teknolojiler
+
+| Alan | Teknoloji |
+|---|---|
+| Dil / platform | C#, .NET 9 |
+| Masaüstü arayüz | Windows Forms + **DevExpress WinForms** (Ribbon, GridControl, LayoutControl, XtraMessageBox) |
+| Web | ASP.NET Core Razor Pages |
+| Veritabanı | SQLite + Entity Framework Core 9 |
+| Yapay zekâ | Google Gemini API (yedek: kural tabanlı motor) |
+
+## Mimari (katmanlı yapı)
+
+```
+ UI (RentACar, WinForms)      Web (RentACar.Web, Razor Pages)
+            \                        /
+             v                      v
+          Business  (RentACar.Core/Business: iş kuralları, fiyat, öneri)
+                      |
+                      v
+          DataAccess (DbContext, IRepository<T>, Repository<T>)
+                      |
+                      v
+                   SQLite (rentacar.db)
+```
+
+| Klasör | Görev |
+|---|---|
+| `RentACar.Core/Entities` | Veri sınıfları (`Arac`, `Musteri`, `Kategori`, `Kiralama`, `Odeme`), hepsi `BaseEntity`'den türer |
+| `RentACar.Core/DataAccess` | `RentACarDbContext`, `IRepository<T>`, `Repository<T>`, `VeritabaniBaslatici` (veritabanı + örnek veri) |
+| `RentACar.Core/Business` | Servisler, doğrulamalar, fiyat hesaplayıcılar, öneri servisleri |
+| `RentACar/UI` | DevExpress formları; veritabanına doğrudan erişmez, Business katmanını kullanır |
+| `RentACar.Web` | Razor Pages web sitesi |
+
+## Kullanılan OOP kavramları
+
+| Kavram | Nerede |
+|---|---|
+| **Kapsülleme** | `Entities/Arac.cs`, `Musteri.cs`: private alanlar, `set` içinde doğrulama (boş plaka, negatif ücret…) |
+| **Kalıtım** | Tüm entity'ler `BaseEntity`'den türer; servisler `ServisBase`'den; fiyat hesaplayıcılar `FiyatHesaplayiciBase`'den |
+| **Soyutlama / Polimorfizm** | `FiyatHesaplayiciBase` (abstract) → `Ekonomik/OrtaSinif/Suv/LuksFiyatHesaplayici`; kategoriye göre `FiyatHesaplayiciFabrikasi` seçer |
+| **Interface** | `IRepository<T>`, `IFiyatHesaplayici`, `IAracOneriServisi` (Gemini ve kural tabanlı motor aynı arayüzü uygular) |
+| **Generic** | `Repository<T> : IRepository<T> where T : BaseEntity` |
+| **Koleksiyonlar / LINQ** | `List<T>`, `IEnumerable<T>` ve LINQ sorguları servislerde ve formlarda |
+| **Hata yönetimi** | `try/catch` + `IsKuraliException`; hatalar Türkçe `XtraMessageBox` ile gösterilir |
+
+## Kurulum ve çalıştırma
+
+### Gereksinimler
+- Windows 10/11, [.NET 9 SDK](https://dotnet.microsoft.com/download), Visual Studio 2022/2026 (isteğe bağlı)
+- **DevExpress WinForms**: paketler NuGet'ten gelir (`DevExpress.Win.Design`). DevExpress NuGet beslemesi için geçerli bir DevExpress lisansı/deneme sürümü ve NuGet kaynağı (`https://nuget.devexpress.com/...`) tanımlı olmalıdır. Yalnızca web sitesi için DevExpress gerekmez.
+
+### Masaüstü uygulaması
 ```powershell
 dotnet run --project RentACar
+```
+İlk açılışta `rentacar.db` uygulama klasöründe otomatik oluşturulur ve örnek veriler (araçlar, kategoriler, müşteriler) eklenir.
+
+### Web sitesi
+```powershell
 dotnet run --project RentACar.Web
 ```
+Ardından tarayıcıda <http://localhost:5287> adresini açın. Kolay yol: proje kökündeki **`web-baslat.bat`** dosyasına çift tıklayın (siteyi başlatır, tarayıcıyı açar).
+
+### Visual Studio'suz çalıştırma
+Hazır (self-contained) yayın için: `dotnet publish RentACar -c Release -r win-x64 --self-contained -o <klasör>` (ARM bilgisayar için `win-arm64`). Çıkan klasördeki `RentACar.exe` doğrudan çalışır.
 
 ## Yapay zekâ özelliği: Araç Asistanı
 
-- **Masaüstü:** Ribbon'da **Yapay Zekâ → Araç Asistanı**.
-- **Web:** menüde **Akıllı Asistan**.
-
-İhtiyacınızı yazıp tarih aralığını seçtiğinizde en uygun en fazla 3 araç, gerekçesi ve tahmini toplam fiyatıyla listelenir.
+- **Masaüstü:** Ribbon'da **Yapay Zekâ → Araç Asistanı**. **Web:** menüde **Akıllı Asistan**.
+- İhtiyacınızı yazıp tarih aralığını seçtiğinizde en uygun en fazla 3 araç, gerekçesi ve tahmini toplam fiyatıyla listelenir.
 
 ### API anahtarını ayarlama
 
@@ -47,19 +131,17 @@ dotnet run --project RentACar
 
 > Anahtarı koda, `appsettings.json` dosyasına veya repoya **asla** yazmayın.
 
-Varsayılan model `gemini-3.8-flash`'tır. Başka bir model denemek için `GEMINI_MODEL` ortam değişkenini ayarlayabilirsiniz.
+Varsayılan model `gemini-3.8-flash`'tır; `GEMINI_MODEL` ortam değişkeniyle değiştirilebilir. Model bulunamazsa (404) ya da meşgulse (429/500/503/504, zaman aşımı) sırayla yedek modeller denenir; ekranda "Motor: Gemini (model adı)" yazar.
 
 ### Anahtar yoksa ne olur?
 
-Uygulama yine çalışır. Anahtar tanımlı değilse ya da Gemini hata verirse (geçersiz anahtar, kota, internet yok,
-zaman aşımı) **kural tabanlı yedek motor** otomatik olarak devreye girer. Bu motor isteğinizdeki kişi sayısı,
-bagaj, bütçe, vites ve yakıt tercihine göre araçları puanlar. Hangi motorun kullanıldığı ekranın altında
-yazar (**Gemini** / **Kural tabanlı**).
+Uygulama yine çalışır. Anahtar tanımlı değilse ya da Gemini hata verirse **kural tabanlı yedek motor** otomatik devreye girer. Bu motor kişi sayısı, bagaj, bütçe, vites ve yakıt tercihine göre araçları puanlar. Hangi motorun kullanıldığı ekranda yazar (**Gemini** / **Kural tabanlı**).
 
 ### Gemini'ye hangi bilgiler gider?
 
-Yalnızca müsait araçların bilgileri (plaka, marka, model, kategori, yakıt, vites, koltuk, bagaj, günlük ücret),
-yazdığınız istek ve kiralama gün sayısı. Müşteri kayıtlarından hiçbir bilgi gönderilmez. İstek kutusuna kişisel
-bilgi yazmayın: ücretsiz katmanda gönderilen içerik Google tarafından ürünlerini geliştirmek için kullanılabilir.
-
+Yalnızca müsait araçların bilgileri (plaka, marka, model, kategori, yakıt, vites, koltuk, bagaj, günlük ücret), yazdığınız istek ve kiralama gün sayısı. Müşteri kayıtlarından hiçbir bilgi gönderilmez. İstek kutusuna kişisel bilgi yazmayın: ücretsiz katmanda gönderilen içerik Google tarafından ürünlerini geliştirmek için kullanılabilir.
 Toplam fiyatı yapay zekâ değil, uygulamanın kendi fiyat hesaplayıcısı (`IFiyatHesaplayici`) hesaplar.
+
+## Geliştirme notu
+
+Bu proje, geliştirme sürecinde yapay zekâ aracı **Claude Code** (Anthropic) yardımıyla hazırlanmıştır; proje kuralları `CLAUDE.md` dosyasındadır. Kodun tamamı geliştirici tarafından incelenmiş ve anlaşılmıştır.
