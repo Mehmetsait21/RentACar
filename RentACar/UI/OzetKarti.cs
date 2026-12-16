@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using DevExpress.XtraEditors;
 
 namespace RentACar.UI
@@ -22,7 +22,7 @@ namespace RentACar.UI
                 AutoSizeMode = LabelAutoSizeMode.None,
                 Text = "-"
             };
-            _deger.Appearance.Font = new Font("Segoe UI", 28F, FontStyle.Bold);
+            _deger.Appearance.Font = Tema.Baslik(30F);
             _deger.Appearance.ForeColor = vurguRengi;
             _deger.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
             _deger.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
@@ -35,8 +35,8 @@ namespace RentACar.UI
                 Height = 34,
                 Text = baslik
             };
-            baslikYazisi.Appearance.Font = new Font("Segoe UI", 11F, FontStyle.Regular);
-            baslikYazisi.Appearance.ForeColor = Color.DimGray;
+            baslikYazisi.Appearance.Font = Tema.Yazi(11F);
+            baslikYazisi.Appearance.ForeColor = Tema.SolukYazi;
             baslikYazisi.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
             baslikYazisi.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
 

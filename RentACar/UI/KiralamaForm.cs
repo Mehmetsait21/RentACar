@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Drawing;
 using System.Globalization;
 using DevExpress.Data;
@@ -161,7 +161,7 @@ namespace RentACar.UI
 
             if (_gorunum.GetRow(e.RowHandle) is Kiralama { KalanBorc: > 0 })
             {
-                e.Appearance.ForeColor = Color.Red;
+                e.Appearance.ForeColor = Tema.Tehlike;
                 e.Appearance.Font = new Font(e.Appearance.Font, FontStyle.Bold);
             }
         }
@@ -829,15 +829,15 @@ namespace RentACar.UI
 
         // ---------------------------------------------------------------- Görünüm
 
-        // Aktif kiralamalar açık yeşil zeminle vurgulanır
+        // Aktif kiralamalar yeşil zeminle vurgulanır
         private void GorunumRowStyle(object? sender, RowStyleEventArgs e)
         {
             if (e.RowHandle < 0) return;
 
             if (_gorunum.GetRow(e.RowHandle) is Kiralama { Durum: KiralamaDurumu.Aktif })
             {
-                e.Appearance.BackColor = Color.FromArgb(200, 230, 201);
-                e.Appearance.ForeColor = Color.FromArgb(27, 94, 32);
+                e.Appearance.BackColor = Tema.AktifZemin;
+                e.Appearance.ForeColor = Tema.AktifYazi;
                 e.HighPriority = true;
             }
         }

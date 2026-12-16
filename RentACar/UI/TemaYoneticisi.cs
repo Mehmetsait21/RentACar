@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using DevExpress.LookAndFeel;
 using DevExpress.Skins;
 
@@ -10,9 +10,9 @@ namespace RentACar.UI
     /// </summary>
     public static class TemaYoneticisi
     {
-        // Varsayılan: WXI'nin koyu paleti
-        private const string VarsayilanTema = "WXI";
-        private const string VarsayilanPalet = "Darkness";
+        // Varsayılan: marka teması (WXI koyu palet)
+        private const string VarsayilanTema = Tema.SkinAdi;
+        private const string VarsayilanPalet = Tema.PaletAdi;
 
         // %LocalAppData%\RentACar\tema.txt  (1. satır: tema, 2. satır: palet)
         private static readonly string DosyaYolu = Path.Combine(

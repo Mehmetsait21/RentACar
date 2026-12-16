@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Globalization;
 using DevExpress.XtraEditors;
 using RentACar.Business;
@@ -35,13 +35,13 @@ namespace RentACar.UI
 
         private void ArayuzuOlustur()
         {
-            _toplamArac = new OzetKarti("Toplam Araç", Color.SteelBlue);
-            _musait = new OzetKarti("Müsait Araç", Color.SeaGreen);
-            _kirada = new OzetKarti("Kirada Araç", Color.DarkOrange);
-            _bakimda = new OzetKarti("Bakımdaki Araç", Color.IndianRed);
-            _aktifKiralama = new OzetKarti("Aktif Kiralama", Color.SteelBlue);
-            _bugunTeslim = new OzetKarti("Bugün Teslim Edilecek", Color.DarkOrange);
-            _tahsilat = new OzetKarti("Toplam Tahsilat", Color.SeaGreen);
+            _toplamArac = new OzetKarti("Toplam Araç", Tema.Altin);
+            _musait = new OzetKarti("Müsait Araç", Tema.Basarili);
+            _kirada = new OzetKarti("Kirada Araç", Tema.Uyari);
+            _bakimda = new OzetKarti("Bakımdaki Araç", Tema.Tehlike);
+            _aktifKiralama = new OzetKarti("Aktif Kiralama", Tema.Altin);
+            _bugunTeslim = new OzetKarti("Bugün Teslim Edilecek", Tema.Uyari);
+            _tahsilat = new OzetKarti("Toplam Tahsilat", Tema.Basarili);
 
             var baslik = new LabelControl
             {
@@ -51,7 +51,7 @@ namespace RentACar.UI
                 Text = "Genel Durum",
                 Padding = new Padding(16, 0, 0, 0)
             };
-            baslik.Appearance.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+            baslik.Appearance.Font = Tema.Baslik(20F);
             baslik.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
 
             // Dış tablo: 2 satır, her biri yüksekliğin yarısı; pencere büyüyünce orantılı büyür

@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using DevExpress.Utils;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
@@ -215,7 +215,7 @@ namespace RentACar.UI
                 var uyari = new LabelControl
                 {
                     Text = "Bu araç şu an kirada. Teslim alınana kadar düzenlenemez ve silinemez.",
-                    Appearance = { ForeColor = Color.DarkOrange },
+                    Appearance = { ForeColor = Tema.Uyari },
                     AutoSizeMode = LabelAutoSizeMode.Vertical
                 };
                 _uyariOgesi = _panel.AddItem(string.Empty, uyari);
@@ -227,7 +227,7 @@ namespace RentACar.UI
                 _kaydetDugme = Dugme("Kaydet", Simgeler.Kaydet, Kaydet);
                 _silDugme = Dugme("Sil", Simgeler.Sil, Sil);
                 _temizleDugme = Dugme("Temizle", Simgeler.Temizle, Temizle);
-                DugmeyiOneCikar(_kaydetDugme);
+                FormYardimci.DugmeyiOneCikar(_kaydetDugme);
 
                 var yeniOge = _panel.AddItem(string.Empty, _yeniDugme);
                 var kaydetOge = _panel.AddItem(string.Empty, _kaydetDugme);
@@ -268,17 +268,6 @@ namespace RentACar.UI
             dugme.ImageOptions.SvgImageSize = new Size(20, 20);
             dugme.Click += (s, e) => tiklandiginda();
             return dugme;
-        }
-
-        // Ana işlem düğmesini renkli ve kalın yazıyla öne çıkarır
-        private static void DugmeyiOneCikar(SimpleButton dugme)
-        {
-            dugme.Appearance.BackColor = Color.SeaGreen;
-            dugme.Appearance.ForeColor = Color.White;
-            dugme.Appearance.Font = new Font(dugme.Font, FontStyle.Bold);
-            dugme.Appearance.Options.UseBackColor = true;
-            dugme.Appearance.Options.UseForeColor = true;
-            dugme.Appearance.Options.UseFont = true;
         }
 
         // ---------------------------------------------------------------- Veri yükleme
@@ -516,15 +505,15 @@ namespace RentACar.UI
 
         // ---------------------------------------------------------------- Görünüm
 
-        // Kirada olan araçlar turuncu tonunda boyanır
+        // Kirada olan araçlar altın tonunda boyanır
         private void GorunumRowStyle(object? sender, RowStyleEventArgs e)
         {
             if (e.RowHandle < 0) return;
 
             if (_gorunum.GetRow(e.RowHandle) is Arac { Durum: AracDurumu.Kirada })
             {
-                e.Appearance.BackColor = Color.FromArgb(255, 224, 178);
-                e.Appearance.ForeColor = Color.FromArgb(120, 60, 0);
+                e.Appearance.BackColor = Tema.KiradaZemin;
+                e.Appearance.ForeColor = Tema.KiradaYazi;
                 e.HighPriority = true;
             }
         }

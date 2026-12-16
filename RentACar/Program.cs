@@ -1,4 +1,4 @@
-using DevExpress.LookAndFeel;
+﻿using DevExpress.LookAndFeel;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid.Localization;
 using RentACar.DataAccess;
@@ -18,6 +18,7 @@ namespace RentACar
 
             // Kayıtlı tema yüklenir; yoksa WXI koyu tema tüm formlara uygulanır
             TemaYoneticisi.Yukle();
+            Tema.Uygula();   // altın vurgu rengi ve modern yazı tipi
 
             // Grid yazıları (arama, filtre, menü...) Türkçe görünsün
             GridLocalizer.Active = new TurkceGridLocalizer();

@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
@@ -67,8 +67,8 @@ namespace RentACar.UI
             _ekleDugme = Dugme("Ekle", Simgeler.Ekle, Ekle);
             _guncelleDugme = Dugme("Güncelle", Simgeler.Guncelle, Guncelle);
             _silDugme = Dugme("Sil", Simgeler.Sil, Sil);
-            DugmeyiOneCikar(_ekleDugme);
-            DugmeyiOneCikar(_guncelleDugme);
+            FormYardimci.DugmeyiOneCikar(_ekleDugme);
+            FormYardimci.DugmeyiOneCikar(_guncelleDugme);
 
             _panel.BeginUpdate();
             try
@@ -102,17 +102,6 @@ namespace RentACar.UI
             dugme.ImageOptions.SvgImageSize = new Size(20, 20);
             dugme.Click += (s, e) => tiklandiginda();
             return dugme;
-        }
-
-        // Ana işlem düğmelerini (Ekle/Güncelle) renkli ve kalın yazıyla öne çıkarır
-        private static void DugmeyiOneCikar(SimpleButton dugme)
-        {
-            dugme.Appearance.BackColor = Color.SeaGreen;
-            dugme.Appearance.ForeColor = Color.White;
-            dugme.Appearance.Font = new Font(dugme.Font, FontStyle.Bold);
-            dugme.Appearance.Options.UseBackColor = true;
-            dugme.Appearance.Options.UseForeColor = true;
-            dugme.Appearance.Options.UseFont = true;
         }
 
         // ---------------------------------------------------------------- Liste ve panel

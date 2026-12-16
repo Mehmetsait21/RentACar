@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid.Columns;
 using DevExpress.XtraGrid.Views.Grid;
@@ -21,20 +21,20 @@ namespace RentACar.UI
             return dugme;
         }
 
-        /// <summary>Ana işlem düğmesini yeşil zemin ve kalın yazıyla öne çıkarır.</summary>
+        /// <summary>Ana işlem düğmesini altın zemin ve kalın yazıyla öne çıkarır.</summary>
         public static void DugmeyiOneCikar(SimpleButton dugme)
         {
-            dugme.Appearance.BackColor = Color.SeaGreen;
-            dugme.Appearance.ForeColor = Color.White;
+            dugme.Appearance.BackColor = Tema.Altin;
+            dugme.Appearance.ForeColor = Tema.AltinUstuYazi;
             dugme.Appearance.Font = new Font(dugme.Font, FontStyle.Bold);
             dugme.Appearance.Options.UseBackColor = true;
             dugme.Appearance.Options.UseForeColor = true;
             dugme.Appearance.Options.UseFont = true;
-            // Yeşil zeminde yeşil simge kaybolmasın: simge beyaza boyanır
+            // Simge altın zeminde okunsun diye koyu renge boyanır
             if (dugme.ImageOptions.SvgImage != null)
             {
-                dugme.ImageOptions.SvgImage = Simgeler.Beyazlat(dugme.ImageOptions.SvgImage);
-                // Tema paleti yeniden boyamasın; simgenin kendi (beyaz) rengi kullanılsın
+                dugme.ImageOptions.SvgImage = Simgeler.Boya(dugme.ImageOptions.SvgImage, Tema.AltinUstuYazi);
+                // Tema paleti yeniden boyamasın; simgenin kendi rengi kullanılsın
                 dugme.ImageOptions.SvgImageColorizationMode = DevExpress.Utils.SvgImageColorizationMode.None;
             }
         }
