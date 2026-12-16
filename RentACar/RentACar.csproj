@@ -17,4 +17,9 @@
     <ProjectReference Include="..\RentACar.Core\RentACar.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Araç fotoğrafları web projesindedir; kopyalanmadan bağlanır ve derleme çıktısına alınır -->
+    <Content Include="..\RentACar.Web\wwwroot\images\araclar\*.jpg" Link="Fotograflar\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
