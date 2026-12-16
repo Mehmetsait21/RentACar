@@ -19,7 +19,7 @@ namespace RentACar.UI
     /// Kiralama listesi (GridControl) ve "Yeni Kiralama" paneli (LayoutControl).
     /// Bu form veritabanına doğrudan erişmez; sadece Business servislerini kullanır.
     /// </summary>
-    public class KiralamaForm : XtraForm
+    public class KiralamaForm : XtraForm, ISayfa
     {
         private static readonly CultureInfo Tr = new("tr-TR");
 
@@ -89,14 +89,14 @@ namespace RentACar.UI
             // Fill olan grid önce, sağa yaslı panel sonra eklenir
             Controls.Add(_grid);
             Controls.Add(_panel);
+        }
 
-            // Başka formda (Müşteriler, Araçlar) değişiklik olduysa bu forma dönünce güncelle
-            Activated += (s, e) =>
-            {
-                SecimListeleriniYukle();
-                ListeyiYenile();
-                OzetiGuncelle();
-            };
+        // Başka sayfada (Müşteriler, Araçlar) değişiklik olduysa bu sayfaya dönünce güncelle
+        public void SayfaGosterildi()
+        {
+            SecimListeleriniYukle();
+            ListeyiYenile();
+            OzetiGuncelle();
         }
 
         private void GridiOlustur()

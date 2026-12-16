@@ -9,7 +9,7 @@ namespace RentACar.UI
     /// Uygulama açılınca görünen özet sayfası: kartlar halinde araç, kiralama ve tahsilat rakamları.
     /// Veriyi sadece AnaSayfaServisi'nden alır; veritabanına doğrudan erişmez.
     /// </summary>
-    public class AnaSayfaForm : XtraForm
+    public class AnaSayfaForm : XtraForm, ISayfa
     {
         private static readonly CultureInfo Tr = new("tr-TR");
 
@@ -72,9 +72,8 @@ namespace RentACar.UI
             Controls.Add(_yerlesim);
             Controls.Add(baslik);
 
-            // Sekmeye dönünce veya başka formda kiralama/ödeme değişince rakamlar güncellenir.
+            // Sayfaya dönünce (SayfaGosterildi) veya başka formda kiralama/ödeme değişince rakamlar güncellenir.
             // Form kapanınca abonelik kaldırılır; yoksa kapalı form bellekte kalır.
-            Activated += (s, e) => Yenile();
             FormBildirici.KiralamaDegisti += Yenile;
             FormBildirici.OdemeDegisti += Yenile;
             FormClosed += (s, e) =>
@@ -83,6 +82,8 @@ namespace RentACar.UI
                 FormBildirici.OdemeDegisti -= Yenile;
             };
         }
+
+        public void SayfaGosterildi() => Yenile();
 
         /// <summary>
         /// Kartları tek satırda eşit genişlikli sütunlara yerleştirir

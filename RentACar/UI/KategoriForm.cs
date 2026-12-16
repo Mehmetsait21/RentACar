@@ -12,7 +12,7 @@ namespace RentACar.UI
     /// Kategori listesi (ad + araç sayısı) ve düzenleme paneli.
     /// Veritabanına doğrudan erişmez; sadece KategoriServisi'ni kullanır.
     /// </summary>
-    public class KategoriForm : XtraForm
+    public class KategoriForm : XtraForm, ISayfa
     {
         private readonly KategoriServisi _kategoriServisi = new();
 
@@ -85,14 +85,14 @@ namespace RentACar.UI
             // Fill olan grid önce, sağa yaslı panel sonra eklenir
             Controls.Add(_grid);
             Controls.Add(_panel);
+        }
 
-            // Alt formlar Araçlar ekranında kategori ekleyip silebilir; dönünce listeyi tazele
-            Activated += (s, e) =>
-            {
-                string yazilan = _adEdit.Text;   // kullanıcının yazdığı ad kaybolmasın
-                ListeyiYenile(_seciliId);
-                _adEdit.Text = yazilan;
-            };
+        // Araçlar sayfasında araç eklenip silinmiş olabilir; bu sayfaya dönünce listeyi tazele
+        public void SayfaGosterildi()
+        {
+            string yazilan = _adEdit.Text;   // kullanıcının yazdığı ad kaybolmasın
+            ListeyiYenile(_seciliId);
+            _adEdit.Text = yazilan;
         }
 
         private static SimpleButton Dugme(string yazi, string simge, Action tiklandiginda)

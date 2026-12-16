@@ -1,153 +1,233 @@
+﻿using System.Drawing;
 using DevExpress.LookAndFeel;
-using DevExpress.XtraBars;
-using DevExpress.XtraBars.Ribbon;
+using DevExpress.Skins;
+using DevExpress.Utils;
+using DevExpress.XtraBars.FluentDesignSystem;
+using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraEditors;
-using DevExpress.XtraTabbedMdi;
 
 namespace RentACar.UI
 {
     /// <summary>
-    /// Uygulamanın ana penceresi. Üstte Ribbon menü, altta durum çubuğu vardır.
-    /// Alt formlar (Araçlar, Kategoriler...) bu formun içinde sekmeler halinde açılır.
-    /// RibbonForm, XtraForm'dan türeyen ve Ribbon ile uyumlu çalışan DevExpress form sınıfıdır.
+    /// Uygulamanın ana penceresi: solda daraltılabilir menü (AccordionControl), sağda sayfalar.
+    /// Sayfalar NavigationFrame içinde açılır; her sayfa bir kez oluşturulur ve sonra yalnızca gösterilir.
+    /// FluentDesignForm, XtraForm'dan türeyen DevExpress form sınıfıdır.
     /// </summary>
-    public class AnaForm : RibbonForm
+    public class AnaForm : FluentDesignForm
     {
-        private RibbonControl _ribbon = null!;
-        private RibbonStatusBar _durumCubugu = null!;
-        private BarStaticItem _durumYazisi = null!;
-        private XtraTabbedMdiManager _sekmeYoneticisi = null!;
+        private AccordionControl _menu = null!;
+        private NavigationFrame _cerceve = null!;
+        private LabelControl _bilgiSeridi = null!;
+        private AccordionControlElement _logo = null!;
 
-        // Açık olan alt formlar: aynı form tipi ikinci kez açılmasın diye burada tutulur
-        private readonly Dictionary<Type, XtraForm> _acikFormlar = new();
+        private AccordionControlElement _anaSayfaOgesi = null!;
+        private AccordionControlElement _kiralamalarOgesi = null!;
+
+        // Açılmış sayfalar: menü öğesi -> (çerçevedeki sayfa, içindeki form)
+        private readonly Dictionary<AccordionControlElement, (NavigationPage Sayfa, XtraForm Form)> _sayfalar = new();
+
+        // Her menü öğesinin formunu nasıl oluşturacağı
+        private readonly Dictionary<AccordionControlElement, Func<XtraForm>> _olusturucular = new();
 
         public AnaForm()
         {
             Text = "TAYŞİ Rent a Car";   // pencere başlığı
+            Size = new Size(1500, 900);
+            StartPosition = FormStartPosition.CenterScreen;
             WindowState = FormWindowState.Maximized;
-            IsMdiContainer = true;   // alt formlar bu pencerenin içinde açılır
 
             ArayuzuOlustur();
 
-            // Uygulama açılınca ilk sekme olarak Ana Sayfa gelir (pencere göründükten sonra açılır)
-            Shown += (s, e) => AnaSayfaAc();
+            // Uygulama açılınca Ana Sayfa gelir
+            Shown += (s, e) => SayfaAc(_anaSayfaOgesi);
 
-            // Kiralama başlatılınca ya da başka sekmeye geçilince durum çubuğundaki yönlendirme silinir
-            FormBildirici.KiralamaDegisti += () => _durumYazisi.Caption = "Hazır";
-            MdiChildActivate += (s, e) =>
+            // Kiralama başlatılınca alttaki yönlendirme yazısı silinir
+            FormBildirici.KiralamaDegisti += () => BilgiSeridiYaz(null);
+
+            // Tema ya da palet değişince seçim dosyaya yazılır ve logo rengi yenilenir
+            UserLookAndFeel.Default.StyleChanged += (s, e) =>
             {
-                if (ActiveMdiChild is not KiralamaForm)
-                    _durumYazisi.Caption = "Hazır";
+                TemaYoneticisi.Kaydet();
+                LogoyuYaz();
             };
         }
 
         private void ArayuzuOlustur()
         {
-            _ribbon = new RibbonControl
+            var icerik = new FluentDesignFormContainer { Dock = DockStyle.Fill };
+
+            _cerceve = new NavigationFrame
             {
-                ShowApplicationButton = DevExpress.Utils.DefaultBoolean.False,
-                ShowExpandCollapseButton = DevExpress.Utils.DefaultBoolean.False,
-                ToolbarLocation = RibbonQuickAccessToolbarLocation.Hidden
+                Dock = DockStyle.Fill,
+                AllowTransitionAnimation = DefaultBoolean.False
             };
 
-            _durumCubugu = new RibbonStatusBar { Ribbon = _ribbon };
-            _durumYazisi = new BarStaticItem { Caption = "Hazır" };
-            _ribbon.Items.Add(_durumYazisi);
-            _durumCubugu.ItemLinks.Add(_durumYazisi);
+            // Altta kısa yönlendirme şeridi (yalnızca mesaj varken görünür)
+            _bilgiSeridi = new LabelControl
+            {
+                Dock = DockStyle.Bottom,
+                AutoSizeMode = LabelAutoSizeMode.None,
+                Height = 30,
+                Padding = new Padding(16, 0, 0, 0),
+                Visible = false
+            };
+            _bilgiSeridi.Appearance.Font = Tema.Yazi(10F, FontStyle.Bold);
+            _bilgiSeridi.Appearance.ForeColor = Tema.Altin;
+            _bilgiSeridi.Appearance.TextOptions.VAlignment = VertAlignment.Center;
 
-            // "Araç İşlemleri" sayfası ve içindeki grup
-            var sayfa = new RibbonPage("Araç İşlemleri");
-            var grup = new RibbonPageGroup("Yönetim");
-            sayfa.Groups.Add(grup);
-            _ribbon.Pages.Add(sayfa);
+            // Fill olan önce, kenara yaslanan sonra eklenir
+            icerik.Controls.Add(_cerceve);
+            icerik.Controls.Add(_bilgiSeridi);
 
-            DugmeEkle(grup, "Ana Sayfa", Simgeler.AnaSayfa, AnaSayfaAc);
-            DugmeEkle(grup, "Araçlar", Simgeler.Arac, AraclarAc);
-            DugmeEkle(grup, "Kategoriler", Simgeler.Kategori, KategorilerAc);
-            DugmeEkle(grup, "Müşteriler", Simgeler.Musteri, MusterilerAc);
-            DugmeEkle(grup, "Kiralamalar", Simgeler.Kiralama, KiralamalarAc);
+            MenuyuOlustur();
 
-            // "Yapay Zekâ" sayfası
-            var yzSayfa = new RibbonPage("Yapay Zekâ");
-            var yzGrup = new RibbonPageGroup("Asistan");
-            yzSayfa.Groups.Add(yzGrup);
-            _ribbon.Pages.Add(yzSayfa);
-            DugmeEkle(yzGrup, "Araç Asistanı", Simgeler.Asistan, AracAsistaniAc);
+            // Başlık çubuğu (menüyü daraltan hamburger düğmesi burada görünür)
+            var baslikCubugu = new FluentDesignFormControl
+            {
+                FluentDesignForm = this,
+                Manager = new FluentFormDefaultManager { Form = this }
+            };
 
-            // "Görünüm" sayfası: hazır tema ve renk paleti seçiciler
-            var gorunumSayfa = new RibbonPage("Görünüm");
-            var temaGrup = new RibbonPageGroup("Tema");
-            gorunumSayfa.Groups.Add(temaGrup);
-            _ribbon.Pages.Add(gorunumSayfa);
-
-            var temaSecici = new SkinDropDownButtonItem { Caption = "Tema", RibbonStyle = RibbonItemStyles.Large };
-            var paletSecici = new SkinPaletteDropDownButtonItem { Caption = "Renk Paleti", RibbonStyle = RibbonItemStyles.Large };
-            _ribbon.Items.Add(temaSecici);
-            _ribbon.Items.Add(paletSecici);
-            temaGrup.ItemLinks.Add(temaSecici);
-            temaGrup.ItemLinks.Add(paletSecici);
-
-            // Tema ya da palet değişince seçim dosyaya yazılır; sonraki açılışta hatırlanır
-            UserLookAndFeel.Default.StyleChanged += (s, e) => TemaYoneticisi.Kaydet();
-
-            Ribbon = _ribbon;
-            StatusBar = _durumCubugu;
-            Controls.Add(_durumCubugu);
-            Controls.Add(_ribbon);
-
-            // Alt formları sekmeli (tab) göstermek için
-            _sekmeYoneticisi = new XtraTabbedMdiManager { MdiParent = this };
+            Controls.Add(icerik);
+            Controls.Add(_menu);
+            Controls.Add(baslikCubugu);
+            ControlContainer = icerik;
+            NavigationControl = _menu;
+            FluentDesignFormControl = baslikCubugu;
         }
 
-        private void DugmeEkle(RibbonPageGroup grup, string baslik, string simge, Action tiklandiginda)
+        private void MenuyuOlustur()
         {
-            // RibbonStyle.Large: düğme büyük simgeyle, yazısı altında görünür
-            var dugme = new BarButtonItem { Caption = baslik, RibbonStyle = RibbonItemStyles.Large };
-            dugme.ImageOptions.SvgImage = Simgeler.Al(simge);
-            dugme.ImageOptions.SvgImageSize = new Size(32, 32);
-            dugme.ItemClick += (s, e) => tiklandiginda();
-            _ribbon.Items.Add(dugme);
-            grup.ItemLinks.Add(dugme);
+            _menu = new AccordionControl
+            {
+                Dock = DockStyle.Left,
+                Width = 260,
+                ViewType = AccordionControlViewType.HamburgerMenu,
+                AllowItemSelection = true,
+                AllowHtmlText = true,
+                ScrollBarMode = ScrollBarMode.Touch
+            };
+            _menu.OptionsHamburgerMenu.DisplayMode = AccordionControlDisplayMode.Inline;
+            _menu.OptionsMinimizing.NormalWidth = 260;
+            _menu.Appearance.Item.Normal.Font = Tema.Yazi(10.5F);
+            _menu.Appearance.Item.Hovered.Font = Tema.Yazi(10.5F);
+            _menu.Appearance.Item.Pressed.Font = Tema.Yazi(10.5F, FontStyle.Bold);
+
+            // En üstte marka yazısı; tıklanınca Ana Sayfa açılır
+            _logo = new AccordionControlElement(ElementStyle.Item) { Height = 72 };
+            _logo.ImageOptions.SvgImage = Simgeler.Al(Simgeler.Logo);
+            _logo.ImageOptions.SvgImageSize = new Size(28, 28);
+            _logo.Appearance.Normal.Font = Tema.Baslik(14F);
+            _logo.Appearance.Hovered.Font = Tema.Baslik(14F);
+            _logo.Appearance.Pressed.Font = Tema.Baslik(14F);
+            _logo.Click += (s, e) => SayfaAc(_anaSayfaOgesi);
+            _menu.Elements.Add(_logo);
+            LogoyuYaz();
+
+            _anaSayfaOgesi = MenuOgesiEkle("Ana Sayfa", Simgeler.AnaSayfa, () => new AnaSayfaForm());
+            MenuOgesiEkle("Araçlar", Simgeler.Arac, () => new AracForm());
+            MenuOgesiEkle("Kirala", Simgeler.Kirala, () => new YakindaForm("Kirala"));
+            _kiralamalarOgesi = MenuOgesiEkle("Kiralamalar", Simgeler.Kiralama, () => new KiralamaForm());
+            MenuOgesiEkle("Müşteriler", Simgeler.Musteri, () => new MusteriForm());
+            MenuOgesiEkle("Kategoriler", Simgeler.Kategori, () => new KategoriForm());
+            MenuOgesiEkle("Kampanyalar", Simgeler.Kampanya, () => new YakindaForm("Kampanyalar"));
+            MenuOgesiEkle("Şubelerimiz", Simgeler.Sube, () => new YakindaForm("Şubelerimiz"));
+            MenuOgesiEkle("Araç Asistanı", Simgeler.Asistan, AsistanOlustur);
+            MenuOgesiEkle("Görünüm", Simgeler.Gorunum, () => new GorunumForm());
+
+            // En altta panel adı. Menü daraltılınca yazı sığmayacağı için gizlenir.
+            var altYazi = new LabelControl
+            {
+                Dock = DockStyle.Bottom,
+                AutoSizeMode = LabelAutoSizeMode.None,
+                Height = 48,
+                Text = "Yönetim Paneli"
+            };
+            altYazi.Appearance.Font = Tema.Yazi(9.5F);
+            altYazi.Appearance.ForeColor = Tema.SolukYazi;
+            altYazi.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
+            altYazi.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+            _menu.Controls.Add(altYazi);
+            _menu.SizeChanged += (s, e) => altYazi.Visible = _menu.Width > 150;
         }
 
-        private void AnaSayfaAc() => AltFormAc<AnaSayfaForm>();
-        private void AraclarAc() => AltFormAc<AracForm>();
-        private void KategorilerAc() => AltFormAc<KategoriForm>();
-        private void MusterilerAc() => AltFormAc<MusteriForm>();
-        private void KiralamalarAc() => AltFormAc<KiralamaForm>();
-
-        private void AracAsistaniAc()
+        private AccordionControlElement MenuOgesiEkle(string baslik, string simge, Func<XtraForm> olustur)
         {
-            bool yeni = !_acikFormlar.ContainsKey(typeof(AracAsistaniForm));
-            var asistan = AltFormAc<AracAsistaniForm>();
-            if (yeni)
-                asistan.KiralaIstendi += AsistandanKirala;
+            var oge = new AccordionControlElement(ElementStyle.Item) { Text = baslik, Height = 44 };
+            oge.ImageOptions.SvgImage = Simgeler.Al(simge);
+            oge.ImageOptions.SvgImageSize = new Size(22, 22);
+            oge.Click += (s, e) => SayfaAc(oge);
+            _olusturucular[oge] = olustur;
+            _menu.Elements.Add(oge);
+            return oge;
         }
 
-        // Asistanda "Bu Aracı Kirala" denince Kiralama sekmesi araç seçili olarak açılır
-        private void AsistandanKirala(int aracId, DateTime baslangic, DateTime bitis)
+        // "TAYŞİ" koyu temada beyaz (açık temada okunabilsin diye koyu), "rent a car" altın yazılır
+        private void LogoyuYaz()
         {
-            if (AltFormAc<KiralamaForm>().AracSec(aracId, baslangic, bitis))
-                _durumYazisi.Caption = "Müşteri seçip Kiralamayı Başlat'a basın";
+            Color metin = CommonSkins.GetSkin(UserLookAndFeel.Default).Colors.GetColor("ControlText");
+            Color markaRengi = metin.GetBrightness() > 0.5f ? Tema.AcikYazi : Tema.KoyuZemin;
+            _logo.Text = $"<color={ColorTranslator.ToHtml(markaRengi)}><b>TAYŞİ</b></color> " +
+                         $"<color={ColorTranslator.ToHtml(Tema.Altin)}>rent a car</color>";
         }
 
         /// <summary>
-        /// T tipindeki alt formu sekmede açar. Zaten açıksa yenisini oluşturmaz, mevcut sekmeyi öne getirir.
+        /// Menü öğesinin sayfasını gösterir. Sayfa ilk kez açılıyorsa formu oluşturup çerçeveye yerleştirir.
+        /// Açılamazsa null döner.
         /// </summary>
-        private T AltFormAc<T>() where T : XtraForm, new()
+        private XtraForm? SayfaAc(AccordionControlElement oge)
         {
-            if (_acikFormlar.TryGetValue(typeof(T), out var mevcut) && !mevcut.IsDisposed)
+            try
             {
-                mevcut.Activate();
-                return (T)mevcut;
-            }
+                if (!_sayfalar.TryGetValue(oge, out var kayit))
+                {
+                    XtraForm form = _olusturucular[oge]();
+                    // Form ayrı pencere değil, sayfanın içine gömülü bir parça gibi davranır
+                    form.TopLevel = false;
+                    form.FormBorderStyle = FormBorderStyle.None;
+                    form.Dock = DockStyle.Fill;
 
-            var form = new T { MdiParent = this };
-            // Form kapanınca listeden çıkar; tekrar açılabilsin
-            form.FormClosed += (s, e) => _acikFormlar.Remove(typeof(T));
-            _acikFormlar[typeof(T)] = form;
-            form.Show();
-            return form;
+                    var sayfa = new NavigationPage();
+                    sayfa.Controls.Add(form);
+                    _cerceve.Pages.Add(sayfa);
+                    form.Show();
+                    kayit = (sayfa, form);
+                    _sayfalar[oge] = kayit;
+                }
+
+                _cerceve.SelectedPage = kayit.Sayfa;
+                _menu.SelectedElement = oge;
+                if (oge != _kiralamalarOgesi)
+                    BilgiSeridiYaz(null);
+
+                (kayit.Form as ISayfa)?.SayfaGosterildi();
+                return kayit.Form;
+            }
+            catch (Exception ex)
+            {
+                FormYardimci.HataGoster("Sayfa açılırken bir hata oluştu:\n" + ex.Message);
+                return null;
+            }
+        }
+
+        private AracAsistaniForm AsistanOlustur()
+        {
+            var asistan = new AracAsistaniForm();
+            asistan.KiralaIstendi += AsistandanKirala;
+            return asistan;
+        }
+
+        // Asistanda "Bu Aracı Kirala" denince Kiralamalar sayfası araç seçili olarak açılır
+        private void AsistandanKirala(int aracId, DateTime baslangic, DateTime bitis)
+        {
+            if (SayfaAc(_kiralamalarOgesi) is KiralamaForm kiralama && kiralama.AracSec(aracId, baslangic, bitis))
+                BilgiSeridiYaz("Müşteri seçip Kiralamayı Başlat'a basın");
+        }
+
+        private void BilgiSeridiYaz(string? mesaj)
+        {
+            _bilgiSeridi.Text = mesaj ?? string.Empty;
+            _bilgiSeridi.Visible = mesaj != null;
         }
     }
 }

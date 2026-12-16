@@ -17,6 +17,13 @@ namespace RentACar.UI
         public const string AnaSayfa = "svgimages/icon%20builder/actions_home.svg";
         public const string Asistan = "svgimages/icon%20builder/business_idea.svg";
 
+        // Sol menüde kullanılan ek simgeler
+        public const string Kirala = "svgimages/icon%20builder/travel_handwheel.svg";
+        public const string Kampanya = "svgimages/icon%20builder/shopping_percent.svg";
+        public const string Sube = "svgimages/icon%20builder/travel_mappointer.svg";
+        public const string Gorunum = "svgimages/dashboards/editcolors.svg";
+        public const string Logo = "svgimages/icon%20builder/travel_car.svg";
+
         public const string Yeni = "svgimages/outlook%20inspired/new.svg";
         public const string Ekle = "devav/actions/add.svg";
         public const string Kaydet = "svgimages/save/save.svg";

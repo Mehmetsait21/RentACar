@@ -17,7 +17,7 @@ namespace RentACar.UI
     /// Araç listesi (GridControl) ve düzenleme paneli (LayoutControl).
     /// Bu form veritabanına doğrudan erişmez; sadece Business katmanındaki servisleri kullanır.
     /// </summary>
-    public class AracForm : XtraForm
+    public class AracForm : XtraForm, ISayfa
     {
         // Servisler: tüm iş kuralları ve veri işlemleri burada yapılır
         private readonly AracServisi _aracServisi = new();
@@ -69,17 +69,17 @@ namespace RentACar.UI
             Controls.Add(_grid);
             Controls.Add(_panel);
 
-            // Başka formda (ör. Kategoriler) değişiklik olduysa bu forma dönünce güncelle
-            Activated += (s, e) =>
-            {
-                KategorileriYukle();
-                _gorunum.RefreshData();
-            };
-
             // Kiralama başlatılınca/iptal edilince araç durumu (Kirada/Müsait) hemen yenilensin.
             // Form kapanınca abonelik kaldırılır; yoksa kapalı form bellekte kalır.
             FormBildirici.KiralamaDegisti += KiralamaDegisti;
             FormClosed += (s, e) => FormBildirici.KiralamaDegisti -= KiralamaDegisti;
+        }
+
+        // Başka sayfada (ör. Kategoriler) değişiklik olduysa bu sayfaya dönünce güncelle
+        public void SayfaGosterildi()
+        {
+            KategorileriYukle();
+            _gorunum.RefreshData();
         }
 
         // Kiralama formundan gelen "değişti" duyurusu
