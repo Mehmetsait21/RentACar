@@ -126,7 +126,7 @@ namespace RentACar.UI
             LogoyuYaz();
 
             _anaSayfaOgesi = MenuOgesiEkle("Ana Sayfa", Simgeler.AnaSayfa, AnaSayfaOlustur);
-            _araclarOgesi = MenuOgesiEkle("Araçlar", Simgeler.Arac, () => new AracForm());
+            _araclarOgesi = MenuOgesiEkle("Araçlar", Simgeler.Arac, AracFormuOlustur);
             MenuOgesiEkle("Kirala", Simgeler.Kirala, () => new YakindaForm("Kirala"));
             _kiralamalarOgesi = MenuOgesiEkle("Kiralamalar", Simgeler.Kiralama, () => new KiralamaForm());
             MenuOgesiEkle("Müşteriler", Simgeler.Musteri, () => new MusteriForm());
@@ -233,6 +233,13 @@ namespace RentACar.UI
                 FormYardimci.HataGoster("Sayfa açılırken bir hata oluştu:\n" + ex.Message);
                 return null;
             }
+        }
+
+        private AracForm AracFormuOlustur()
+        {
+            var araclar = new AracForm();
+            araclar.KiralaIstendi += AsistandanKirala;   // karttaki "Kirala" da asistanla aynı yolu kullanır
+            return araclar;
         }
 
         private AnaSayfaForm AnaSayfaOlustur()

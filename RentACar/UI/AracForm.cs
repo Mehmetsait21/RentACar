@@ -7,6 +7,8 @@ using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Columns;
 using DevExpress.XtraGrid.Views.Base;
 using DevExpress.XtraGrid.Views.Grid;
+using DevExpress.XtraGrid.Views.Tile;
+using DevExpress.Utils.Svg;
 using DevExpress.XtraLayout;
 using RentACar.Business;
 using RentACar.Entities;
@@ -25,7 +27,8 @@ namespace RentACar.UI
 
         // Liste
         private GridControl _grid = null!;
-        private GridView _gorunum = null!;
+        private GridView _gorunum = null!;   // liste (tablo) görünümü
+        private TileView _kartlar = null!;    // fotoğraflı kart görünümü
 
         // Düzenleme paneli
         private LayoutControl _panel = null!;
@@ -47,6 +50,12 @@ namespace RentACar.UI
 
         // Listeden seçili aracın Id'si; null ise "yeni kayıt" modundayız
         private int? _seciliId;
+
+        /// <summary>Karttaki "Kirala"ya basılınca tetiklenir: araç Id, alış ve iade tarihi.</summary>
+        public event Action<int, DateTime, DateTime>? KiralaIstendi;
+
+        // Şu an ekranda olan görünüm (kart ya da liste)
+        private ColumnView Aktif => (ColumnView)_grid.MainView;
 
         public AracForm()
         {
@@ -79,7 +88,7 @@ namespace RentACar.UI
         public void SayfaGosterildi()
         {
             KategorileriYukle();
-            _gorunum.RefreshData();
+            Aktif.RefreshData();
         }
 
         // Kiralama formundan gelen "değişti" duyurusu
@@ -95,9 +104,9 @@ namespace RentACar.UI
             // Yeni kayıt modunda panelde yazılanlar silinmesin: sadece liste yenilenir
             try
             {
-                _grid.DataSource = AraclariGetir();
-                GridYardimci.SutunlariSigdir(_gorunum);
-                _gorunum.FocusedRowHandle = GridControl.InvalidRowHandle;
+                VeriyiGoster();
+                
+                Aktif.FocusedRowHandle = GridControl.InvalidRowHandle;
             }
             catch (Exception ex)
             {
@@ -108,26 +117,138 @@ namespace RentACar.UI
         private void GridiOlustur()
         {
             _grid = new GridControl { Dock = DockStyle.Fill };
-            _gorunum = new GridView(_grid);
-            _grid.MainView = _gorunum;
+
+            KartGoruntusunuOlustur();
+            ListeGoruntusunuOlustur();
+
+            // Açılışta fotoğraflı kartlar görünür; "Liste" seçilince tablo görünümüne geçilir
+            _grid.ViewCollection.Add(_kartlar);
             _grid.ViewCollection.Add(_gorunum);
+            _grid.MainView = _kartlar;
+        }
+
+        // Fotoğraflı araç kartları (TileView). Her kartın görünümü AracKartiSablonu'ndaki HTML/CSS şablonundan gelir.
+        private void KartGoruntusunuOlustur()
+        {
+            _kartlar = new TileView(_grid);
+            _kartlar.OptionsTiles.ItemSize = new Size(AracKartiSablonu.KartGenislik, AracKartiSablonu.KartYukseklik);
+            _kartlar.OptionsTiles.IndentBetweenItems = 6;
+            _kartlar.OptionsTiles.Padding = new Padding(14);
+            _kartlar.OptionsTiles.LayoutMode = TileViewLayoutMode.Default;
+            _kartlar.OptionsTiles.HorizontalContentAlignment = HorzAlignment.Center;
+            _kartlar.OptionsTiles.ItemPadding = new Padding(0);
+            _kartlar.Appearance.ItemNormal.BackColor = Color.Transparent;
+            _kartlar.Appearance.ItemNormal.Options.UseBackColor = true;
+            _kartlar.Appearance.ItemFocused.BackColor = Color.Transparent;
+            _kartlar.Appearance.ItemFocused.Options.UseBackColor = true;
+            _kartlar.Appearance.ItemSelected.BackColor = Color.Transparent;
+            _kartlar.Appearance.ItemSelected.Options.UseBackColor = true;
+
+            // Şablonda kullanılan alanlar sütun olarak tanımlanır
+            foreach (string alan in new[]
+            {
+                nameof(AracGorunumu.Foto), nameof(AracGorunumu.Baslik), nameof(AracGorunumu.KategoriAdi),
+                nameof(AracGorunumu.DurumMetni), nameof(AracGorunumu.YakitMetni), nameof(AracGorunumu.VitesMetni),
+                nameof(AracGorunumu.KoltukMetni), nameof(AracGorunumu.BagajMetni), nameof(AracGorunumu.FiyatMetni)
+            })
+                _kartlar.Columns.AddField(alan);
+
+            _kartlar.TileHtmlTemplate.Template = AracKartiSablonu.Html;
+            _kartlar.TileHtmlTemplate.Styles = AracKartiSablonu.Css;
+            _kartlar.OptionsHtmlTemplate.ItemAutoHeight = false;
+
+            // Kartlardaki küçük simgeler (yakıt, vites, koltuk, bagaj); şablonda adlarıyla çağrılır
+            var simgeler = new SvgImageCollection();
+            simgeler.Add("yakit", Simgeler.Boya(Simgeler.Al("svgimages/icon%20builder/weather_lightning.svg")!, Tema.SolukYazi));
+            simgeler.Add("vites", Simgeler.Boya(Simgeler.Al("svgimages/icon%20builder/actions_settings.svg")!, Tema.SolukYazi));
+            simgeler.Add("koltuk", Simgeler.Boya(Simgeler.Al("svgimages/icon%20builder/actions_user.svg")!, Tema.SolukYazi));
+            simgeler.Add("bagaj", Simgeler.Boya(Simgeler.Al("svgimages/icon%20builder/travel_suitcase.svg")!, Tema.SolukYazi));
+            _kartlar.HtmlImages = simgeler;
+
+            _kartlar.ItemCustomize += KartiOzellestir;
+            _kartlar.HtmlElementMouseClick += KartTiklandi;
+            _kartlar.FocusedRowChanged += (s, e) => SeciliSatiriPaneleDoldur();
+        }
+
+        // Her kart çizilirken: durum rozetinin rengi ve (müsait değilse) Kirala düğmesinin pasifliği ayarlanır
+        private void KartiOzellestir(object? sender, TileViewItemCustomizeEventArgs e)
+        {
+            if (_kartlar.GetRow(e.RowHandle) is not AracGorunumu satir)
+                return;
+
+            var rozet = e.HtmlElement.FindElementById(AracKartiSablonu.DurumRozetiId);
+            if (rozet != null)
+                rozet.ClassName = satir.Durum switch
+                {
+                    AracDurumu.Kirada => "rozet durum kirada",
+                    AracDurumu.Bakimda => "rozet durum bakimda",
+                    _ => "rozet durum"
+                };
+
+            var kirala = e.HtmlElement.FindElementById(AracKartiSablonu.KiralaId);
+            if (kirala != null)
+                kirala.ClassName = satir.Durum == AracDurumu.Musait ? "dugme altin" : "dugme altin pasif";
+        }
+
+        // Karttaki Düzenle / Kirala düğmelerine tıklama
+        private void KartTiklandi(object? sender, TileViewHtmlElementMouseEventArgs e)
+        {
+            if (e.Row is not AracGorunumu satir)
+                return;
+
+            _kartlar.FocusedRowHandle = e.RowHandle;
+            switch (e.ElementId)
+            {
+                case AracKartiSablonu.DuzenleId:
+                    DuzenleIstendi(satir);
+                    break;
+                case AracKartiSablonu.KiralaId:
+                    KiralaIsteginiGonder(satir);
+                    break;
+            }
+        }
+
+        // Kirala: sadece müsait araçlar kiralanabilir; Kiralama ekranı bu araç seçili açılır
+        private void KiralaIsteginiGonder(AracGorunumu satir)
+        {
+            if (satir.Durum != AracDurumu.Musait)
+            {
+                UyariGoster($"{satir.Baslik} şu an müsait değil, kiralanamaz.");
+                return;
+            }
+
+            DateTime baslangic = _tarihFiltresi?.Baslangic ?? DateTime.Today;
+            DateTime bitis = _tarihFiltresi?.Bitis ?? DateTime.Today.AddDays(3);
+            KiralaIstendi?.Invoke(satir.Id, baslangic, bitis);
+        }
+
+        // Düzenle: araç seçilir ve sağdaki düzenleme paneli ilk alana odaklanır
+        private void DuzenleIstendi(AracGorunumu satir)
+        {
+            SeciliSatiriPaneleDoldur();
+            _plakaEdit.Focus();
+        }
+
+        // Liste görünümü: önceki tablo; kart yerine "Liste" seçilince kullanılır
+        private void ListeGoruntusunuOlustur()
+        {
+            _gorunum = new GridView(_grid);
 
             // Salt okunur liste: düzenleme sağ paneldeki alanlardan yapılır
             GridYardimci.OkunurListeYap(_gorunum);
             _gorunum.OptionsFind.FindNullPrompt = "Araç ara...";
 
-            // Sütunlar (Kategori adı için iç içe alan: Kategori.Ad)
             SutunEkle("Id", "Id", gorunur: false);
-            SutunEkle("Plaka", "Plaka", 100);
-            SutunEkle("Marka", "Marka", 100);
-            SutunEkle("Model", "Model", 110);
-            SutunEkle("Yil", "Yıl", 60);
-            SutunEkle("Kategori.Ad", "Kategori", 110);
-            var yakitSutunu = SutunEkle("YakitTipi", "Yakıt", 80);
-            var vitesSutunu = SutunEkle("VitesTipi", "Vites", 80);
-            var ucretSutunu = SutunEkle("GunlukUcret", "Günlük Ücret", 110);
-            var kmSutunu = SutunEkle("Kilometre", "Km", 90);
-            var durumSutunu = SutunEkle("Durum", "Durum", 90);
+            SutunEkle(nameof(AracGorunumu.Plaka), "Plaka", 100);
+            SutunEkle(nameof(AracGorunumu.Marka), "Marka", 100);
+            SutunEkle(nameof(AracGorunumu.Model), "Model", 110);
+            SutunEkle(nameof(AracGorunumu.Yil), "Yıl", 60);
+            SutunEkle(nameof(AracGorunumu.KategoriAdi), "Kategori", 110);
+            var yakitSutunu = SutunEkle(nameof(AracGorunumu.YakitTipi), "Yakıt", 80);
+            var vitesSutunu = SutunEkle(nameof(AracGorunumu.VitesTipi), "Vites", 80);
+            var ucretSutunu = SutunEkle(nameof(AracGorunumu.GunlukUcret), "Günlük Ücret", 110);
+            var kmSutunu = SutunEkle(nameof(AracGorunumu.Kilometre), "Km", 90);
+            var durumSutunu = SutunEkle(nameof(AracGorunumu.Durum), "Durum", 90);
 
             ucretSutunu.DisplayFormat.FormatType = FormatType.Numeric;
             ucretSutunu.DisplayFormat.FormatString = "#,##0.00 ₺";
@@ -309,13 +430,21 @@ namespace RentACar.UI
             }
         }
 
+        // Araçları servisten alıp ekran modeline çevirerek her iki görünüme (kart + liste) verir
+        private void VeriyiGoster()
+        {
+            _grid.DataSource = AraclariGetir().Select(a => new AracGorunumu(a)).ToList();
+            if (_grid.MainView == _gorunum)
+                GridYardimci.SutunlariSigdir(_gorunum);   // sütun genişlikleri içeriğe göre ayarlanır
+        }
+
         /// <summary>Listeyi servisten yeniden çeker; verilen Id'li satırı seçer (null ise yeni kayıt moduna geçer).</summary>
         private void ListeyiYenile(int? odaklanacakId)
         {
             try
             {
-                _grid.DataSource = AraclariGetir();
-                GridYardimci.SutunlariSigdir(_gorunum);   // sütun genişlikleri içeriğe göre ayarlanır
+                VeriyiGoster();
+                
             }
             catch (Exception ex)
             {
@@ -325,16 +454,16 @@ namespace RentACar.UI
 
             if (odaklanacakId != null)
             {
-                int satir = _gorunum.LocateByValue("Id", odaklanacakId.Value);
+                int satir = Aktif.LocateByValue("Id", odaklanacakId.Value);
                 if (satir != GridControl.InvalidRowHandle)
                 {
-                    _gorunum.FocusedRowHandle = satir;
+                    Aktif.FocusedRowHandle = satir;
                     SeciliSatiriPaneleDoldur();
                     return;
                 }
             }
 
-            _gorunum.FocusedRowHandle = GridControl.InvalidRowHandle;
+            Aktif.FocusedRowHandle = GridControl.InvalidRowHandle;
             PaneliBosalt();
         }
 
@@ -342,7 +471,7 @@ namespace RentACar.UI
 
         private void SeciliSatiriPaneleDoldur()
         {
-            if (_gorunum.GetFocusedRow() is not Arac arac)
+            if (Aktif.GetFocusedRow() is not AracGorunumu { Arac: var arac })
                 return;
 
             _seciliId = arac.Id;
@@ -403,7 +532,7 @@ namespace RentACar.UI
 
         private void YeniKayit()
         {
-            _gorunum.FocusedRowHandle = GridControl.InvalidRowHandle;
+            Aktif.FocusedRowHandle = GridControl.InvalidRowHandle;
             PaneliBosalt();
             _plakaEdit.Focus();
         }
@@ -538,7 +667,7 @@ namespace RentACar.UI
         {
             if (e.RowHandle < 0) return;
 
-            if (_gorunum.GetRow(e.RowHandle) is Arac { Durum: AracDurumu.Kirada })
+            if (_gorunum.GetRow(e.RowHandle) is AracGorunumu { Durum: AracDurumu.Kirada })
             {
                 e.Appearance.BackColor = Tema.KiradaZemin;
                 e.Appearance.ForeColor = Tema.KiradaYazi;
