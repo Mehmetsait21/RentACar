@@ -1,4 +1,4 @@
-﻿using DevExpress.LookAndFeel;
+using DevExpress.LookAndFeel;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid.Localization;
 using DevExpress.XtraSplashScreen;
@@ -30,9 +30,11 @@ namespace RentACar
             SplashScreenManager.ShowForm(typeof(AcilisEkrani));
 
             // Veritabanını hazırla; hata olursa kullanıcıya Türkçe mesaj göster ve kapat
+            bool yoneticiYok;
             try
             {
                 VeritabaniBaslatici.Baslat();
+                yoneticiYok = !new OturumServisi().YoneticiVarMi();
             }
             catch (Exception ex)
             {
@@ -43,40 +45,25 @@ namespace RentACar
                 return;
             }
 
-            // İlk kurulum: hiç yönetici hesabı yoksa önce onu oluşturtuyoruz
-            bool acilisEkraniAcik = true;
-            try
-            {
-                if (!new OturumServisi().YoneticiVarMi())
-                {
-                    SplashScreenManager.CloseForm(false);
-                    acilisEkraniAcik = false;
-                    using var kurulum = new YoneticiKurulumFormu();
-                    if (kurulum.ShowDialog() != DialogResult.OK)
-                        return;   // kurulum yapılmadan uygulama kapanır
-                }
-            }
-            catch (Exception ex)
-            {
-                if (acilisEkraniAcik) SplashScreenManager.CloseForm(false);
-                XtraMessageBox.Show("Kurulum kontrolü yapılırken bir hata oluştu:\n" + ex.Message,
-                    "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            var anaForm = new AnaForm();
-
-            // Açılış ekranı bir anda kaybolmasın: en az 2 saniye görünsün
+            // Açılış ekranı bir anda kaybolmasın: en az 2 saniye görünsün, sonra kapanır
             int kalan = 2000 - (int)sure.ElapsedMilliseconds;
             if (kalan > 0) Thread.Sleep(kalan);
+            SplashScreenManager.CloseForm(false);
 
-            // Ana pencere ekrana gelince açılış ekranı kapanır
-            anaForm.Shown += (s, e) =>
+            // İlk kurulum: hiç yönetici hesabı yoksa önce onu oluşturtuyoruz
+            if (yoneticiYok)
             {
-                if (acilisEkraniAcik) SplashScreenManager.CloseForm(false);
-                anaForm.Activate();
-            };
-            Application.Run(anaForm);
+                using var kurulum = new YoneticiKurulumFormu();
+                if (kurulum.ShowDialog() != DialogResult.OK)
+                    return;   // kurulum yapılmadan uygulama kapanır
+            }
+
+            // Giriş ekranı (müşteri / yönetici / misafir)
+            using var giris = new GirisForm();
+            if (giris.ShowDialog() != DialogResult.OK)
+                return;
+
+            Application.Run(new AnaForm());
         }
     }
 }

@@ -29,6 +29,18 @@ namespace RentACar.UI
     {
         private Image? _foto;
 
+        /// <summary>Köşe yuvarlaklığı (0 = düz köşe, tam pencere kullanımı için).</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public int KoseYaricapi { get; set; } = 16;
+
+        /// <summary>true ise koyu degrade sağ kenarda başlar (giriş ekranında sağdaki forma karışır); false ise solda (Ana Sayfa).</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool DegradeSagda { get; set; }
+
+        /// <summary>Alttan yukarı ek karartma (üstündeki yazılar okunsun diye).</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool AltKaraltma { get; set; }
+
         public HeroPaneli()
         {
             // Çift tamponlama: çizim titremesin; saydam çocuk kontroller bu çizimin üstünde görünür
@@ -53,7 +65,7 @@ namespace RentACar.UI
             var alan = ClientRectangle;
             if (alan.Width < 2 || alan.Height < 2) return;
 
-            using var yol = CizimYardimci.YuvarlakDikdortgen(new RectangleF(0.5f, 0.5f, alan.Width - 2, alan.Height - 2), 16);
+            using var yol = CizimYardimci.YuvarlakDikdortgen(new RectangleF(0.5f, 0.5f, alan.Width - 2, alan.Height - 2), Math.Max(0.1f, KoseYaricapi));
             g.SetClip(yol);
 
             g.Clear(Tema.KoyuZemin);
@@ -67,9 +79,23 @@ namespace RentACar.UI
             }
 
             // Koyu degrade yalnızca yazının durduğu sol tarafta; sağ yarı fotoğrafı net gösterir
-            var solAlan = new Rectangle(0, 0, (int)(alan.Width * 0.62), alan.Height);
-            using var soldan = new LinearGradientBrush(solAlan, Color.FromArgb(225, 14, 14, 17), Color.FromArgb(0, 14, 14, 17), 0f);
-            g.FillRectangle(soldan, solAlan);
+            if (DegradeSagda)
+            {
+                var sagAlan = new Rectangle((int)(alan.Width * 0.45), 0, alan.Width - (int)(alan.Width * 0.45), alan.Height);
+                using var sagdan = new LinearGradientBrush(sagAlan, Color.FromArgb(0, Tema.KoyuZemin), Color.FromArgb(255, Tema.KoyuZemin), 0f);
+                g.FillRectangle(sagdan, sagAlan);
+            }
+            else
+            {
+                var solAlan = new Rectangle(0, 0, (int)(alan.Width * 0.62), alan.Height);
+                using var soldan = new LinearGradientBrush(solAlan, Color.FromArgb(225, 14, 14, 17), Color.FromArgb(0, 14, 14, 17), 0f);
+                g.FillRectangle(soldan, solAlan);
+            }
+            if (AltKaraltma)
+            {
+                using var alttan = new LinearGradientBrush(alan, Color.FromArgb(0, 0, 0, 0), Color.FromArgb(190, 0, 0, 0), 90f);
+                g.FillRectangle(alttan, alan);
+            }
 
             g.ResetClip();
             using var kenar = new Pen(Color.FromArgb(70, Tema.Altin), 1.2f);
