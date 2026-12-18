@@ -54,6 +54,31 @@ namespace RentACar.Business
         }
 
         /// <summary>
+        /// Müşterinin parolasını değiştirir: önce eski parola doğrulanır, sonra yeni parola kuralları
+        /// (en az 8 karakter, tekrar aynı) kontrol edilip yeni tuzla özetlenir. Düz metin parola saklanmaz.
+        /// </summary>
+        public void ParolaDegistir(int musteriId, string? eskiParola, string? yeniParola, string? yeniParolaTekrar)
+        {
+            if (string.IsNullOrEmpty(eskiParola))
+                throw new IsKuraliException("Lütfen eski parolanızı girin.");
+
+            Kullanici kullanici = _kullaniciRepo.Find(k => k.MusteriId == musteriId).FirstOrDefault()
+                ?? throw new IsKuraliException("Hesabınız bulunamadı.");
+
+            if (!ParolaGuvenligi.Dogrula(eskiParola, kullanici.ParolaHash, kullanici.ParolaTuzu))
+                throw new IsKuraliException("Eski parola hatalı.");
+
+            ParolaKurallariniKontrolEt(yeniParola, yeniParolaTekrar);
+            if (yeniParola == eskiParola)
+                throw new IsKuraliException("Yeni parola eski parolayla aynı olamaz.");
+
+            var (hash, tuz) = ParolaGuvenligi.Uret(yeniParola!);
+            kullanici.ParolaHash = hash;
+            kullanici.ParolaTuzu = tuz;
+            _kullaniciRepo.Update(kullanici);
+        }
+
+        /// <summary>
         /// Giriş yapar. beklenenRol, giriş ekranındaki sekmeye göredir (Müşteri / Yönetici):
         /// yönetici parolasıyla "Müşteri" sekmesinden girilemez. Hata mesajı hesabın var olup olmadığını belli etmez.
         /// </summary>
