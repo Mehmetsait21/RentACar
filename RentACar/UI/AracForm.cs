@@ -99,9 +99,9 @@ namespace RentACar.UI
         private void KartGoruntusunuOlustur()
         {
             _kartlar = new TileView(_grid);
-            _kartlar.OptionsTiles.ItemSize = new Size(AracKartiSablonu.KartGenislik, AracKartiSablonu.KartYukseklik);
-            _kartlar.OptionsTiles.IndentBetweenItems = 6;
-            _kartlar.OptionsTiles.Padding = new Padding(8, 4, 8, 8);
+            _kartlar.OptionsTiles.ItemSize = new Size(AracKartiSablonu.EnAzGenislik, AracKartiSablonu.KartYukseklik);
+            _kartlar.OptionsTiles.IndentBetweenItems = AracKartiSablonu.Bosluk;
+            _kartlar.OptionsTiles.Padding = new Padding(AracKartiSablonu.Bosluk, 6, AracKartiSablonu.Bosluk, 10);
             _kartlar.OptionsTiles.LayoutMode = TileViewLayoutMode.Default;
             // Kartlar pencere genişliğine göre satırlara sarılır, dikey kaydırılır; üstte boşluk kalmaz
             _kartlar.OptionsTiles.Orientation = Orientation.Vertical;
@@ -127,7 +127,17 @@ namespace RentACar.UI
                 _kartlar.Columns.AddField(alan);
 
             _kartlar.TileHtmlTemplate.Template = AracKartiSablonu.Html;
-            _kartlar.TileHtmlTemplate.Styles = AracKartiSablonu.Css;
+            _kartlar.TileHtmlTemplate.Styles = AracKartiSablonu.Css(AracKartiSablonu.EnAzGenislik);
+
+            // Seçili kartın altın çerçevesini kartın kendisi çizer (CSS "secili"); TileView kendi çerçevesini çizmesin ki kaymasın
+            foreach (var gorunum in new[] { _kartlar.Appearance.ItemNormal, _kartlar.Appearance.ItemFocused, _kartlar.Appearance.ItemSelected, _kartlar.Appearance.ItemHovered, _kartlar.Appearance.ItemPressed })
+            {
+                gorunum.BorderColor = Color.Transparent;
+                gorunum.Options.UseBorderColor = true;
+            }
+
+            // Pencere boyutu değişince sütun sayısı (3-5) ve kart genişliği yeniden hesaplanır
+            _grid.SizeChanged += (s, e) => KartGenisliginiAyarla();
             _kartlar.OptionsHtmlTemplate.ItemAutoHeight = false;
 
             // Kartlardaki küçük simgeler (yakıt, vites, koltuk, bagaj); şablonda adlarıyla çağrılır
@@ -143,11 +153,33 @@ namespace RentACar.UI
             _kartlar.FocusedRowChanged += (s, e) => SeciliyiHatirla(_kartlar);
         }
 
+        private int _kartGenisligi;
+
+        // Kullanılabilir genişliğe göre 3-5 sütun seçilir; kartlar bu genişliği eşit paylaşır, sağda boşluk kalmaz
+        private void KartGenisliginiAyarla()
+        {
+            int bosluk = AracKartiSablonu.Bosluk;
+            int kullanilabilir = _grid.ClientSize.Width - 2 * bosluk - SystemInformation.VerticalScrollBarWidth;
+            if (kullanilabilir <= 0) return;
+
+            int sutun = Math.Clamp((kullanilabilir + bosluk) / (AracKartiSablonu.EnAzGenislik + bosluk), 3, 5);
+            int genislik = (kullanilabilir - bosluk * (sutun - 1)) / sutun;
+            if (genislik == _kartGenisligi) return;
+
+            _kartGenisligi = genislik;
+            _kartlar.OptionsTiles.ItemSize = new Size(genislik, AracKartiSablonu.KartYukseklik);
+            _kartlar.TileHtmlTemplate.Styles = AracKartiSablonu.Css(genislik);
+        }
+
         // Her kart çizilirken: durum rozetinin rengi ve (müsait değilse) Kirala düğmesinin pasifliği ayarlanır
         private void KartiOzellestir(object? sender, TileViewItemCustomizeEventArgs e)
         {
             if (_kartlar.GetRow(e.RowHandle) is not AracGorunumu satir)
                 return;
+
+            var kart = e.HtmlElement.FindElementById(AracKartiSablonu.KartId);
+            if (kart != null)
+                kart.ClassName = e.RowHandle == _kartlar.FocusedRowHandle ? "kart secili" : "kart";
 
             var rozet = e.HtmlElement.FindElementById(AracKartiSablonu.DurumRozetiId);
             if (rozet != null)
