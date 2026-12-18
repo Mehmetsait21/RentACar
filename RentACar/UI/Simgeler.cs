@@ -18,10 +18,11 @@ namespace RentACar.UI
         public const string Asistan = "svgimages/icon%20builder/business_idea.svg";
 
         // Sol menüde kullanılan ek simgeler
-        public const string Kirala = "svgimages/icon%20builder/travel_handwheel.svg";
+        public const string Kirala = "svgimages/icon%20builder/security_key.svg";   // araç anahtarı
         public const string Kampanya = "svgimages/icon%20builder/shopping_percent.svg";
         public const string Sube = "svgimages/icon%20builder/travel_mappointer.svg";
-        public const string Gorunum = "svgimages/dashboards/editcolors.svg";
+        public const string Gorunum = "svgimages/diagramicons/palette.svg";   // palet simgesi
+        public const string Kullanici = "svgimages/outlook%20inspired/employeeprofile.svg";
         public const string Logo = "svgimages/icon%20builder/travel_car.svg";
 
         public const string Yeni = "svgimages/outlook%20inspired/new.svg";

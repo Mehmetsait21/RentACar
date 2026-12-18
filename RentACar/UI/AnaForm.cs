@@ -135,20 +135,44 @@ namespace RentACar.UI
             MenuOgesiEkle("Araç Asistanı", Simgeler.Asistan, AsistanOlustur);
             MenuOgesiEkle("Görünüm", Simgeler.Gorunum, () => new GorunumForm());
 
-            // En altta panel adı. Menü daraltılınca yazı sığmayacağı için gizlenir.
-            var altYazi = new LabelControl
+            // En altta alt bilgi: küçük kullanıcı simgesi + "Yönetim Paneli" + sürüm.
+            // Opak (zemini dolu) panel kullanılır; menü yeniden çizilince yazı bozulmaz.
+            var altBilgi = new PanelControl
             {
                 Dock = DockStyle.Bottom,
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Height = 48,
-                Text = "Yönetim Paneli"
+                Height = 60,
+                BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
             };
-            altYazi.Appearance.Font = Tema.Yazi(9.5F);
-            altYazi.Appearance.ForeColor = Tema.SolukYazi;
-            altYazi.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
-            altYazi.Appearance.TextOptions.VAlignment = VertAlignment.Center;
-            _menu.Controls.Add(altYazi);
-            _menu.SizeChanged += (s, e) => altYazi.Visible = _menu.Width > 150;
+            altBilgi.Appearance.BackColor = Tema.KoyuZemin;
+            altBilgi.Appearance.Options.UseBackColor = true;
+
+            var simge = new SvgImageBox
+            {
+                Dock = DockStyle.Left,
+                Width = 52,
+                SizeMode = SvgImageSizeMode.Zoom,
+                Padding = new Padding(14),
+                SvgImage = Simgeler.Boya(Simgeler.Al(Simgeler.Kullanici)!, Tema.Altin)
+            };
+
+            var yazilar = new LabelControl
+            {
+                Dock = DockStyle.Fill,
+                AutoSizeMode = LabelAutoSizeMode.None,
+                AllowHtmlString = true,
+                Text = $"<size=10.5><b><color={ColorTranslator.ToHtml(Tema.AcikYazi)}>Yönetim Paneli</color></b></size><br>" +
+                       $"<size=8.5><color={ColorTranslator.ToHtml(Tema.SolukYazi)}>v2.0</color></size>"
+            };
+            yazilar.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+            yazilar.Appearance.TextOptions.WordWrap = WordWrap.NoWrap;
+
+            // Fill olan önce, kenara yaslanan sonra eklenir
+            altBilgi.Controls.Add(yazilar);
+            altBilgi.Controls.Add(simge);
+            _menu.Controls.Add(altBilgi);
+
+            // Menü daraltılınca yazı sığmaz: sadece simge kalır
+            _menu.SizeChanged += (s, e) => yazilar.Visible = _menu.Width > 150;
         }
 
         private AccordionControlElement MenuOgesiEkle(string baslik, string simge, Func<XtraForm> olustur)

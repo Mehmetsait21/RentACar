@@ -14,10 +14,12 @@ namespace RentACar.UI
         private const string VarsayilanTema = Tema.SkinAdi;
         private const string VarsayilanPalet = Tema.PaletAdi;
 
-        // %LocalAppData%\RentACar\tema.txt  (1. satır: tema, 2. satır: palet)
+        // %LocalAppData%\RentACar\tema-v2.txt  (1. satır: tema, 2. satır: palet)
+        // Neden yeni ad? Eski sürümden kalan "tema.txt" açık tema içeriyordu ve koyu varsayılanı eziyordu.
+        // Yeni dosya adıyla ilk açılış her zaman koyu + altın olur; kullanıcı Görünüm'den değiştirirse bu dosyaya yazılır.
         private static readonly string DosyaYolu = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "RentACar", "tema.txt");
+            "RentACar", "tema-v2.txt");
 
         /// <summary>Kayıtlı temayı uygular; dosya yoksa ya da bozuksa varsayılan koyu tema gelir.</summary>
         public static void Yukle()
