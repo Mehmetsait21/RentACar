@@ -48,6 +48,9 @@ namespace RentACar.UI
         /// <summary>Başarı ekranındaki "Rezervasyonlarım / Kiralamalar'a git" düğmesi için ana pencereye haber verir.</summary>
         public event Action<MenuOgesi>? SayfaIstendi;
 
+        /// <summary>Tarihler değişince ana pencereye haber verir (Araç Asistanı aynı tarihlerle açılsın diye).</summary>
+        public event Action<DateTime, DateTime>? TarihlerDegisti;
+
         public KiralamaSihirbaziForm(IOturum oturum)
         {
             _oturum = oturum;
@@ -373,7 +376,8 @@ namespace RentACar.UI
         /// Sihirbazı verilen ön seçimlerle açar. Araç ve tarih biliniyorsa Güvence adımından,
         /// yalnızca tarih/kategori biliniyorsa Araç adımından, hiçbiri yoksa baştan başlar.
         /// </summary>
-        public void Baslat(int? aracId = null, DateTime? baslangic = null, DateTime? bitis = null, string? kategori = null)
+        public void Baslat(int? aracId = null, DateTime? baslangic = null, DateTime? bitis = null, string? kategori = null,
+            int? guvenceId = null, IEnumerable<int>? ekHizmetIdleri = null)
         {
             Sifirla();
             if (baslangic == null && aracId == null && kategori == null)
@@ -400,6 +404,10 @@ namespace RentACar.UI
                         AdimaGit(1);
                         return;
                     }
+                    // Asistandan geliyorsa önerilen güvence ve ek hizmetler (ör. Kar Zinciri) hazır işaretlenir
+                    if (guvenceId is int gid && _guvenceKartlari.Select(k => k.Paket).FirstOrDefault(p => p.Id == gid) is { } paket)
+                        _guvence = paket;
+                    foreach (int ekId in ekHizmetIdleri ?? Enumerable.Empty<int>()) _ekHizmetler.Add(ekId);
                     AdimaGit(2);
                     return;
                 }

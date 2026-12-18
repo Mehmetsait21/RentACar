@@ -326,6 +326,7 @@ namespace RentACar.UI
         {
             var sihirbaz = new KiralamaSihirbaziForm(_oturum);
             sihirbaz.SayfaIstendi += tur => SayfaAc(tur);
+            sihirbaz.TarihlerDegisti += (bas, bit) => _sonTarihler = (bas, bit);
             return sihirbaz;
         }
 
@@ -341,6 +342,7 @@ namespace RentACar.UI
         // Ana Sayfa'daki Hızlı Kiralama: Araçlar sayfası seçilen tarih ve kategoriye göre filtrelenmiş açılır
         private void AnaSayfadanMusaitAraclar(DateTime baslangic, DateTime bitis, string? kategori)
         {
+            _sonTarihler = (baslangic.Date, bitis.Date);   // asistan da bu tarihlerle açılsın
             try
             {
                 // Kiralayabilen roller (yönetici, müşteri) Araç adımından başlayan sihirbaza gider; misafir sadece listeyi görür
@@ -415,25 +417,33 @@ namespace RentACar.UI
             return sayfa;
         }
 
+        // Araç Asistanı sayfası ana sayfa / sihirbazdaki son tarihlerle açılır
+        private (DateTime Baslangic, DateTime Bitis)? _sonTarihler;
+
         private AracAsistaniForm AsistanOlustur()
         {
-            var asistan = new AracAsistaniForm();
-            asistan.KiralaIstendi += KiralamaIstendi;
+            var asistan = new AracAsistaniForm { TarihKaynagi = () => _sonTarihler };
+            asistan.KiralaIstendi += (aracId, bas, bit, guvenceId, ekler) => KiralamaIstendi(aracId, bas, bit, guvenceId, ekler);
+            asistan.DetayIstendi += AracDetayiAc;
             return asistan;
         }
+
+        private void KiralamaIstendi(int aracId, DateTime baslangic, DateTime bitis) =>
+            KiralamaIstendi(aracId, baslangic, bitis, null, null);
+
 
         /// <summary>
         /// "Kirala" istekleri (araç kartı, asistan) tek yerden yönetilir. Ne yapılacağına oturum karar verir:
         /// yönetici müşteri seçerek, müşteri kendi adına kiralar; misafirden giriş istenir.
         /// </summary>
-        private void KiralamaIstendi(int aracId, DateTime baslangic, DateTime bitis)
+        private void KiralamaIstendi(int aracId, DateTime baslangic, DateTime bitis, int? guvenceId, IReadOnlyList<int>? ekHizmetler)
         {
             try
             {
                 if (_oturum.Yapabilir(Islem.MusteriAdinaKiralamaBaslat) || _oturum.Yapabilir(Islem.KendiAdinaKiralamaBaslat))
                 {
                     if (SayfaAc(MenuOgesi.Kirala) is KiralamaSihirbaziForm sihirbaz)
-                        sihirbaz.Baslat(aracId, baslangic, bitis);   // araç ve tarih hazır: Güvence adımından devam edilir
+                        sihirbaz.Baslat(aracId, baslangic, bitis, null, guvenceId, ekHizmetler);   // araç, tarih (ve varsa önerilen güvence) hazır: Güvence adımından devam edilir
                 }
                 else
                     GirisGerekli();

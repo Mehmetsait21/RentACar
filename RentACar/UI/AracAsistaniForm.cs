@@ -1,249 +1,329 @@
 using System.Drawing;
 using DevExpress.Utils;
 using DevExpress.XtraEditors;
-using DevExpress.XtraEditors.Repository;
-using DevExpress.XtraGrid;
-using DevExpress.XtraGrid.Views.Grid;
-using DevExpress.XtraLayout;
-using DevExpress.XtraWaitForm;
 using RentACar.Business;
 using RentACar.Business.Oneri;
-using RentACar.Entities;
 
 namespace RentACar.UI
 {
     /// <summary>
-    /// Yapay zekâ destekli "Araç Asistanı": kullanıcı ihtiyacını yazar, tarih seçer ve öneri alır.
-    /// Form hangi motorun çalıştığını bilmez; sadece IAracOneriServisi arayüzünü kullanır.
+    /// "TAYŞİ Asistan": sohbet biçiminde araç önerisi. Müşteri, misafir ve yönetici aynı ekranı kullanır.
+    /// Form hangi motorun (Gemini / kural tabanlı) çalıştığını bilmez; yalnızca AracAsistanServisi ile konuşur.
+    /// Bu dosya: iskelet, üst başlık, kiralama çubuğu, mesaj kutusu ve gönderme akışı.
+    /// Sohbet akışı: AracAsistaniForm.Sohbet.cs, öneri kartları ve karşılaştırma: AracAsistaniForm.Kartlar.cs.
     /// </summary>
-    public class AracAsistaniForm : XtraForm
+    public partial class AracAsistaniForm : XtraForm, ISayfa
     {
-        private readonly AracServisi _aracServisi = new();
-        private readonly IAracOneriServisi _oneriServisi = OneriServisiFabrikasi.Olustur();
+        private const int EnFazlaMesaj = OneriServisiSecici.EnFazlaMetinUzunlugu;
 
-        // Form kapanırsa bekleyen internet isteği iptal edilir
-        private readonly CancellationTokenSource _iptal = new();
+        private static readonly string[] HazirIstekler =
+        {
+            "4 kişilik aile tatili, bol bagaj", "Şehir içi ekonomik", "İş toplantısı için lüks",
+            "Karlı yolda güvenli SUV", "En uygun fiyatlı otomatik"
+        };
 
-        private MemoEdit _istekEdit = null!;
-        private DateEdit _baslangicEdit = null!;
-        private DateEdit _bitisEdit = null!;
-        private SimpleButton _onerDugme = null!;
-        private SimpleButton _kiralaDugme = null!;
-        private ProgressPanel _bekleme = null!;
-        private LayoutControlItem _beklemeOgesi = null!;
-        private GridControl _grid = null!;
-        private GridView _gorunum = null!;
-        private LabelControl _motorYazisi = null!;
+        private readonly AracAsistanServisi _servis = new();
 
-        // Sonuçların hangi tarihler için alındığı (Kiralama formuna aynı tarihler gider)
-        private OneriIstegi? _sonIstek;
+        // Sohbet geçmişi yalnızca bellekte tutulur; hiçbir yere kaydedilmez, form kapanınca gider
+        private readonly List<SohbetMesaji> _gecmis = new();
 
-        // Gridde gösterilen satır
-        private sealed record OneriSatiri(int AracId, string Arac, string Gerekce, decimal ToplamUcret);
+        private CancellationTokenSource? _iptal;
+        private bool _kullaniciDurdurdu;
+        private bool _bekliyor;
 
-        /// <summary>"Bu Aracı Kirala" denince ana forma haber verilir: araç, alış ve dönüş tarihi.</summary>
-        public event Action<int, DateTime, DateTime>? KiralaIstendi;
+        // Arayüz parçaları
+        private Rozet _motorRozeti = null!;
+        private DateEdit _baslangicEdit = null!, _bitisEdit = null!;
+        private LabelControl _gunEtiketi = null!;
+        private MemoEdit _mesajEdit = null!;
+        private SimpleButton _gonderDugme = null!, _durdurDugme = null!;
+        private bool _tarihElleDegisti;
+
+        /// <summary>"Kirala": araç, tarihler ve önerilen güvence / ek hizmetler hazır olarak sihirbazı açar.</summary>
+        public event Action<int, DateTime, DateTime, int?, IReadOnlyList<int>>? KiralaIstendi;
+
+        /// <summary>"Detay": aracın detay sayfasını açar.</summary>
+        public event Action<int>? DetayIstendi;
+
+        /// <summary>Ana sayfa / sihirbazdan gelen son tarihler (varsa asistan açılınca hazır gelir).</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public Func<(DateTime Baslangic, DateTime Bitis)?>? TarihKaynagi { get; set; }
 
         public AracAsistaniForm()
         {
             Text = "Araç Asistanı";
-            Size = new Size(1100, 700);
+            Size = new Size(1100, 760);
 
             ArayuzuOlustur();
-            FormClosed += (s, e) => _iptal.Cancel();
+            FormClosed += (s, e) => { _iptal?.Cancel(); _dusunmeZamani?.Dispose(); };
+            Karsila();
         }
+
+        // Asistan sayfası her gösterildiğinde, kullanıcı tarihleri elle değiştirmediyse dışarıdaki tarihler alınır
+        public void SayfaGosterildi()
+        {
+            if (_tarihElleDegisti || TarihKaynagi?.Invoke() is not { } t) return;
+            TarihleriAyarla(t.Baslangic, t.Bitis);
+        }
+
+        /// <summary>Tarihleri dışarıdan (ana sayfa, sihirbaz) ayarlar.</summary>
+        public void TarihleriAyarla(DateTime baslangic, DateTime bitis)
+        {
+            DateTime bas = baslangic.Date < DateTime.Today ? DateTime.Today : baslangic.Date;
+            DateTime bit = bitis.Date < bas ? bas : bitis.Date;
+            _tarihYukleniyor = true;
+            try
+            {
+                _baslangicEdit.DateTime = bas;
+                _bitisEdit.Properties.MinValue = bas;
+                _bitisEdit.DateTime = bit;
+            }
+            finally { _tarihYukleniyor = false; }
+            GunuYaz();
+        }
+
+        private bool _tarihYukleniyor;
 
         // ---------------------------------------------------------------- Arayüz
 
         private void ArayuzuOlustur()
         {
-            _istekEdit = new MemoEdit();
-            _istekEdit.Properties.NullValuePrompt =
-                "Örnek: 4 kişiyiz, 3 valizimiz var, otomatik vites ve dizel olsun, bütçemiz 10.000 TL.";
-            _istekEdit.Properties.ShowNullValuePromptWhenFocused = true;
-            _istekEdit.Properties.MaxLength = OneriServisiSecici.EnFazlaMetinUzunlugu;
+            // Dock sırası: önce Fill, sonra alttakiler, en son üsttekiler eklenir
+            Controls.Add(SohbetAlaniOlustur());
+            Controls.Add(KarsilastirmaPaneliOlustur());
+            Controls.Add(MesajKutusuOlustur());
+            Controls.Add(KiralamaCubuguOlustur());
+            Controls.Add(BaslikOlustur());
+        }
+
+        private Control BaslikOlustur()
+        {
+            var panel = new Panel { Dock = DockStyle.Top, Height = 104, Padding = new Padding(24, 12, 24, 0) };
+
+            // Sol: başlık, açıklama, gizlilik notu (ayrı satırlar)
+            var sol = new Panel { Dock = DockStyle.Fill };
+            var not = new LabelControl { Dock = DockStyle.Top, Height = 22, AutoSizeMode = LabelAutoSizeMode.None, Text = "Kişisel bilgileriniz yapay zekâya gönderilmez." };
+            not.Appearance.ForeColor = Tema.SolukYazi;
+            not.Appearance.Font = Tema.Yazi(8.5F);
+            var aciklama = new LabelControl { Dock = DockStyle.Top, Height = 26, AutoSizeMode = LabelAutoSizeMode.None, Text = "İhtiyacınızı yazın; tarihlerinizde müsait olan en uygun araçları önereyim." };
+            aciklama.Appearance.ForeColor = Tema.SolukYazi;
+            aciklama.Appearance.Font = Tema.Yazi(10.5F);
+            var baslik = new LabelControl { Dock = DockStyle.Top, Height = 40, AutoSizeMode = LabelAutoSizeMode.None, Text = "TAYŞİ Asistan" };
+            baslik.Appearance.Font = Tema.Baslik(20F);
+            baslik.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+            sol.Controls.Add(not);
+            sol.Controls.Add(aciklama);
+            sol.Controls.Add(baslik);
+
+            // Sağ: motor rozeti ve "Sohbeti Temizle"
+            var sag = new Panel { Dock = DockStyle.Right, Width = 330 };
+            _motorRozeti = new Rozet { Location = new Point(0, 12) };
+            MotorRozetiniYaz(GeminiHazirMi());
+            var temizle = FormYardimci.Dugme("Sohbeti Temizle", Simgeler.Temizle, SohbetiTemizle);
+            temizle.Size = new Size(170, 34);
+            temizle.Location = new Point(160, 8);
+            sag.Controls.Add(_motorRozeti);
+            sag.Controls.Add(temizle);
+            sag.Resize += (s, e) => { temizle.Left = sag.Width - temizle.Width; _motorRozeti.Left = Math.Max(0, temizle.Left - _motorRozeti.Width - 12); };
+
+            panel.Controls.Add(sol);
+            panel.Controls.Add(sag);
+            return panel;
+        }
+
+        private static bool GeminiHazirMi() =>
+            !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GEMINI_API_KEY"));
+
+        private void MotorRozetiniYaz(bool gemini)
+        {
+            if (gemini) _motorRozeti.Ayarla("✨ Gemini", Tema.Altin, Tema.AltinUstuYazi);
+            else _motorRozeti.Ayarla("Kural tabanlı – çevrimdışı", Color.FromArgb(70, 70, 76), Tema.AcikYazi);
+        }
+
+        // Kompakt kiralama çubuğu: alış / iade tarihi ve gün sayısı
+        private Control KiralamaCubuguOlustur()
+        {
+            var panel = new Panel { Dock = DockStyle.Top, Height = 54, Padding = new Padding(24, 6, 24, 6) };
 
             _baslangicEdit = TarihEditoru(DateTime.Today);
             _bitisEdit = TarihEditoru(DateTime.Today.AddDays(3));
             _baslangicEdit.EditValueChanged += (s, e) =>
             {
+                if (_tarihYukleniyor) return;
+                _tarihElleDegisti = true;
                 _bitisEdit.Properties.MinValue = _baslangicEdit.DateTime;
-                if (_bitisEdit.DateTime < _baslangicEdit.DateTime)
-                    _bitisEdit.DateTime = _baslangicEdit.DateTime;
+                if (_bitisEdit.DateTime < _baslangicEdit.DateTime) _bitisEdit.DateTime = _baslangicEdit.DateTime;
+                GunuYaz();
             };
+            _bitisEdit.EditValueChanged += (s, e) => { if (_tarihYukleniyor) return; _tarihElleDegisti = true; GunuYaz(); };
+            _gunEtiketi = new LabelControl { AllowHtmlString = true, AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(160, 28) };
+            _gunEtiketi.Appearance.TextOptions.VAlignment = VertAlignment.Center;
 
-            _onerDugme = FormYardimci.Dugme("Öner", Simgeler.Asistan, OnerTiklandi);
-            FormYardimci.DugmeyiOneCikar(_onerDugme);
-            _kiralaDugme = FormYardimci.Dugme("Bu Aracı Kirala", Simgeler.Kiralama, BuAraciKirala);
-            _kiralaDugme.Enabled = false;
-
-            _bekleme = new ProgressPanel
-            {
-                Caption = "Lütfen bekleyin",
-                Description = "Size uygun araçlar aranıyor..."
-            };
-
-            GridiOlustur();
-
-            _motorYazisi = new LabelControl { Text = "Motor: henüz öneri alınmadı" };
-            // Google'ın hata mesajı uzun olabilir; kesilmesin diye alt satıra geçer
-            _motorYazisi.AutoSizeMode = LabelAutoSizeMode.Vertical;
-            _motorYazisi.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
-
-            var panel = new LayoutControl { Dock = DockStyle.Fill };
-            panel.BeginUpdate();
-            try
-            {
-                var istekOgesi = panel.AddItem("İhtiyacınız", _istekEdit);
-                istekOgesi.TextLocation = Locations.Top;
-                SabitYukseklik(istekOgesi, 100);
-
-                panel.AddItem("Alış tarihi", _baslangicEdit);
-                panel.AddItem("Dönüş tarihi", _bitisEdit);
-                panel.AddItem(string.Empty, _onerDugme).TextVisible = false;
-
-                _beklemeOgesi = panel.AddItem(string.Empty, _bekleme);
-                _beklemeOgesi.TextVisible = false;
-                SabitYukseklik(_beklemeOgesi, 60);
-                _beklemeOgesi.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
-
-                var gridOgesi = panel.AddItem("Öneriler", _grid);
-                gridOgesi.TextLocation = Locations.Top;
-
-                panel.AddItem(string.Empty, _kiralaDugme).TextVisible = false;
-                panel.AddItem(string.Empty, _motorYazisi).TextVisible = false;
-            }
-            finally
-            {
-                panel.EndUpdate();
-            }
-
-            Controls.Add(panel);
+            var etiket1 = Etiket("Alış");
+            var etiket2 = Etiket("İade");
+            etiket1.Location = new Point(24, 14);
+            _baslangicEdit.Location = new Point(66, 10); _baslangicEdit.Width = 150;
+            etiket2.Location = new Point(240, 14);
+            _bitisEdit.Location = new Point(282, 10); _bitisEdit.Width = 150;
+            _gunEtiketi.Location = new Point(452, 12);
+            panel.Controls.AddRange(new Control[] { etiket1, _baslangicEdit, etiket2, _bitisEdit, _gunEtiketi });
+            GunuYaz();
+            return panel;
         }
 
-        private static void SabitYukseklik(LayoutControlItem oge, int yukseklik)
+        private static LabelControl Etiket(string metin)
         {
-            oge.SizeConstraintsType = SizeConstraintsType.Custom;
-            oge.MinSize = new Size(200, yukseklik);
-            oge.MaxSize = new Size(0, yukseklik);   // genişlik serbest
+            var l = new LabelControl { Text = metin, AutoSizeMode = LabelAutoSizeMode.Horizontal };
+            l.Appearance.ForeColor = Tema.SolukYazi;
+            return l;
         }
 
         private static DateEdit TarihEditoru(DateTime varsayilan)
         {
             var edit = new DateEdit { DateTime = varsayilan };
             edit.Properties.MinValue = DateTime.Today;   // geçmiş tarih seçilemez
+            edit.Properties.MaxValue = DateTime.Today.AddYears(2);
             edit.Properties.Mask.EditMask = "dd.MM.yyyy";
             edit.Properties.Mask.UseMaskAsDisplayFormat = true;
             return edit;
         }
 
-        private void GridiOlustur()
+        private void GunuYaz()
         {
-            _grid = new GridControl();
-            _gorunum = new GridView(_grid);
-            _grid.MainView = _gorunum;
-            _grid.ViewCollection.Add(_gorunum);
-
-            GridYardimci.OkunurListeYap(_gorunum);
-            _gorunum.OptionsFind.AlwaysVisible = false;
-            _gorunum.OptionsView.RowAutoHeight = true;   // uzun gerekçe alt satıra geçsin
-            _gorunum.OptionsView.ColumnAutoWidth = true;
-
-            FormYardimci.SutunEkle(_gorunum, "AracId", "Id", gorunur: false);
-            FormYardimci.SutunEkle(_gorunum, "Arac", "Araç", 220);
-            var gerekceSutunu = FormYardimci.SutunEkle(_gorunum, "Gerekce", "Gerekçe", 560);
-            var ucretSutunu = FormYardimci.SutunEkle(_gorunum, "ToplamUcret", "Tahmini Toplam", 140);
-            ucretSutunu.DisplayFormat.FormatType = FormatType.Numeric;
-            ucretSutunu.DisplayFormat.FormatString = "#,##0.00 ₺";
-
-            var cokSatirli = new RepositoryItemMemoEdit { WordWrap = true };
-            _grid.RepositoryItems.Add(cokSatirli);
-            gerekceSutunu.ColumnEdit = cokSatirli;
-
-            _gorunum.FocusedRowChanged += (s, e) => KiralaDugmesiniGuncelle();
-            _gorunum.DoubleClick += (s, e) => BuAraciKirala();
+            int gun = KiralamaServisi.GunSayisi(_baslangicEdit.DateTime.Date, _bitisEdit.DateTime.Date);
+            _gunEtiketi.Text = $"<b>{gun} günlük</b> kiralama";
         }
 
-        // ---------------------------------------------------------------- İşlemler
-
-        private async void OnerTiklandi() => await OnerAsync();
-
-        // async/await: cevap beklenirken arayüz donmaz
-        private async Task OnerAsync()
+        // Alt: mesaj kutusu + Gönder (beklerken Durdur)
+        private Control MesajKutusuOlustur()
         {
+            var panel = new Panel { Dock = DockStyle.Bottom, Height = 104, Padding = new Padding(24, 8, 24, 10) };
+
+            var ipucu = new LabelControl { Dock = DockStyle.Bottom, Height = 18, AutoSizeMode = LabelAutoSizeMode.None, Text = "Enter: gönder   ·   Shift+Enter: yeni satır" };
+            ipucu.Appearance.ForeColor = Tema.SolukYazi;
+            ipucu.Appearance.Font = Tema.Yazi(8F);
+
+            _mesajEdit = new MemoEdit { Dock = DockStyle.Fill };
+            _mesajEdit.Properties.MaxLength = EnFazlaMesaj;
+            _mesajEdit.Properties.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            _mesajEdit.Properties.NullValuePrompt = "Nasıl bir araç arıyorsunuz? Örn. 4 kişiyiz, 3 valiz, otomatik vites, bütçemiz 10.000 ₺";
+            _mesajEdit.Properties.NullValuePromptShowForEmptyValue = true;
+            _mesajEdit.KeyDown += (s, e) =>
+            {
+                // Enter gönderir, Shift+Enter yeni satır ekler
+                if (e.KeyCode == Keys.Enter && !e.Shift)
+                {
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    GonderTiklandi();
+                }
+            };
+
+            var dugmeAlani = new Panel { Dock = DockStyle.Right, Width = 150, Padding = new Padding(12, 0, 0, 0) };
+            _gonderDugme = FormYardimci.Dugme("Gönder", Simgeler.Gonder, GonderTiklandi);
+            _gonderDugme.Dock = DockStyle.Fill;
+            FormYardimci.DugmeyiOneCikar(_gonderDugme);
+            _durdurDugme = FormYardimci.Dugme("Durdur", Simgeler.Iptal, () => { _kullaniciDurdurdu = true; _iptal?.Cancel(); });
+            _durdurDugme.Dock = DockStyle.Fill;
+            _durdurDugme.Visible = false;
+            dugmeAlani.Controls.Add(_durdurDugme);
+            dugmeAlani.Controls.Add(_gonderDugme);
+
+            panel.Controls.Add(_mesajEdit);
+            panel.Controls.Add(dugmeAlani);
+            panel.Controls.Add(ipucu);
+            return panel;
+        }
+
+        // ---------------------------------------------------------------- Gönderme akışı
+
+        private async void GonderTiklandi() => await GonderAsync(_mesajEdit.Text);
+
+        /// <summary>Çip tıklamaları da buradan geçer: çip metni sohbetin devamı olarak gönderilir.</summary>
+        private async Task GonderAsync(string metin)
+        {
+            metin = (metin ?? string.Empty).Trim();
+            if (metin.Length == 0 || _bekliyor) return;
+            if (metin.Length > EnFazlaMesaj)
+            {
+                FormYardimci.UyariGoster($"Mesajınız en fazla {EnFazlaMesaj} karakter olabilir.");
+                return;
+            }
+
+            DateTime bas = _baslangicEdit.DateTime.Date, bit = _bitisEdit.DateTime.Date;
+            if (bit < bas)
+            {
+                FormYardimci.UyariGoster("İade tarihi alış tarihinden önce olamaz.");
+                return;
+            }
+
+            _mesajEdit.Text = string.Empty;
+            EskiCipleriKaldir();
+            BalonEkle(metin, BalonTuru.Kullanici);
+            DusunuyorGoster();
+            Bekliyor(true);
+
+            _kullaniciDurdurdu = false;
+            _iptal = new CancellationTokenSource(TimeSpan.FromSeconds(30));   // genel üst sınır (Gemini'ye ayrıca 20 sn tanınır)
             try
             {
-                var istek = new OneriIstegi(_istekEdit.Text.Trim(), _baslangicEdit.DateTime.Date, _bitisEdit.DateTime.Date);
-
-                // Araçlar beklemeye geçmeden önce okunur (ortak DbContext arka planda kullanılmaz).
-                // Şu an kirada olan araç Kiralama formunda seçilemeyeceği için listeye alınmaz.
-                var araclar = _aracServisi.MusaitAraclariListele(istek.Baslangic, istek.Bitis)
-                    .Where(a => a.Durum == AracDurumu.Musait)
-                    .ToList();
-
-                BeklemeyiGoster(true);
-                SonuclariTemizle();
-
-                OneriSonucu sonuc = await _oneriServisi.OnerAsync(istek, araclar, _iptal.Token);
+                AsistanYaniti yanit = await _servis.SorAsync(metin, bas, bit, _gecmis.ToList(), _iptal.Token);
                 if (IsDisposed) return;
 
-                _sonIstek = istek;
-                _grid.DataSource = sonuc.Oneriler
-                    .Select(o => new OneriSatiri(o.Arac.Id, o.Arac.ToString(), o.Gerekce, o.ToplamUcret))
-                    .ToList();
-
-                _motorYazisi.Text = $"Motor: {sonuc.MotorAdi}" + (sonuc.Not == null ? string.Empty : $"  ({sonuc.Not})");
-                KiralaDugmesiniGuncelle();
-
-                if (sonuc.Oneriler.Count == 0)
-                    FormYardimci.BilgiGoster("Bu istek ve tarihler için uygun araç bulunamadı.");
+                DusunuyorKaldir();
+                // Geçmişe yalnızca düz metin girer (kişisel veri yok); sonraki istekte son 6 mesaj bağlam olur
+                _gecmis.Add(new SohbetMesaji(SohbetRolu.Kullanici, metin));
+                _gecmis.Add(new SohbetMesaji(SohbetRolu.Asistan, GecmisMetni(yanit)));
+                YaniriGoster(yanit, bas, bit);
             }
             catch (OperationCanceledException)
             {
-                // Form kapatıldı; gösterilecek bir şey yok
+                if (IsDisposed) return;
+                DusunuyorKaldir();
+                BalonEkle(_kullaniciDurdurdu ? "Yanıt durduruldu. Dilerseniz isteğinizi yeniden yazabilirsiniz."
+                                              : "Yanıt zamanında alınamadı. Lütfen tekrar deneyin.", BalonTuru.Not);
             }
             catch (IsKuraliException ex)
             {
-                FormYardimci.UyariGoster(ex.Message);
+                if (IsDisposed) return;
+                DusunuyorKaldir();
+                BalonEkle(ex.Message, BalonTuru.Not);
             }
             catch (Exception ex)
             {
+                if (IsDisposed) return;
+                DusunuyorKaldir();
                 FormYardimci.HataGoster("Öneri alınırken bir hata oluştu:\n" + ex.Message);
             }
             finally
             {
-                if (!IsDisposed)
-                    BeklemeyiGoster(false);
+                if (!IsDisposed) Bekliyor(false);
             }
         }
 
-        // Beklerken yükleniyor göstergesi çıkar ve alanlar kilitlenir
-        private void BeklemeyiGoster(bool bekliyor)
+        // Asistan mesajının geçmişteki kısa özeti: açıklama + önerilen araç adları (fiyat ve kişisel veri yok)
+        private static string GecmisMetni(AsistanYaniti y) =>
+            y.Oneriler.Count == 0 ? y.Aciklama
+            : y.Aciklama + " Önerilenler: " + string.Join(", ", y.Oneriler.Select(o => $"{o.Arac.Marka} {o.Arac.Model}")) + ".";
+
+        private void Bekliyor(bool bekliyor)
         {
-            _beklemeOgesi.Visibility = bekliyor
-                ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always
-                : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
-            _onerDugme.Enabled = !bekliyor;
-            _istekEdit.Enabled = !bekliyor;
-            _baslangicEdit.Enabled = !bekliyor;
-            _bitisEdit.Enabled = !bekliyor;
+            _bekliyor = bekliyor;
+            _gonderDugme.Visible = !bekliyor;
+            _durdurDugme.Visible = bekliyor;
+            _mesajEdit.Enabled = !bekliyor;
+            _baslangicEdit.Enabled = _bitisEdit.Enabled = !bekliyor;
+            if (!bekliyor && !IsDisposed) _mesajEdit.Focus();
         }
 
-        private void SonuclariTemizle()
+        private void SohbetiTemizle()
         {
-            _sonIstek = null;
-            _grid.DataSource = null;
-            _motorYazisi.Text = "Motor: öneri hazırlanıyor...";
-            KiralaDugmesiniGuncelle();
-        }
-
-        private void KiralaDugmesiniGuncelle() =>
-            _kiralaDugme.Enabled = _gorunum.GetFocusedRow() is OneriSatiri;
-
-        private void BuAraciKirala()
-        {
-            if (_sonIstek != null && _gorunum.GetFocusedRow() is OneriSatiri satir)
-                KiralaIstendi?.Invoke(satir.AracId, _sonIstek.Baslangic, _sonIstek.Bitis);
+            _iptal?.Cancel();
+            _gecmis.Clear();
+            KartlariVeSecimleriSifirla();
+            SohbetiBosalt();
+            MotorRozetiniYaz(GeminiHazirMi());
+            Karsila();
         }
     }
 }

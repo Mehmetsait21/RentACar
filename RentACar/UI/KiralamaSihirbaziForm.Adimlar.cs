@@ -101,6 +101,7 @@ namespace RentACar.UI
             var (bas, bit) = TarihleriOku();
             int gun = KiralamaServisi.GunSayisi(bas, bit);
             _gunEtiketi.Text = $"<size=11><b>{gun} günlük</b> kiralama</size>";
+            TarihlerDegisti?.Invoke(bas.Date, bit.Date);
             OzetiGuncelle();
         }
 
