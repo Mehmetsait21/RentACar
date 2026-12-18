@@ -44,3 +44,18 @@ Aşağıdaki 16 fotoğraf da [Pexels](https://www.pexels.com) üzerinden, Pexels
 | `araclar/35-STU-726.jpg` | BMW X5 | BMW X5 | Jon Gol | <https://www.pexels.com/photo/front-view-of-a-bmw-x5-12532746/> |
 
 **Boyut:** Tüm araç fotoğrafları (eski 8 dahil) merkezden 16:10 oranında kırpılıp 1600×1000 px'e getirilmiştir (Duster ve BMW 520i'de araç görünsün diye kırpma aşağı kaydırılmıştır). Orijinaller Pexels CDN'inden 2400 px genişlikte indirilmiştir.
+
+## Kampanya görselleri (`kampanyalar/`)
+
+Altı kampanya görseli [Pexels](https://www.pexels.com) üzerinden, Pexels lisansı kapsamında alınmıştır. Premium, güncel model araçlar seçilmiş; plakası okunur olanlardan kaçınılmıştır (Range Rover'daki plaka çok küçüktür). Hepsi 16:10 oranında 1600×1000 px'e kırpılmıştır. Dosya adı kampanya Id'siyle aynıdır (masaüstü ve web aynı dosyaları kullanır).
+
+| Dosya | Kampanya | Fotoğrafta görünen | Kaynak sayfa |
+|---|---|---|---|
+| `kampanyalar/hafta-ici.jpg` | Hafta İçi Fırsatı | Audi e-tron GT | <https://www.pexels.com/photo/black-audi-e-tron-gt-on-road-10987310/> |
+| `kampanyalar/erken-rezervasyon.jpg` | Erken Rezervasyon | BMW X5 | <https://www.pexels.com/photo/4x4-bmw-car-parked-by-the-river-16832479/> |
+| `kampanyalar/uzun-donem.jpg` | Uzun Dönem Avantajı | Mercedes-Benz GLE | <https://www.pexels.com/photo/black-mercedes-benz-gle-on-a-parking-lot-14719372/> |
+| `kampanyalar/luks-firsat.jpg` | Lüks Araç Fırsatı | Lamborghini Huracán (spor) | <https://www.pexels.com/photo/black-porsche-on-road-14380635/> |
+| `kampanyalar/kurumsal-filo.jpg` | Kurumsal Filo Avantajı | Mercedes-Benz S Serisi | <https://www.pexels.com/photo/luxury-car-parked-on-european-street-34852197/> |
+| `kampanyalar/kurumsal-aylik.jpg` | Aylık Kurumsal Kiralama | Range Rover Sport (Martynas Linge) | <https://www.pexels.com/photo/luxury-suv-by-waterfront-at-sunrise-28496683/> |
+
+Not: Lüks Araç Fırsatı görselinin Pexels sayfa başlığı "Black Porsche" yazsa da fotoğraftaki araç bir Lamborghini'dir; sayfa adresi başlığı nedeniyle olduğu gibi verilmiştir.

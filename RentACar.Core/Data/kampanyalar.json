@@ -6,7 +6,6 @@
     "tur": "Bireysel",
     "kod": "HAFTAICI10",
     "indirimOrani": 10,
-    "aracPlakasi": "34 HJK 111",
     "ozet": "Pazartesi - Perşembe arası başlayan kiralamalarda sakin günlerin avantajını yaşayın.",
     "detaylar": [
       "Hafta içi alınan araçlarda şehir trafiği daha rahat, şubelerimizde bekleme süresi daha kısadır. Bu yüzden hafta içi başlayan kiralamalarda özel fiyat sunuyoruz.",
@@ -27,7 +26,6 @@
     "tur": "Bireysel",
     "kod": "ERKEN10",
     "indirimOrani": 10,
-    "aracPlakasi": "07 ABC 919",
     "ozet": "Yolculuğunuzu önceden planlayın, aracınız ve fiyatınız garanti altında olsun.",
     "detaylar": [
       "Tatil ve bayram dönemlerinde araç bulmak zorlaşabilir. Alış tarihinizden en az 30 gün önce rezervasyon yaparak istediğiniz aracı ayırtabilirsiniz.",
@@ -45,9 +43,8 @@
     "baslik": "Uzun Dönem Avantajı",
     "etiket": "7+ gün",
     "tur": "Bireysel",
-    "kod": "UZUNDONEM10",
+    "kod": "",
     "indirimOrani": 10,
-    "aracPlakasi": "35 PRS 818",
     "ozet": "7 günden uzun kiralamalarda toplam ücretten otomatik ek indirim.",
     "detaylar": [
       "Haftalık ve daha uzun kiralamalarda, kategori fiyatının üzerine ek %10 indirim uygulanır.",
@@ -67,7 +64,6 @@
     "tur": "Bireysel",
     "kod": "LUKS3GUN",
     "indirimOrani": 0,
-    "aracPlakasi": "34 GHJ 423",
     "ozet": "Lüks kategorideki araçlarda 3 gün ve üzeri kiralamalara navigasyon cihazı hediye.",
     "detaylar": [
       "Özel bir akşam, iş seyahati ya da hafta sonu kaçamağı için lüks kategorimizden bir araç seçin; yolunuzu bulmanız için navigasyon cihazını biz hediye edelim.",
@@ -88,7 +84,6 @@
     "tur": "Kurumsal",
     "kod": "KURUMSAL12",
     "indirimOrani": 12,
-    "aracPlakasi": "06 HJK 616",
     "ozet": "Şirketinizin çalışanları için tüm kategorilerde sabit kurumsal indirim.",
     "detaylar": [
       "Kurumsal hesabı olan firmalar, çalışanlarının yaptığı tüm kiralamalarda sabit indirimden yararlanır.",
@@ -108,7 +103,6 @@
     "tur": "Kurumsal",
     "kod": "AYLIK15",
     "indirimOrani": 15,
-    "aracPlakasi": "34 EFG 515",
     "ozet": "30 günü aşan kurumsal kiralamalarda ek %15 indirim ve bakım dahil hizmet.",
     "detaylar": [
       "Proje süresince araç ihtiyacı olan firmalar için uzun dönemli, sabit fiyatlı kiralama sunuyoruz.",

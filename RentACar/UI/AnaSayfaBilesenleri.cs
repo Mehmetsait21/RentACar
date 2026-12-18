@@ -45,6 +45,13 @@ namespace RentACar.UI
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public bool SolKaraltma { get; set; } = true;
 
+        /// <summary>Alttan karartmanın en koyu noktasındaki saydamlık (0-255) ve başladığı yükseklik oranı (0-1).</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public int AltKaraltmaGucu { get; set; } = 190;
+
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public float AltKaraltmaBaslangic { get; set; }
+
         public HeroPaneli()
         {
             // Çift tamponlama: çizim titremesin; saydam çocuk kontroller bu çizimin üstünde görünür
@@ -97,8 +104,10 @@ namespace RentACar.UI
             }
             if (AltKaraltma)
             {
-                using var alttan = new LinearGradientBrush(alan, Color.FromArgb(0, 0, 0, 0), Color.FromArgb(190, 0, 0, 0), 90f);
-                g.FillRectangle(alttan, alan);
+                int baslangicY = (int)(alan.Height * AltKaraltmaBaslangic);
+                var altAlan = new Rectangle(0, baslangicY, alan.Width, alan.Height - baslangicY);
+                using var alttan = new LinearGradientBrush(altAlan, Color.FromArgb(0, 0, 0, 0), Color.FromArgb(AltKaraltmaGucu, 0, 0, 0), 90f);
+                g.FillRectangle(alttan, altAlan);
             }
 
             g.ResetClip();

@@ -19,8 +19,8 @@ namespace RentACar.Business.Vitrin
         /// <summary>İndirim yüzdesi (0 ise indirim değil, hediye/avantaj kampanyasıdır).</summary>
         public int IndirimOrani { get; init; }
 
-        /// <summary>Kampanya görselinde kullanılacak aracın plakası (fotoğraf plakaya göre bulunur).</summary>
-        public string AracPlakasi { get; init; } = string.Empty;
+        /// <summary>Kampanya görselinin dosya adı (kampanyalar klasöründe, kampanya Id'siyle aynı: hafta-ici.jpg).</summary>
+        public string GorselDosyasi => Id + ".jpg";
 
         public string Ozet { get; init; } = string.Empty;
         public List<string> Detaylar { get; init; } = new();
@@ -31,6 +31,9 @@ namespace RentACar.Business.Vitrin
         public bool HesabaYansir { get; init; }
 
         /// <summary>Rozet yazısı: "%10" ya da indirimsiz kampanyada "Hediye".</summary>
+        /// <summary>Kod gerekmeden kendiliğinden uygulanan kampanya mı? (Kodu da girilirse çift indirim olurdu; bu yüzden kodu yoktur.)</summary>
+        public bool OtomatikUygulanir => HesabaYansir || string.IsNullOrWhiteSpace(Kod);
+
         public string RozetMetni => IndirimOrani > 0 ? $"%{IndirimOrani}" : "Hediye";
     }
 }

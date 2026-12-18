@@ -15,6 +15,6 @@ namespace RentACar.Business.Vitrin
         public Kampanya? Bul(string? id) => Tumu.Value.FirstOrDefault(k => k.Id == id);
 
         public Kampanya? KodaGoreBul(string? kod) =>
-            Tumu.Value.FirstOrDefault(k => string.Equals(k.Kod, kod?.Trim(), StringComparison.OrdinalIgnoreCase));
+            string.IsNullOrWhiteSpace(kod) ? null : Tumu.Value.FirstOrDefault(k => !k.OtomatikUygulanir && string.Equals(k.Kod, kod.Trim(), StringComparison.OrdinalIgnoreCase));
     }
 }

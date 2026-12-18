@@ -22,6 +22,7 @@
   <ItemGroup>
     <!-- Araç fotoğrafları web projesindedir; kopyalanmadan bağlanır ve derleme çıktısına alınır -->
     <Content Include="..\RentACar.Web\wwwroot\images\araclar\*.jpg" Link="Fotograflar\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\RentACar.Web\wwwroot\images\kampanyalar\*.jpg" Link="Fotograflar\Kampanyalar\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

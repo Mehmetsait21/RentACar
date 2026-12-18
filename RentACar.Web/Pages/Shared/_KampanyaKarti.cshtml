@@ -1,7 +1,11 @@
 @model Kampanya
 <a class="kampanya-kart" asp-page="/Kampanya" asp-route-id="@Model.Id">
+    <span class="kampanya-gorsel" style="background-image: url('/images/kampanyalar/@Model.GorselDosyasi')"></span>
     <span class="kampanya-etiket">@Model.Etiket</span>
+    @if (Model.IndirimOrani > 0) { <span class="kampanya-oran">%@Model.IndirimOrani</span> }
     <h3>@Model.Baslik</h3>
     <p>@Model.Ozet</p>
+    @if (Model.OtomatikUygulanir) { <span class="kampanya-kod otomatik">Otomatik uygulanır</span> }
+    else { <span class="kampanya-kod">Kod: @Model.Kod</span> }
     <span class="kampanya-link">Detayları gör &rarr;</span>
 </a>

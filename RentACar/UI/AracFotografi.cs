@@ -46,6 +46,27 @@ namespace RentACar.UI
             }
         }
 
+        /// <summary>Kampanya görselini (Fotograflar\Kampanyalar altında) getirir; yoksa yer tutucu döner.</summary>
+        public static Image KampanyaGorseli(string? dosyaAdi)
+        {
+            if (string.IsNullOrWhiteSpace(dosyaAdi)) return YerTutucu;
+            string anahtar = "kampanya:" + dosyaAdi;
+            if (Onbellek.TryGetValue(anahtar, out var resim))
+                return resim;
+            try
+            {
+                string dosya = Path.Combine(Klasor, "Kampanyalar", dosyaAdi);
+                if (!File.Exists(dosya)) return YerTutucu;
+                using var akis = new MemoryStream(File.ReadAllBytes(dosya));
+                using var okunan = Image.FromStream(akis);
+                return Onbellek[anahtar] = new Bitmap(okunan);
+            }
+            catch (Exception)
+            {
+                return YerTutucu;
+            }
+        }
+
         /// <summary>Plakanın gerçek fotoğrafı var mı? (yer tutucu sayılmaz)</summary>
         public static bool Var(string? plaka)
         {

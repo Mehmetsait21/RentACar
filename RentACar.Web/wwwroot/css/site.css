@@ -358,3 +358,12 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.01em; }
 
 /* ---- Akıllı Asistan ---- */
 .oneri-gerekce { color: rgba(255, 255, 255, .82); font-size: .9rem; line-height: 1.6; margin: 1rem 0 1.2rem; }
+
+/* Kampanya kartı görseli (araç fotoğrafı) */
+.kampanya-kart { position: relative; overflow: hidden; padding-top: 0; }
+.kampanya-gorsel { display: block; height: 170px; margin: 0 -1.7rem 1.1rem; background-size: cover; background-position: center; position: relative; }
+.kampanya-gorsel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,12,20,0) 35%, rgba(18,24,40,.95) 100%); }
+.kampanya-kart .kampanya-etiket { position: absolute; top: 1rem; left: 1rem; margin: 0; background: rgba(10,12,20,.72); }
+.kampanya-oran { position: absolute; top: 1rem; right: 1rem; background: var(--altin); color: #1c160a; font-weight: 800; padding: .25rem .8rem; border-radius: 2rem; }
+.kampanya-kod { display: inline-block; margin: .2rem .8rem .6rem 0; font-weight: 700; color: var(--altin); font-size: .85rem; }
+.kampanya-kod.otomatik { color: #4cb078; }
