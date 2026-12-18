@@ -176,6 +176,7 @@ namespace RentACar.UI
         {
             if (_filtreYukleniyor) return;
 
+            int? onceki = _seciliId;   // veri yeniden bağlanınca odak değişir; seçili araç buradan geri bulunur
             IEnumerable<AracGorunumu> sonuc = _tumAraclar;
 
             string aranan = (_aramaEdit.Text ?? string.Empty).Trim();
@@ -203,31 +204,15 @@ namespace RentACar.UI
             if (_grid.MainView == _gorunum)
                 GridYardimci.SutunlariSigdir(_gorunum);
 
-            // Süzgeç değişince seçili araç korunur; yeni kayıt modunda panelde yazılanlar silinmesin diye seçim kalkar
-            int satir = _seciliId != null ? Aktif.LocateByValue("Id", _seciliId.Value) : GridControl.InvalidRowHandle;
+            // Süzgeç değişince seçili araç korunur (süzgeçte kalmadıysa seçim kalkar)
+            int satir = onceki != null ? Aktif.LocateByValue("Id", onceki.Value) : GridControl.InvalidRowHandle;
             Aktif.FocusedRowHandle = satir;
+            _seciliId = satir != GridControl.InvalidRowHandle ? onceki : null;
         }
 
         // Türkçe harflere duyarlı, büyük/küçük harf farkı gözetmeyen "içerir" kontrolü
         private static bool Icerir(string metin, string aranan) =>
             TrKultur.CompareInfo.IndexOf(metin, aranan, CompareOptions.IgnoreCase) >= 0;
-
-        private void FiltreleriSifirla()
-        {
-            _filtreYukleniyor = true;
-            try
-            {
-                _aramaEdit.Text = string.Empty;
-                _vitesFiltre.SelectedIndex = 0;
-                _yakitFiltre.SelectedIndex = 0;
-                _siralamaFiltre.SelectedIndex = 0;
-                _seciliKategori = null;
-            }
-            finally
-            {
-                _filtreYukleniyor = false;
-            }
-        }
 
         // ---------------------------------------------------------------- Kart / Liste
 
