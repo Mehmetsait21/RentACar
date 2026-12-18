@@ -182,18 +182,22 @@ namespace RentACar.UI
             var avatar = new Avatar { Dock = DockStyle.Left, Width = 60, BackColor = Tema.KoyuZemin };
             avatar.AdSoyadAyarla(_oturum.GorunenAd);
 
-            // İki satır: ad (kalın) ve rol (küçük, gri)
-            var yazilar = new LabelControl
-            {
-                Dock = DockStyle.Fill,
-                AutoSizeMode = LabelAutoSizeMode.None,
-                AllowHtmlString = true,
-                Text = $"<size=11><b><color={ColorTranslator.ToHtml(Tema.AcikYazi)}>{System.Net.WebUtility.HtmlEncode(_oturum.GorunenAd)}</color></b></size><br>" +
-                       $"<size=8.5><color={ColorTranslator.ToHtml(Tema.SolukYazi)}>{_oturum.RolAdi}</color></size>"
-            };
-            yazilar.Appearance.TextOptions.VAlignment = VertAlignment.Center;
-            yazilar.Appearance.TextOptions.WordWrap = WordWrap.NoWrap;
-            yazilar.Appearance.TextOptions.Trimming = Trimming.EllipsisCharacter;
+            // İki AYRI etiket: ad (kalın) üstte, rol (küçük, gri) altta.
+            // (Tek etiketteki <br> satırı, "NoWrap" açıkken tek satıra düşüyordu.)
+            var adEtiketi = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 26, Text = _oturum.GorunenAd };
+            adEtiketi.Appearance.Font = Tema.Yazi(11.5F, FontStyle.Bold);
+            adEtiketi.Appearance.ForeColor = Tema.AcikYazi;
+            adEtiketi.Appearance.TextOptions.VAlignment = VertAlignment.Bottom;
+            adEtiketi.Appearance.TextOptions.Trimming = Trimming.EllipsisCharacter;
+
+            var rolEtiketi = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 22, Text = _oturum.RolAdi };
+            rolEtiketi.Appearance.Font = Tema.Yazi(9F);
+            rolEtiketi.Appearance.ForeColor = Tema.SolukYazi;
+            rolEtiketi.Appearance.TextOptions.VAlignment = VertAlignment.Top;
+
+            var yazilar = new Panel { Dock = DockStyle.Fill, BackColor = Tema.KoyuZemin, Padding = new Padding(0, 2, 0, 0) };
+            yazilar.Controls.Add(rolEtiketi);   // Top olanlar ters dizilir: önce alttaki eklenir
+            yazilar.Controls.Add(adEtiketi);
 
             var ust = new Panel { Dock = DockStyle.Fill, BackColor = Tema.KoyuZemin, Padding = new Padding(12, 10, 8, 4) };
             ust.Controls.Add(yazilar);

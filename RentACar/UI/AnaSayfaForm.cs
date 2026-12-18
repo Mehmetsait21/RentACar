@@ -198,7 +198,7 @@ namespace RentACar.UI
             _kategoriEdit.SelectedIndex = 0;
 
             var dugme = new SimpleButton { Text = "Müsait Araçları Göster", Height = 48, MinimumSize = new Size(0, 48), Dock = DockStyle.Fill };
-            dugme.ImageOptions.SvgImage = Simgeler.Al("svgimages/outlook%20inspired/showhidden.svg");
+            dugme.ImageOptions.SvgImage = Simgeler.Al("svgimages/icon%20builder/actions_find.svg");
             dugme.ImageOptions.SvgImageSize = new Size(20, 20);
             dugme.Click += (s, e) => MusaitAraclariGoster();
             FormYardimci.DugmeyiOneCikar(dugme);
