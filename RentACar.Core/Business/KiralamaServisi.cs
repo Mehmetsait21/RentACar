@@ -42,6 +42,14 @@ namespace RentACar.Business
                 .ToList();
         }
 
+        /// <summary>Bir müşterinin kendi kiralamaları (Rezervasyonlarım ekranı), en yeniden eskiye.</summary>
+        public List<Kiralama> MusteriKiralamalari(int musteriId)
+        {
+            return _kiralamaRepo.Find(k => k.MusteriId == musteriId, k => k.Arac, k => k.Musteri, k => k.Odemeler)
+                .OrderByDescending(k => k.BaslangicTarihi)
+                .ToList();
+        }
+
         /// <summary>Henüz teslim alınmamış (aktif) kiralamalar.</summary>
         public List<Kiralama> AktifKiralamalariListele()
         {
