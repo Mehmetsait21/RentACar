@@ -45,7 +45,7 @@ namespace RentACar.Business
         /// <summary>Bir müşterinin kendi kiralamaları (Rezervasyonlarım ekranı), en yeniden eskiye.</summary>
         public List<Kiralama> MusteriKiralamalari(int musteriId)
         {
-            return _kiralamaRepo.Find(k => k.MusteriId == musteriId, k => k.Arac, k => k.Musteri, k => k.Odemeler)
+            return _kiralamaRepo.Find(k => k.MusteriId == musteriId, k => k.Arac, k => k.Musteri, k => k.Odemeler, k => k.GuvencePaketi!)
                 .OrderByDescending(k => k.BaslangicTarihi)
                 .ToList();
         }

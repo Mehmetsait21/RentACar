@@ -14,33 +14,61 @@ namespace RentACar.UI
     {
         private static readonly CultureInfo Tr = new("tr-TR");
 
-        public RezervasyonSatiri(Kiralama k)
+        public RezervasyonSatiri(Kiralama k, IEnumerable<string> ekHizmetler)
         {
             Kiralama = k;
             Foto = AracFotografi.Getir(k.Arac.Plaka);
             Baslik = $"{k.Arac.Marka} {k.Arac.Model}";
             Kategori = k.Arac.Kategori?.Ad ?? string.Empty;
-            Tarihler = $"{k.BaslangicTarihi:d MMMM yyyy} – {k.BitisTarihi:d MMMM yyyy}";
-            GunMetni = $"{k.GunSayisi} gün";
+            // Tarih ve gün sayısı TEK metin alanında: şablonda aynı satırda iki ${...} kullanmak "$" kalıntısı bırakıyordu
+            TarihMetni = $"{k.BaslangicTarihi:d MMMM yyyy} – {k.BitisTarihi:d MMMM yyyy}  ·  {k.GunSayisi} gün";
             TutarMetni = k.ToplamUcret.ToString("N0", Tr) + " ₺";
             OdenenMetni = k.OdenenTutar.ToString("N0", Tr) + " ₺";
             KalanMetni = k.KalanBorc.ToString("N0", Tr) + " ₺";
-            DurumMetni = EnumYardimci.Metin(k.Durum);
+
+            // Görünür durum tarihlerden hesaplanır (şema değişmedi)
+            Durum = KiralamaServisi.GorunurDurumuHesapla(k, DateTime.Today);
+            (DurumMetni, DurumSinifi) = Durum switch
+            {
+                GorunurDurum.TeslimBekliyor => ("Onaylandı – teslim bekleniyor", "durum bekliyor"),
+                GorunurDurum.Kullanimda => ("Kullanımda", "durum kullanimda"),
+                GorunurDurum.Gecikmis => ("Gecikmiş", "durum iptal"),
+                GorunurDurum.Tamamlandi => ("Tamamlandı", "durum tamam"),
+                _ => ("İptal edildi", "durum iptal")
+            };
+
+            RezNoMetni = string.IsNullOrWhiteSpace(k.RezervasyonNo) ? "Rezervasyon no: —" : $"Rezervasyon no: {k.RezervasyonNo}";
+            string alis = k.AlisSubesi ?? "—", iade = k.IadeSubesi ?? alis;
+            SubeMetni = alis == iade ? $"Alış ve iade: {alis}" : $"Alış: {alis}  ·  İade: {iade}";
+            GuvenceMetni = $"Güvence: {k.GuvencePaketi?.Ad ?? "Yok"}";
+            var ekler = ekHizmetler.ToList();
+            EkHizmetMetni = ekler.Count == 0 ? "Ek hizmet: yok" : $"Ek hizmet: {string.Join(", ", ekler)}";
+            GeriSayimMetni = KiralamaServisi.GeriSayimMetni(k, DateTime.Today) ?? string.Empty;
+            // Ödeme alınmamış ve rezervasyon geçerliyse bilgi notu
+            OdemeNotu = k.KalanBorc > 0 && Durum is GorunurDurum.TeslimBekliyor or GorunurDurum.Kullanimda
+                ? "Ödeme teslimde şubede alınır" : string.Empty;
         }
 
         public Kiralama Kiralama { get; }
+        public GorunurDurum Durum { get; }
         public Image Foto { get; }
         public string Baslik { get; }
         public string Kategori { get; }
-        public string Tarihler { get; }
-        public string GunMetni { get; }
+        public string TarihMetni { get; }
         public string TutarMetni { get; }
         public string OdenenMetni { get; }
         public string KalanMetni { get; }
         public string DurumMetni { get; }
+        public string DurumSinifi { get; }
+        public string RezNoMetni { get; }
+        public string SubeMetni { get; }
+        public string GuvenceMetni { get; }
+        public string EkHizmetMetni { get; }
+        public string GeriSayimMetni { get; }
+        public string OdemeNotu { get; }
 
-        /// <summary>Henüz başlamamış aktif rezervasyon iptal edilebilir.</summary>
-        public bool IptalEdilebilir => Kiralama.Durum == KiralamaDurumu.Aktif && Kiralama.BaslangicTarihi.Date > DateTime.Today;
+        /// <summary>Yalnızca başlamamış (teslim bekleyen) onaylı rezervasyon iptal edilebilir.</summary>
+        public bool IptalEdilebilir => Durum == GorunurDurum.TeslimBekliyor;
     }
 
     /// <summary>
@@ -49,7 +77,7 @@ namespace RentACar.UI
     /// </summary>
     public class RezervasyonlarimForm : XtraForm, ISayfa
     {
-        private const int KartYuksekligi = 190;
+        private const int KartYuksekligi = 232;
         private const int Bosluk = 16;
 
         private readonly KiralamaServisi _servis = new();
@@ -154,11 +182,14 @@ namespace RentACar.UI
             foreach (string alan in new[]
             {
                 nameof(RezervasyonSatiri.Foto), nameof(RezervasyonSatiri.Baslik), nameof(RezervasyonSatiri.Kategori),
-                nameof(RezervasyonSatiri.Tarihler), nameof(RezervasyonSatiri.GunMetni), nameof(RezervasyonSatiri.TutarMetni),
-                nameof(RezervasyonSatiri.OdenenMetni), nameof(RezervasyonSatiri.KalanMetni), nameof(RezervasyonSatiri.DurumMetni)
+                nameof(RezervasyonSatiri.TarihMetni), nameof(RezervasyonSatiri.TutarMetni),
+                nameof(RezervasyonSatiri.OdenenMetni), nameof(RezervasyonSatiri.KalanMetni), nameof(RezervasyonSatiri.DurumMetni),
+                nameof(RezervasyonSatiri.RezNoMetni), nameof(RezervasyonSatiri.SubeMetni), nameof(RezervasyonSatiri.GuvenceMetni),
+                nameof(RezervasyonSatiri.EkHizmetMetni), nameof(RezervasyonSatiri.GeriSayimMetni), nameof(RezervasyonSatiri.OdemeNotu)
             })
                 _kartlar.Columns.AddField(alan);
 
+            // Her ${...} kendi öğesinde tek başına durur (metin + alan karışımı yok)
             _kartlar.TileHtmlTemplate.Template = @"
 <div class='kart'>
   <img class='foto' src='${Foto}' />
@@ -168,13 +199,22 @@ namespace RentACar.UI
       <div id='durum' class='durum'>${DurumMetni}</div>
     </div>
     <div class='kategori'>${Kategori}</div>
-    <div class='tarih'>${Tarihler}  ·  ${GunMetni}</div>
+    <div class='rezno'>${RezNoMetni}</div>
+    <div class='tarih'>${TarihMetni}</div>
+    <div class='satir'>${SubeMetni}</div>
+    <div class='satir'>${GuvenceMetni}</div>
+    <div class='satir'>${EkHizmetMetni}</div>
     <div class='para'>
       <div class='kutu'><div class='etiket'>Tutar</div><div class='deger'>${TutarMetni}</div></div>
       <div class='kutu'><div class='etiket'>Ödenen</div><div class='deger'>${OdenenMetni}</div></div>
       <div class='kutu'><div class='etiket'>Kalan Borç</div><div id='kalan' class='deger'>${KalanMetni}</div></div>
     </div>
-    <div id='iptal' class='iptal'>İptal Et</div>
+    <div id='not' class='not'>${OdemeNotu}</div>
+  </div>
+  <div class='islem'>
+    <div id='sayim' class='sayim'>${GeriSayimMetni}</div>
+    <div id='detay' class='dugme detay'>Detay</div>
+    <div id='iptal' class='dugme iptal'>İptal Et</div>
   </div>
 </div>";
             _kartlar.OptionsHtmlTemplate.ItemAutoHeight = false;
@@ -184,17 +224,15 @@ namespace RentACar.UI
             {
                 if (_kartlar.GetRow(e.RowHandle) is not RezervasyonSatiri satir) return;
 
-                if (e.HtmlElement.FindElementById("durum") is { } durum)
-                    durum.ClassName = satir.Kiralama.Durum switch
-                    {
-                        KiralamaDurumu.Aktif => "durum aktif",
-                        KiralamaDurumu.Iptal => "durum iptal",
-                        _ => "durum tamam"
-                    };
+                if (e.HtmlElement.FindElementById("durum") is { } durum) durum.ClassName = satir.DurumSinifi;
                 if (e.HtmlElement.FindElementById("kalan") is { } kalan)
                     kalan.ClassName = satir.Kiralama.KalanBorc > 0 ? "deger borc" : "deger odendi";
                 if (e.HtmlElement.FindElementById("iptal") is { } iptal)
-                    iptal.ClassName = satir.IptalEdilebilir ? "iptal" : "iptal gizli";
+                    iptal.ClassName = satir.IptalEdilebilir ? "dugme iptal" : "dugme iptal gizli";
+                if (e.HtmlElement.FindElementById("not") is { } not)
+                    not.ClassName = satir.OdemeNotu.Length > 0 ? "not" : "not gizli";
+                if (e.HtmlElement.FindElementById("sayim") is { } sayim)
+                    sayim.ClassName = satir.GeriSayimMetni.Length > 0 ? "sayim" : "sayim gizli";
             };
             _kartlar.HtmlElementMouseClick += KartTiklandi;
 
@@ -208,7 +246,7 @@ namespace RentACar.UI
         {
             int kullanilabilir = _grid.ClientSize.Width - 48 - SystemInformation.VerticalScrollBarWidth;
             if (kullanilabilir < 300) return;
-            int sutun = kullanilabilir >= 1250 ? 2 : 1;
+            int sutun = kullanilabilir >= 1500 ? 2 : 1;
             int genislik = (kullanilabilir - Bosluk * (sutun - 1)) / sutun;
             if (genislik == _kartGenisligi) return;
             _kartGenisligi = genislik;
@@ -218,27 +256,36 @@ namespace RentACar.UI
 
         private void Stil(int w)
         {
-            int bilgiGenislik = w - 250 - 40;
+            int bilgiGenislik = w - 230 - 170 - 40;
             _kartlar.TileHtmlTemplate.Styles = @"
 .kart { display: flex; width: " + w + @"px; height: " + (KartYuksekligi - 2) + @"px; border-radius: 14px; background-color: #26262a; border: 2px solid #3c3c42; }
 .foto { width: 230px; height: " + (KartYuksekligi - 6) + @"px; border-radius: 12px 0 0 12px; }
-.bilgi { width: " + bilgiGenislik + @"px; padding: 14px 20px; }
+.bilgi { width: " + bilgiGenislik + @"px; padding: 12px 20px; }
 .ust { display: flex; justify-content: space-between; }
 .baslik { font-size: 15pt; font-weight: bold; color: #ffffff; }
 .durum { padding: 3px 12px; border-radius: 10px; font-size: 9pt; font-weight: bold; color: #ffffff; }
-.durum.aktif { background-color: #4cb078; }
-.durum.tamam { background-color: #608cc8; }
+.durum.bekliyor { background-color: #4a7cc4; }
+.durum.kullanimda { background-color: #4cb078; }
+.durum.tamam { background-color: #6b6b72; }
 .durum.iptal { background-color: #e06060; }
 .kategori { font-size: 9pt; color: #c9a45c; margin-top: 2px; }
-.tarih { font-size: 10pt; color: #d0d0d5; margin-top: 6px; }
-.para { display: flex; margin-top: 10px; }
+.rezno { font-size: 9pt; color: #a0a0a5; margin-top: 2px; }
+.tarih { font-size: 10pt; color: #d0d0d5; margin-top: 4px; }
+.satir { font-size: 9pt; color: #a0a0a5; margin-top: 2px; }
+.para { display: flex; margin-top: 8px; }
 .kutu { margin-right: 28px; }
 .etiket { font-size: 8.5pt; color: #a0a0a5; }
 .deger { font-size: 12pt; font-weight: bold; color: #ffffff; }
 .deger.borc { color: #e8963c; }
 .deger.odendi { color: #4cb078; }
-.iptal { width: 110px; text-align: center; margin-top: 10px; padding: 6px 0; border-radius: 8px; border: 1px solid #e06060; color: #e06060; font-size: 10pt; font-weight: bold; }
-.iptal:hover { background-color: #3a2a2c; }
+.not { font-size: 9pt; color: #e8963c; margin-top: 4px; }
+.islem { width: 170px; padding: 14px 16px 0 0; }
+.sayim { font-size: 10pt; font-weight: bold; color: #c9a45c; text-align: center; margin-bottom: 10px; }
+.dugme { width: 150px; text-align: center; margin-top: 8px; padding: 7px 0; border-radius: 8px; font-size: 10pt; font-weight: bold; }
+.dugme.detay { border: 1px solid #c9a45c; color: #c9a45c; }
+.dugme.detay:hover { background-color: #3a3426; }
+.dugme.iptal { border: 1px solid #e06060; color: #e06060; }
+.dugme.iptal:hover { background-color: #3a2a2c; }
 .gizli { display: none; }
 ";
         }
@@ -284,7 +331,7 @@ namespace RentACar.UI
             try
             {
                 if (_oturum.MusteriId is not int id) return;
-                _tumu = _servis.MusteriKiralamalari(id).Select(k => new RezervasyonSatiri(k)).ToList();
+                _tumu = _servis.MusteriKiralamalari(id).Select(k => new RezervasyonSatiri(k, _servis.EkHizmetAdlari(k.Id))).ToList();
                 Goster();
             }
             catch (Exception ex)
@@ -316,12 +363,14 @@ namespace RentACar.UI
 
         private void KartTiklandi(object? sender, TileViewHtmlElementMouseEventArgs e)
         {
-            if (e.ElementId != "iptal" || _kartlar.GetRow(e.RowHandle) is not RezervasyonSatiri satir || !satir.IptalEdilebilir)
+            if (_kartlar.GetRow(e.RowHandle) is not RezervasyonSatiri satir) return;
+            if (e.ElementId == "detay") { DetayiAc(satir); return; }
+            if (e.ElementId != "iptal" || !satir.IptalEdilebilir)
                 return;
             if (_oturum.MusteriId is not int musteriId) return;
 
             var cevap = XtraMessageBox.Show(
-                $"{satir.Baslik} için {satir.Tarihler} tarihli rezervasyonunuzu iptal etmek istiyor musunuz?",
+                $"{satir.Baslik} için {satir.TarihMetni} tarihli rezervasyonunuzu iptal etmek istiyor musunuz?",
                 "Rezervasyonu İptal Et", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (cevap != DialogResult.Yes) return;
 
@@ -339,6 +388,19 @@ namespace RentACar.UI
             {
                 FormYardimci.HataGoster("Rezervasyon iptal edilirken bir hata oluştu:\n" + ex.Message);
             }
+        }
+
+        /// <summary>Kartın "Detay" düğmesi: tam fiyat dökümünü ayrı pencerede gösterir.</summary>
+        private void DetayiAc(RezervasyonSatiri satir)
+        {
+            try
+            {
+                var dokum = _servis.KiralamaDokumuGetir(satir.Kiralama.Id);
+                using var form = new RezervasyonDetayForm(satir, dokum);
+                form.ShowDialog(this);
+            }
+            catch (IsKuraliException ex) { FormYardimci.UyariGoster(ex.Message); }
+            catch (Exception ex) { FormYardimci.HataGoster("Rezervasyon detayı açılırken bir hata oluştu:\n" + ex.Message); }
         }
     }
 }
