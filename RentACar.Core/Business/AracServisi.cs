@@ -62,6 +62,17 @@ namespace RentACar.Business
                 .ToList();
         }
 
+        /// <summary>
+        /// Kiralama sihirbazı için: tarih çakışması olmayan, bakımda olmayan VE belgeleri (trafik sigortası, kasko, muayene)
+        /// kiralama bitişine kadar geçerli olan araçlar.
+        /// </summary>
+        public List<Arac> KiralanabilirAraclariListele(DateTime baslangic, DateTime bitis, string? kategoriAdi = null)
+        {
+            return MusaitAraclariListele(baslangic, bitis, kategoriAdi)
+                .Where(a => a.SuresiGecenBelgeler(bitis).Count == 0)   // belge süresi kiralama bitişinden önce dolmamalı
+                .ToList();
+        }
+
         /// <summary>Tek bir aracın verilen tarihlerde kiralanabilir olup olmadığı.</summary>
         public bool MusaitMi(int aracId, DateTime baslangic, DateTime bitis)
         {

@@ -9,7 +9,7 @@ namespace RentACar.Business
     public sealed record TeslimOnizlemesi(int GecikmeGunu, decimal GecikmeUcreti, decimal YeniToplam);
 
     /// <summary>Kiralama başlatma, teslim alma ve iptal işlemleri.</summary>
-    public class KiralamaServisi : ServisBase
+    public partial class KiralamaServisi : ServisBase
     {
         // Ehliyet en az bu kadar yıllık olmalı
         public const int MinimumEhliyetYili = 1;
@@ -104,71 +104,13 @@ namespace RentACar.Business
 
         // ---------------- Kiralama başlat ----------------
 
+        /// <summary>
+        /// Basit kiralama (güvence/ek hizmet/kampanya yok). Asıl iş KiralamaIstegi alan aşırı yüklemede yapılır;
+        /// böylece eski çağıranlar ve eski fiyatlar aynen çalışır.
+        /// </summary>
         public Kiralama KiralamaBaslat(int musteriId, int aracId, DateTime baslangic, DateTime bitis)
         {
-            // 1) Tarihler mantıklı mı?
-            TarihleriKontrolEt(baslangic, bitis);
-
-            // 2) Araç var mı ve müsait mi?
-            Arac arac = AraciKategorisiyleGetir(aracId);
-            if (arac.Durum == AracDurumu.Kirada)
-                throw new IsKuraliException($"{arac} şu anda kirada.");
-            if (arac.Durum == AracDurumu.Bakimda)
-                throw new IsKuraliException($"{arac} bakımda olduğu için kiralanamaz.");
-
-            // 3) Müşteri var mı ve ehliyeti en az 1 yıllık mı?
-            Musteri musteri = KayitGetir(_musteriRepo, musteriId, "Müşteri");
-            DateTime ehliyetYeterliOlacagiTarih = musteri.EhliyetTarihi.Date.AddYears(MinimumEhliyetYili);
-            if (ehliyetYeterliOlacagiTarih > baslangic.Date)
-                throw new IsKuraliException(
-                    $"Müşterinin ehliyeti en az {MinimumEhliyetYili} yıllık olmalıdır. " +
-                    $"Bu müşteri {ehliyetYeterliOlacagiTarih:dd.MM.yyyy} tarihinden itibaren araç kiralayabilir.");
-
-            // 4) Aynı araç için bu tarihlerle çakışan aktif kiralama var mı?
-            //    İki aralık çakışır: mevcut başlangıç <= yeni bitiş VE yeni başlangıç <= mevcut bitiş
-            DateTime yeniBaslangic = baslangic.Date;
-            DateTime yeniBitis = bitis.Date;
-            bool cakismaVar = _kiralamaRepo.Find(k =>
-                    k.AracId == aracId &&
-                    k.Durum == KiralamaDurumu.Aktif &&
-                    k.BaslangicTarihi <= yeniBitis &&
-                    yeniBaslangic <= k.BitisTarihi)
-                .Any();
-            if (cakismaVar)
-                throw new IsKuraliException("Bu araç seçilen tarihlerde başka bir kiralamada.");
-
-            // 5) Kiralamayı oluştur ve ücreti hesapla
-            var kiralama = new Kiralama
-            {
-                AracId = arac.Id,
-                MusteriId = musteri.Id,
-                BaslangicTarihi = yeniBaslangic,
-                BitisTarihi = yeniBitis,
-                Durum = KiralamaDurumu.Aktif
-            };
-            kiralama.ToplamUcret = UcretHesapla(arac, kiralama.GunSayisi);
-
-            // 6) Kiralama kaydı ve aracın "Kirada" yapılması birlikte yapılır:
-            //    transaction sayesinde biri başarısız olursa ikisi de geri alınır
-            using var islem = _context.Database.BeginTransaction();
-            try
-            {
-                _kiralamaRepo.Add(kiralama);
-
-                arac.Durum = AracDurumu.Kirada;
-                _aracRepo.Update(arac);
-
-                islem.Commit();
-            }
-            catch
-            {
-                islem.Rollback();
-                _context.Entry(kiralama).State = EntityState.Detached;
-                DegisiklikleriGeriAl(arac);
-                throw;
-            }
-
-            return kiralama;
+            return KiralamaBaslat(new KiralamaIstegi { MusteriId = musteriId, AracId = aracId, Baslangic = baslangic, Bitis = bitis });
         }
 
         // ---------------- Teslim al ----------------
