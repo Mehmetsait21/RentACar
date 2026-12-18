@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using RentACar.Entities;
 
 namespace RentACar.DataAccess
@@ -15,12 +16,40 @@ namespace RentACar.DataAccess
             // rentacar.db dosyası ve tablolar yoksa oluştur, varsa dokunma
             context.Database.EnsureCreated();
 
+            // Giriş sistemi tablosu (eski veritabanlarında yoksa eklenir)
+            KullaniciTablosunuHazirla(context);
+
             // İlk kurulumda örnek veri eklenir; daha önce eklenmişse tekrar eklenmez
             if (!context.Kategoriler.Any())
                 OrnekVeriEkle(context);
 
             // Eski veritabanlarında olmayan araçlar sonradan eklenir (var olan kayıtlara dokunulmaz)
             FiloyuGenislet(context);
+        }
+
+        /// <summary>
+        /// Kullanıcılar tablosunu güvenli biçimde hazırlar.
+        /// Neden elle SQL? EnsureCreated yalnızca veritabanı HİÇ yokken tablo oluşturur; var olan bir
+        /// rentacar.db'ye sonradan eklenen yeni tabloyu oluşturmaz. "IF NOT EXISTS" sayesinde mevcut tablolara
+        /// ve verilere dokunulmaz, tablo varsa hiçbir şey yapılmaz. (Sütunlar EF modeliyle birebir aynıdır.)
+        /// </summary>
+        private static void KullaniciTablosunuHazirla(RentACarDbContext context)
+        {
+            context.Database.ExecuteSqlRaw(@"
+                CREATE TABLE IF NOT EXISTS ""Kullanicilar"" (
+                    ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_Kullanicilar"" PRIMARY KEY AUTOINCREMENT,
+                    ""KullaniciAdi"" TEXT NOT NULL,
+                    ""ParolaHash"" TEXT NOT NULL,
+                    ""ParolaTuzu"" TEXT NOT NULL,
+                    ""Rol"" TEXT NOT NULL,
+                    ""MusteriId"" INTEGER NULL,
+                    ""OlusturmaTarihi"" TEXT NOT NULL,
+                    CONSTRAINT ""FK_Kullanicilar_Musteriler_MusteriId"" FOREIGN KEY (""MusteriId"") REFERENCES ""Musteriler"" (""Id"") ON DELETE RESTRICT
+                );");
+            context.Database.ExecuteSqlRaw(
+                @"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_Kullanicilar_KullaniciAdi"" ON ""Kullanicilar"" (""KullaniciAdi"");");
+            context.Database.ExecuteSqlRaw(
+                @"CREATE INDEX IF NOT EXISTS ""IX_Kullanicilar_MusteriId"" ON ""Kullanicilar"" (""MusteriId"");");
         }
 
         /// <summary>

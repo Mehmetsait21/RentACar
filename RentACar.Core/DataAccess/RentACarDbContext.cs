@@ -20,6 +20,7 @@ namespace RentACar.DataAccess
         public DbSet<Musteri> Musteriler => Set<Musteri>();
         public DbSet<Kiralama> Kiralamalar => Set<Kiralama>();
         public DbSet<Odeme> Odemeler => Set<Odeme>();
+        public DbSet<Kullanici> Kullanicilar => Set<Kullanici>();
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -85,6 +86,22 @@ namespace RentACar.DataAccess
 
                 e.HasOne(k => k.Musteri)
                  .WithMany(m => m.Kiralamalar)
+                 .HasForeignKey(k => k.MusteriId)
+                 .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // --- Kullanıcı (giriş hesapları) ---
+            modelBuilder.Entity<Kullanici>(e =>
+            {
+                e.Property(k => k.KullaniciAdi).IsRequired().HasMaxLength(100);
+                e.HasIndex(k => k.KullaniciAdi).IsUnique();   // aynı kullanıcı adı / e-posta ikinci kez kayıt olamaz
+                e.Property(k => k.ParolaHash).IsRequired();
+                e.Property(k => k.ParolaTuzu).IsRequired();
+                e.Property(k => k.Rol).HasConversion<string>();
+
+                // Müşteri hesabı bir müşteri kaydına bağlıdır; hesabı olan müşteri silinemez
+                e.HasOne(k => k.Musteri)
+                 .WithMany()
                  .HasForeignKey(k => k.MusteriId)
                  .OnDelete(DeleteBehavior.Restrict);
             });

@@ -42,3 +42,13 @@ namespace RentACar.Entities
         Kart
     }
 }
+
+namespace RentACar.Entities
+{
+    /// <summary>Giriş yapan kullanıcının rolü (misafir veritabanında tutulmaz; giriş yapmamış kişidir).</summary>
+    public enum KullaniciRolu
+    {
+        Yonetici,
+        Musteri
+    }
+}
