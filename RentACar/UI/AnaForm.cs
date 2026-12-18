@@ -152,7 +152,7 @@ namespace RentACar.UI
             MenuOgesiEkle("GENEL", MenuOgesi.AnaSayfa, "Ana Sayfa", Simgeler.AnaSayfa, AnaSayfaOlustur);
             MenuOgesiEkle("GENEL", MenuOgesi.Araclar, "Araçlar", Simgeler.Arac, AracFormuOlustur);
             MenuOgesiEkle("GENEL", MenuOgesi.Kampanyalar, "Kampanyalar", Simgeler.Kampanya, () => new KampanyalarForm());
-            MenuOgesiEkle("GENEL", MenuOgesi.Subelerimiz, "Şubelerimiz", Simgeler.Sube, () => new YakindaForm("Şubelerimiz"));
+            MenuOgesiEkle("GENEL", MenuOgesi.Subelerimiz, "Şubelerimiz", Simgeler.Sube, () => new SubelerimizForm());
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Kirala, "Kirala", Simgeler.Kirala, () => new YakindaForm("Kirala"));
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Kiralamalar, "Kiralamalar", Simgeler.Kiralama, () => new KiralamaForm());
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Musteriler, "Müşteriler", Simgeler.Musteri, () => new MusteriForm());
