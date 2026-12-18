@@ -153,7 +153,7 @@ namespace RentACar.UI
             MenuOgesiEkle("GENEL", MenuOgesi.Araclar, "Araçlar", Simgeler.Arac, AracFormuOlustur);
             MenuOgesiEkle("GENEL", MenuOgesi.Kampanyalar, "Kampanyalar", Simgeler.Kampanya, () => new KampanyalarForm());
             MenuOgesiEkle("GENEL", MenuOgesi.Subelerimiz, "Şubelerimiz", Simgeler.Sube, () => new SubelerimizForm());
-            MenuOgesiEkle("YÖNETİM", MenuOgesi.Kirala, "Kirala", Simgeler.Kirala, () => new YakindaForm("Kirala"));
+            MenuOgesiEkle("GENEL", MenuOgesi.Kirala, "Kirala", Simgeler.Kirala, SihirbazOlustur);
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Kiralamalar, "Kiralamalar", Simgeler.Kiralama, () => new KiralamaForm());
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Musteriler, "Müşteriler", Simgeler.Musteri, () => new MusteriForm());
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Kategoriler, "Kategoriler", Simgeler.Kategori, () => new KategoriForm());
@@ -321,6 +321,14 @@ namespace RentACar.UI
             return araclar;
         }
 
+        // Kiralama Sihirbazı: yönetici ve müşteri aynı sihirbazı kullanır, farkı sürücü adımında oturum belirler
+        private KiralamaSihirbaziForm SihirbazOlustur()
+        {
+            var sihirbaz = new KiralamaSihirbaziForm(_oturum);
+            sihirbaz.SayfaIstendi += tur => SayfaAc(tur);
+            return sihirbaz;
+        }
+
         private AnaSayfaForm AnaSayfaOlustur()
         {
             var anaSayfa = new AnaSayfaForm(_oturum);
@@ -335,6 +343,14 @@ namespace RentACar.UI
         {
             try
             {
+                // Kiralayabilen roller (yönetici, müşteri) Araç adımından başlayan sihirbaza gider; misafir sadece listeyi görür
+                if (_oturum.Yapabilir(Islem.MusteriAdinaKiralamaBaslat) || _oturum.Yapabilir(Islem.KendiAdinaKiralamaBaslat))
+                {
+                    if (SayfaAc(MenuOgesi.Kirala) is KiralamaSihirbaziForm sihirbaz)
+                        sihirbaz.Baslat(null, baslangic, bitis, kategori);
+                    return;
+                }
+
                 if (SayfaAc(MenuOgesi.Araclar) is AracForm araclar)
                     araclar.TariheGoreFiltrele(baslangic, bitis, kategori);
             }
@@ -414,10 +430,11 @@ namespace RentACar.UI
         {
             try
             {
-                if (_oturum.Yapabilir(Islem.MusteriAdinaKiralamaBaslat))
-                    YoneticiKiralamasi(aracId, baslangic, bitis);
-                else if (_oturum.Yapabilir(Islem.KendiAdinaKiralamaBaslat) && _oturum.MusteriId is int musteriId)
-                    MusteriKiralamasi(musteriId, aracId, baslangic, bitis);
+                if (_oturum.Yapabilir(Islem.MusteriAdinaKiralamaBaslat) || _oturum.Yapabilir(Islem.KendiAdinaKiralamaBaslat))
+                {
+                    if (SayfaAc(MenuOgesi.Kirala) is KiralamaSihirbaziForm sihirbaz)
+                        sihirbaz.Baslat(aracId, baslangic, bitis);   // araç ve tarih hazır: Güvence adımından devam edilir
+                }
                 else
                     GirisGerekli();
             }
@@ -425,23 +442,6 @@ namespace RentACar.UI
             {
                 FormYardimci.HataGoster("Kiralama başlatılırken bir hata oluştu:\n" + ex.Message);
             }
-        }
-
-        // Yönetici: Kiralamalar sayfası araç seçili olarak açılır, müşteriyi yönetici seçer
-        private void YoneticiKiralamasi(int aracId, DateTime baslangic, DateTime bitis)
-        {
-            if (SayfaAc(MenuOgesi.Kiralamalar) is KiralamaForm kiralama && kiralama.AracSec(aracId, baslangic, bitis))
-                BilgiSeridiYaz("Müşteri seçip Kiralamayı Başlat'a basın");
-        }
-
-        // Müşteri: kendi adına, onay penceresiyle kiralar
-        private void MusteriKiralamasi(int musteriId, int aracId, DateTime baslangic, DateTime bitis)
-        {
-            Arac arac = new AracServisi().Getir(aracId) ?? throw new IsKuraliException("Araç bulunamadı.");
-            using var onay = new KiralamaOnayFormu(musteriId, arac, baslangic, bitis);
-            onay.ShowDialog(this);
-            if (onay.Kiralandi)
-                SayfaAc(MenuOgesi.Rezervasyonlarim);
         }
 
         // Misafir: önce giriş yapması gerektiği söylenir; isterse giriş ekranına dönülür

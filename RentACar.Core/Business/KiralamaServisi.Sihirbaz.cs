@@ -45,7 +45,7 @@ namespace RentACar.Business
             });
         }
 
-        private static int GunSayisi(DateTime baslangic, DateTime bitis) =>
+        public static int GunSayisi(DateTime baslangic, DateTime bitis) =>
             new Kiralama { BaslangicTarihi = baslangic.Date, BitisTarihi = bitis.Date }.GunSayisi;
 
         private GuvencePaketi GuvenceGetir(int id) =>

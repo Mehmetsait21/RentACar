@@ -51,7 +51,7 @@ namespace RentACar.Business
     {
         private static readonly IReadOnlySet<MenuOgesi> Menuler = new HashSet<MenuOgesi>
         {
-            MenuOgesi.AnaSayfa, MenuOgesi.Araclar, MenuOgesi.Kampanyalar, MenuOgesi.Subelerimiz,
+            MenuOgesi.AnaSayfa, MenuOgesi.Araclar, MenuOgesi.Kirala, MenuOgesi.Kampanyalar, MenuOgesi.Subelerimiz,
             MenuOgesi.AracAsistani, MenuOgesi.Rezervasyonlarim, MenuOgesi.Profilim
         };
 

@@ -1,0 +1,370 @@
+using System.Drawing;
+using System.Globalization;
+using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.DXErrorProvider;
+using RentACar.Business;
+using RentACar.Business.FiyatHesaplama;
+using RentACar.Business.Vitrin;
+using RentACar.Entities;
+
+namespace RentACar.UI
+{
+    /// <summary>
+    /// Kiralama Sihirbazı: 5 adımda (Tarih ve Şube → Araç → Güvence ve Ekstralar → Sürücü → Özet ve Onay) kiralama oluşturur.
+    /// Sağdaki "Rezervasyon Özeti" her adımda görünür ve seçimlere göre canlı güncellenir.
+    /// Bu dosya: iskelet, ortak durum, özet paneli ve gezinme. Adımların içi KiralamaSihirbaziForm.Adimlar.cs dosyasındadır.
+    /// </summary>
+    public partial class KiralamaSihirbaziForm : XtraForm, ISayfa
+    {
+        private static readonly CultureInfo Tr = new("tr-TR");
+        private const int AdimSayisi = 5;
+        private const int BasariAdimi = 5;   // 0-4: adımlar, 5: başarı ekranı
+
+        // ---- Servisler (arayüz DbContext'e değil iş katmanına konuşur)
+        private readonly IOturum _oturum;
+        private readonly KiralamaServisi _kiralama = new();
+        private readonly AracServisi _araclar = new();
+        private readonly MusteriServisi _musteriler = new();
+        private readonly GuvenceServisi _guvenceServisi = new();
+        private readonly SubeServisi _subeServisi = new();
+        private readonly KategoriServisi _kategoriServisi = new();
+
+        // ---- Sihirbazın seçimleri
+        private Arac? _arac;
+        private GuvencePaketi? _guvence;
+        private readonly HashSet<int> _ekHizmetler = new();
+        private Musteri? _musteri;
+        private string? _uygulananKod;
+        private int _adim;
+        private bool _yukleniyor = true;   // kod ile alan doldururken olayların tetiklenmesini engeller
+
+        // ---- Ortak arayüz parçaları
+        private DevExpress.XtraEditors.StepProgressBar _cubuk = null!;
+        private readonly Panel[] _adimPaneli = new Panel[AdimSayisi + 1];
+        private Panel _altPanel = null!;
+        private SimpleButton _geriDugme = null!, _devamDugme = null!;
+        private readonly DXErrorProvider _hata = new();
+
+        /// <summary>Başarı ekranındaki "Rezervasyonlarım / Kiralamalar'a git" düğmesi için ana pencereye haber verir.</summary>
+        public event Action<MenuOgesi>? SayfaIstendi;
+
+        public KiralamaSihirbaziForm(IOturum oturum)
+        {
+            _oturum = oturum;
+            Text = "Kirala";
+            _hata.ContainerControl = this;
+
+            ArayuzuOlustur();
+            _yukleniyor = false;   // kurulum bitti; artık seçim değişiklikleri özeti günceller
+            Sifirla();
+        }
+
+        private bool YoneticiMi => _oturum.Yapabilir(Islem.MusteriAdinaKiralamaBaslat);
+
+        // ================= Ana iskelet =================
+
+        private void ArayuzuOlustur()
+        {
+            // Üst: adım çubuğu
+            _cubuk = new DevExpress.XtraEditors.StepProgressBar
+            {
+                Dock = DockStyle.Top,
+                Height = 92,
+                AllowUserInteraction = DevExpress.Utils.DefaultBoolean.False,   // adımlar yalnızca Geri/Devam ile değişir
+                ContentAlignment = ContentAlignment.MiddleCenter
+            };
+            string[] adimlar = { "Tarih ve Şube", "Araç", "Güvence ve Ekstralar", "Sürücü", "Özet ve Onay" };
+            for (int i = 0; i < adimlar.Length; i++)
+            {
+                var oge = new StepProgressBarItem($"{i + 1}. {adimlar[i]}");
+                _cubuk.Items.Add(oge);
+            }
+
+            // Alt: Geri / Devam
+            _geriDugme = FormYardimci.Dugme("Geri", Simgeler.Guncelle, Geri);
+            _geriDugme.Dock = DockStyle.Left;
+            _geriDugme.Width = 130;
+            _devamDugme = FormYardimci.Dugme("Devam", Simgeler.Baslat, Devam);
+            _devamDugme.Dock = DockStyle.Right;
+            _devamDugme.Width = 230;
+            FormYardimci.DugmeyiOneCikar(_devamDugme);
+            _altPanel = new Panel { Dock = DockStyle.Bottom, Height = 64, Padding = new Padding(24, 10, 24, 12) };
+            _altPanel.Controls.Add(_devamDugme);
+            _altPanel.Controls.Add(_geriDugme);
+
+            // Orta: adım panelleri (aynı yerde üst üste, biri görünür)
+            var orta = new Panel { Dock = DockStyle.Fill };
+            var icerik = new Panel { Dock = DockStyle.Fill };
+            orta.Controls.Add(icerik);
+            orta.Controls.Add(_altPanel);
+
+            _adimPaneli[0] = Adim1Olustur();
+            _adimPaneli[1] = Adim2Olustur();
+            _adimPaneli[2] = Adim3Olustur();
+            _adimPaneli[3] = Adim4Olustur();
+            _adimPaneli[4] = Adim5Olustur();
+            _adimPaneli[BasariAdimi] = BasariOlustur();
+            foreach (Panel p in _adimPaneli)
+            {
+                p.Dock = DockStyle.Fill;
+                p.Visible = false;
+                icerik.Controls.Add(p);
+            }
+
+            // Form: önce Fill, sonra kenarlar (WinForms yerleşim sırası)
+            Controls.Add(orta);
+            Controls.Add(OzetPaneliOlustur());
+            Controls.Add(_cubuk);
+        }
+
+        /// <summary>Adım başlığı: büyük başlık + soluk açıklama.</summary>
+        private static LabelControl Baslik(string ana, string aciklama)
+        {
+            var l = new LabelControl
+            {
+                Dock = DockStyle.Top,
+                AutoSizeMode = LabelAutoSizeMode.None,
+                Height = 74,
+                AllowHtmlString = true,
+                Text = $"<size=18><b>{ana}</b></size><br><size=10><color={ColorTranslator.ToHtml(Tema.SolukYazi)}>{aciklama}</color></size>"
+            };
+            l.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
+            return l;
+        }
+
+        // ================= Sağ panel: Rezervasyon Özeti =================
+
+        private HeroPaneli _ozetFoto = null!;
+        private LabelControl _ozetAracAdi = null!, _ozetTarihler = null!, _ozetSubeler = null!, _ozetToplam = null!;
+        private TableLayoutPanel _dokumTablosu = null!;
+
+        private Control OzetPaneliOlustur()
+        {
+            var panel = new Panel { Dock = DockStyle.Right, Width = 360, Padding = new Padding(16, 8, 20, 16) };
+
+            _ozetToplam = new LabelControl { Dock = DockStyle.Bottom, AutoSizeMode = LabelAutoSizeMode.None, Height = 64, AllowHtmlString = true };
+            _ozetToplam.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
+
+            _dokumTablosu = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                AutoScroll = true
+            };
+            _dokumTablosu.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            _dokumTablosu.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+            _ozetSubeler = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 46, AllowHtmlString = true };
+            _ozetTarihler = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 46, AllowHtmlString = true };
+            _ozetAracAdi = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 34, AllowHtmlString = true };
+            _ozetFoto = new HeroPaneli { Dock = DockStyle.Top, Height = 190, KoseYaricapi = 14, SolKaraltma = false };
+
+            var baslik = new LabelControl
+            {
+                Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 36, AllowHtmlString = true,
+                Text = "<size=14><b>Rezervasyon Özeti</b></size>"
+            };
+
+            // Fill en önce, kenarlar sonra eklenir; üstten alta görünüm: başlık, foto, araç adı, tarihler, şubeler, döküm
+            panel.Controls.Add(_dokumTablosu);
+            panel.Controls.Add(_ozetToplam);
+            panel.Controls.Add(_ozetSubeler);
+            panel.Controls.Add(_ozetTarihler);
+            panel.Controls.Add(_ozetAracAdi);
+            panel.Controls.Add(_ozetFoto);
+            panel.Controls.Add(baslik);
+            return panel;
+        }
+
+        private static string Para(decimal tutar) => tutar.ToString("N0", Tr) + " ₺";
+        private static string Soluk(string metin) => $"<color={ColorTranslator.ToHtml(Tema.SolukYazi)}>{metin}</color>";
+
+        /// <summary>Özet panelini mevcut seçimlere göre yeniden çizer. Hata olursa panel sessizce boş kalır (hata ilgili adımda gösterilir).</summary>
+        private void OzetiGuncelle()
+        {
+            if (_yukleniyor) return;
+
+            // Araç
+            _ozetFoto.Foto = _arac != null ? AracFotografi.Getir(_arac.Plaka) : null;
+            _ozetAracAdi.Text = _arac != null
+                ? $"<size=12><b>{_arac.Marka} {_arac.Model}</b></size>  {Soluk(_arac.Kategori.Ad)}"
+                : Soluk("Henüz araç seçilmedi");
+
+            // Tarih ve şubeler
+            var (bas, bit) = TarihleriOku();
+            int gun = KiralamaServisi.GunSayisi(bas, bit);
+            _ozetTarihler.Text = $"{bas:dd MMM yyyy} {Soluk(SaatMetni(_alisSaat))}  →  {bit:dd MMM yyyy} {Soluk(SaatMetni(_iadeSaat))}<br>{Soluk($"{gun} günlük kiralama")}";
+            string alis = SubeAdi(_alisSube), iade = _farkliSube.Checked ? SubeAdi(_iadeSube) : alis;
+            _ozetSubeler.Text = $"Alış: <b>{alis}</b><br>İade: <b>{iade}</b>";
+
+            // Fiyat dökümü
+            FiyatDokumu? dokum = DokumuHesapla(bas, bit);
+            _dokumTablosu.SuspendLayout();
+            _dokumTablosu.Controls.Clear();
+            _dokumTablosu.RowStyles.Clear();
+            _dokumTablosu.RowCount = 0;
+            if (dokum != null)
+            {
+                foreach (FiyatKalemi k in dokum.Kalemler)
+                    DokumSatiriEkle(k.Ad, (k.Tutar < 0 ? "−" : "") + Para(Math.Abs(k.Tutar)),
+                        k.Tur is KalemTuru.UzunDonemIndirimi or KalemTuru.KampanyaIndirimi ? Tema.Basarili : Tema.AcikYazi);
+            }
+            _dokumTablosu.ResumeLayout();
+
+            _ozetToplam.Text = dokum == null
+                ? Soluk("Toplam tutar için araç seçin")
+                : $"<size=10>{Soluk("TOPLAM")}</size><br><size=22><b><color={ColorTranslator.ToHtml(Tema.Altin)}>{Para(dokum.Toplam)}</color></b></size>";
+        }
+
+        private void DokumSatiriEkle(string ad, string tutar, Color tutarRengi)
+        {
+            var sol = new LabelControl { Text = ad, Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, 4, 8, 4) };
+            sol.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+            var sag = new LabelControl { Text = tutar, AutoSizeMode = LabelAutoSizeMode.Horizontal, Anchor = AnchorStyles.Right | AnchorStyles.Top, Padding = new Padding(0, 4, 0, 4) };
+            sag.Appearance.ForeColor = tutarRengi;
+            sag.Appearance.Font = Tema.Yazi(9.5F, FontStyle.Bold);
+            _dokumTablosu.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            int satir = _dokumTablosu.RowCount++;
+            _dokumTablosu.Controls.Add(sol, 0, satir);
+            _dokumTablosu.Controls.Add(sag, 1, satir);
+        }
+
+        /// <summary>
+        /// Seçimlere göre fiyat dökümünü hesaplar; araç yoksa ya da tarih geçersizse null.
+        /// Daha önce uygulanan kampanya kodu artık geçerli değilse (tarih/araç değişti) koddan vazgeçilir ve kullanıcıya nedeni yazılır.
+        /// </summary>
+        private FiyatDokumu? DokumuHesapla(DateTime bas, DateTime bit)
+        {
+            if (_arac == null) return null;
+            try
+            {
+                return _kiralama.FiyatDokumuHesapla(_arac.Id, bas, bit, _guvence?.Id, _ekHizmetler, _uygulananKod);
+            }
+            catch (IsKuraliException ex) when (_uygulananKod != null)
+            {
+                string eski = _uygulananKod;
+                _uygulananKod = null;
+                KodSonucunuYaz($"{eski} kodu artık geçerli değil: {ex.Message}", false);
+                return DokumuHesapla(bas, bit);
+            }
+            catch (IsKuraliException)
+            {
+                return null;   // tarih geçersiz: ilgili adım uyarıyı kendisi gösterir
+            }
+        }
+
+        // ================= Gezinme =================
+
+        private void AdimaGit(int adim)
+        {
+            _adim = adim;
+            for (int i = 0; i < _adimPaneli.Length; i++)
+                _adimPaneli[i].Visible = i == adim;
+
+            bool basari = adim == BasariAdimi;
+            _altPanel.Visible = !basari;
+            _cubuk.SelectedItemIndex = Math.Min(adim, AdimSayisi - 1);
+            for (int i = 0; i < AdimSayisi; i++)
+                _cubuk.Items[i].State = i <= adim ? StepProgressBarItemState.Active : StepProgressBarItemState.Inactive;
+
+            _geriDugme.Visible = adim > 0;
+            _devamDugme.Text = adim == AdimSayisi - 1 ? "Kiralamayı Onayla" : "Devam";
+
+            // Adıma girerken o adımın içeriği güncel seçimlere göre yenilenir
+            switch (adim)
+            {
+                case 1: AraclariYukle(); break;
+                case 2: GuvenceKartlariniGuncelle(); break;
+                case 3: SurucuAdiminiHazirla(); break;
+                case 4: OnayAdiminiHazirla(); break;
+            }
+            OzetiGuncelle();
+        }
+
+        private void Geri()
+        {
+            if (_adim > 0) AdimaGit(_adim - 1);
+        }
+
+        private void Devam()
+        {
+            try
+            {
+                if (!AdimiDogrula(_adim)) return;
+                if (_adim == AdimSayisi - 1) KiralamayiOnayla();
+                else AdimaGit(_adim + 1);
+            }
+            catch (IsKuraliException ex) { FormYardimci.UyariGoster(ex.Message); }
+            catch (Exception ex) { FormYardimci.HataGoster("İşlem sırasında bir hata oluştu:\n" + ex.Message); }
+        }
+
+        private bool AdimiDogrula(int adim) => adim switch
+        {
+            0 => Adim1Dogrula(),
+            1 => Adim2Dogrula(),
+            2 => true,   // güvence her zaman seçili (varsayılan), ek hizmet isteğe bağlı
+            3 => Adim4Dogrula(),
+            4 => Adim5Dogrula(),
+            _ => true
+        };
+
+        // ================= Dışarıdan başlatma =================
+
+        /// <summary>
+        /// Sihirbazı verilen ön seçimlerle açar. Araç ve tarih biliniyorsa Güvence adımından,
+        /// yalnızca tarih/kategori biliniyorsa Araç adımından, hiçbiri yoksa baştan başlar.
+        /// </summary>
+        public void Baslat(int? aracId = null, DateTime? baslangic = null, DateTime? bitis = null, string? kategori = null)
+        {
+            Sifirla();
+            if (baslangic == null && aracId == null && kategori == null)
+            {
+                AdimaGit(0);
+                return;
+            }
+
+            DateTime bas = (baslangic ?? DateTime.Today).Date;
+            if (bas < DateTime.Today) bas = DateTime.Today;
+            DateTime bit = (bitis ?? bas.AddDays(3)).Date;
+            if (bit < bas) bit = bas;
+            TarihleriYaz(bas, bit);
+            KategoriSec(kategori);
+
+            if (aracId is int id)
+            {
+                try
+                {
+                    _arac = _araclar.KiralanabilirAraclariListele(bas, bit).FirstOrDefault(a => a.Id == id);
+                    if (_arac == null)
+                    {
+                        FormYardimci.UyariGoster("Seçtiğiniz araç bu tarihlerde müsait değil ya da poliçesi geçerli değil. Lütfen listeden başka bir araç seçin.");
+                        AdimaGit(1);
+                        return;
+                    }
+                    AdimaGit(2);
+                    return;
+                }
+                catch (IsKuraliException ex) { FormYardimci.UyariGoster(ex.Message); AdimaGit(0); return; }
+            }
+            AdimaGit(1);
+        }
+
+        public void SayfaGosterildi()
+        {
+            // Yönetici: başka sayfada eklenen müşteriler listede görünsün
+            if (YoneticiMi) MusteriListesiniYukle();
+        }
+
+        /// <summary>Tüm seçimleri başa döndürür (Yeni Kiralama ve ilk açılış).</summary>
+        private void Sifirla()
+        {
+            _arac = null;
+            _ekHizmetler.Clear();
+            _uygulananKod = null;
+            _guvence = null;
+            _musteri = YoneticiMi ? null : (_oturum.MusteriId is int id ? _musteriler.Getir(id) : null);
+            AdimlariSifirla();
+            AdimaGit(0);
+        }
+    }
+}
