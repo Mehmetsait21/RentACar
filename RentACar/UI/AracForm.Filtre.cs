@@ -32,35 +32,21 @@ namespace RentACar.UI
 
         private Control FiltreCubuguOlustur()
         {
-            var cubuk = new Panel { Dock = DockStyle.Top, Height = 62, Padding = new Padding(14, 8, 14, 6) };
+            // İki satır: üstte arama + Kart/Liste + Yeni Araç, altta kategori düğmeleri + açılır listeler.
+            // Her satır ayrı panel olduğu için hiçbir şey dar pencerede kesilmez.
+            var cubuk = new Panel { Dock = DockStyle.Top, Height = 104, Padding = new Padding(14, 8, 14, 6) };
 
-            // Tek satır: solda arama + kategori düğmeleri, sağda açılır listeler, görünüm değiştirici ve Yeni Araç
-            var tablo = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
-            tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            tablo.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            tablo.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            // ---- Üst satır
+            var ust = new Panel { Dock = DockStyle.Top, Height = 44 };
 
-            // Sol taraf
-            var sol = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, FlowDirection = FlowDirection.LeftToRight };
-
-            _aramaEdit = new TextEdit { Width = 220 };
-            _aramaEdit.Properties.NullValuePrompt = "Marka, model veya plaka ara...";
+            _aramaEdit = new TextEdit { Dock = DockStyle.Fill };
+            _aramaEdit.Properties.NullValuePrompt = "Marka, model, plaka veya kategori ara...";
             _aramaEdit.Properties.NullValuePromptShowForEmptyValue = true;
             _aramaEdit.Properties.ShowNullValuePromptWhenFocused = true;
-            _aramaEdit.Margin = new Padding(0, 8, 12, 0);
+            _aramaEdit.Properties.Appearance.Font = Tema.Yazi(10.5F);
             _aramaEdit.EditValueChanged += (s, e) => FiltreUygula();
-
-            _kategoriDugmeleri = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 4, 0, 0) };
-
-            sol.Controls.Add(_aramaEdit);
-            sol.Controls.Add(_kategoriDugmeleri);
-
-            // Sağ taraf
-            var sag = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.LeftToRight };
-
-            _vitesFiltre = FiltreKutusu(150, "Tüm Vitesler", "Manuel", "Otomatik");
-            _yakitFiltre = FiltreKutusu(150, new[] { "Tüm Yakıtlar" }.Concat(Enum.GetValues<YakitTipi>().Select(EnumYardimci.Metin)).ToArray());
-            _siralamaFiltre = FiltreKutusu(160, "Sıralama", "Fiyat: Artan", "Fiyat: Azalan", "Yeni Eklenen");
+            var aramaKap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 3, 12, 3) };
+            aramaKap.Controls.Add(_aramaEdit);
 
             _kartDugmesi = GorunumDugmesi("Kart", "svgimages/outlook%20inspired/card.svg");
             _listeDugmesi = GorunumDugmesi("Liste", "svgimages/outlook%20inspired/listbullets.svg");
@@ -68,23 +54,50 @@ namespace RentACar.UI
             _kartDugmesi.CheckedChanged += (s, e) => { if (_kartDugmesi.Checked) GorunumuDegistir(kart: true); };
             _listeDugmesi.CheckedChanged += (s, e) => { if (_listeDugmesi.Checked) GorunumuDegistir(kart: false); };
 
-            var yeni = new SimpleButton { Text = "Yeni Araç", Size = new Size(130, 36), Margin = new Padding(8, 4, 0, 0) };
+            var yeni = new SimpleButton { Text = "Yeni Araç", Size = new Size(130, 36), Margin = new Padding(8, 0, 0, 0) };
             yeni.ImageOptions.SvgImage = Simgeler.Al("svgimages/icon%20builder/actions_add.svg");
             yeni.ImageOptions.SvgImageSize = new Size(18, 18);
             yeni.Click += (s, e) => YeniKayit();
             FormYardimci.DugmeyiOneCikar(yeni);
             _yeniDugme = yeni;
 
-            sag.Controls.Add(_vitesFiltre);
-            sag.Controls.Add(_yakitFiltre);
-            sag.Controls.Add(_siralamaFiltre);
-            sag.Controls.Add(_kartDugmesi);
-            sag.Controls.Add(_listeDugmesi);
-            sag.Controls.Add(yeni);
+            var ustSag = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 4, 0, 0)
+            };
+            ustSag.Controls.Add(_kartDugmesi);
+            ustSag.Controls.Add(_listeDugmesi);
+            ustSag.Controls.Add(yeni);
 
-            tablo.Controls.Add(sol, 0, 0);
-            tablo.Controls.Add(sag, 1, 0);
-            cubuk.Controls.Add(tablo);
+            // Fill olan önce, kenara yaslanan sonra eklenir
+            ust.Controls.Add(aramaKap);
+            ust.Controls.Add(ustSag);
+
+            // ---- Alt satır
+            var alt = new Panel { Dock = DockStyle.Top, Height = 44 };
+
+            _kategoriDugmeleri = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 4, 0, 0) };
+
+            _vitesFiltre = FiltreKutusu(140, "Tüm Vitesler", "Manuel", "Otomatik");
+            _yakitFiltre = FiltreKutusu(140, new[] { "Tüm Yakıtlar" }.Concat(Enum.GetValues<YakitTipi>().Select(EnumYardimci.Metin)).ToArray());
+            _siralamaFiltre = FiltreKutusu(150, "Sıralama", "Fiyat: Artan", "Fiyat: Azalan", "Yeni Eklenen");
+
+            var altSag = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 4, 0, 0)
+            };
+            altSag.Controls.Add(_vitesFiltre);
+            altSag.Controls.Add(_yakitFiltre);
+            altSag.Controls.Add(_siralamaFiltre);
+
+            alt.Controls.Add(_kategoriDugmeleri);
+            alt.Controls.Add(altSag);
+
+            // Top olanlar ters sırayla dizilir: alt satır önce eklenir
+            cubuk.Controls.Add(alt);
+            cubuk.Controls.Add(ust);
 
             // Tarih filtresi bandı (Ana Sayfa'dan gelindiğinde görünür)
             _tarihBandi = new Panel { Dock = DockStyle.Top, Height = 38, Padding = new Padding(16, 4, 16, 4), Visible = false };
@@ -105,7 +118,7 @@ namespace RentACar.UI
 
         private static CheckButton GorunumDugmesi(string yazi, string simge)
         {
-            var dugme = new CheckButton { Text = yazi, GroupIndex = 1, Size = new Size(84, 36), Margin = new Padding(8, 4, 0, 0) };
+            var dugme = new CheckButton { Text = yazi, GroupIndex = 1, Size = new Size(84, 36), Margin = new Padding(8, 0, 0, 0) };
             dugme.ImageOptions.SvgImage = Simgeler.Al(simge);
             dugme.ImageOptions.SvgImageSize = new Size(18, 18);
             return dugme;
@@ -118,7 +131,7 @@ namespace RentACar.UI
             kutu.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
             kutu.Properties.Items.AddRange(ogeler);
             kutu.SelectedIndex = 0;
-            kutu.Margin = new Padding(0, 8, 8, 0);
+            kutu.Margin = new Padding(8, 4, 0, 0);
             kutu.SelectedIndexChanged += (s, e) => FiltreUygula();
             return kutu;
         }
