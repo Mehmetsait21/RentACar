@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using RentACar.Business.Vitrin;
 using RentACar.Web.Veri;
 
 namespace RentACar.Web.Pages

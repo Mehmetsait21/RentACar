@@ -3,6 +3,10 @@
     "id": "hafta-ici",
     "baslik": "Hafta İçi Fırsatı",
     "etiket": "Hafta içi",
+    "tur": "Bireysel",
+    "kod": "HAFTAICI10",
+    "indirimOrani": 10,
+    "aracPlakasi": "34 HJK 111",
     "ozet": "Pazartesi - Perşembe arası başlayan kiralamalarda sakin günlerin avantajını yaşayın.",
     "detaylar": [
       "Hafta içi alınan araçlarda şehir trafiği daha rahat, şubelerimizde bekleme süresi daha kısadır. Bu yüzden hafta içi başlayan kiralamalarda özel fiyat sunuyoruz.",
@@ -13,13 +17,17 @@
       "En az 2 günlük kiralamalarda geçerlidir.",
       "Diğer kampanyalarla birleştirilemez."
     ],
-    "gecerlilik": "Yıl boyunca geçerli (demo)",
+    "gecerlilik": "31.12.2027 tarihine kadar (demo)",
     "hesabaYansir": false
   },
   {
     "id": "erken-rezervasyon",
     "baslik": "Erken Rezervasyon",
     "etiket": "Erken planla",
+    "tur": "Bireysel",
+    "kod": "ERKEN10",
+    "indirimOrani": 10,
+    "aracPlakasi": "07 ABC 919",
     "ozet": "Yolculuğunuzu önceden planlayın, aracınız ve fiyatınız garanti altında olsun.",
     "detaylar": [
       "Tatil ve bayram dönemlerinde araç bulmak zorlaşabilir. Alış tarihinizden en az 30 gün önce rezervasyon yaparak istediğiniz aracı ayırtabilirsiniz.",
@@ -29,13 +37,17 @@
       "Alış tarihine en az 30 gün kala yapılan rezervasyonlarda geçerlidir.",
       "Kampanyalı rezervasyonda tarih değişikliği, müsaitliğe bağlıdır."
     ],
-    "gecerlilik": "Yıl boyunca geçerli (demo)",
+    "gecerlilik": "31.12.2027 tarihine kadar (demo)",
     "hesabaYansir": false
   },
   {
     "id": "uzun-donem",
     "baslik": "Uzun Dönem Avantajı",
     "etiket": "7+ gün",
+    "tur": "Bireysel",
+    "kod": "UZUNDONEM10",
+    "indirimOrani": 10,
+    "aracPlakasi": "35 PRS 818",
     "ozet": "7 günden uzun kiralamalarda toplam ücretten otomatik ek indirim.",
     "detaylar": [
       "Haftalık ve daha uzun kiralamalarda, kategori fiyatının üzerine ek %10 indirim uygulanır.",
@@ -52,6 +64,10 @@
     "id": "luks-firsat",
     "baslik": "Lüks Araç Fırsatı",
     "etiket": "Lüks",
+    "tur": "Bireysel",
+    "kod": "LUKS3GUN",
+    "indirimOrani": 0,
+    "aracPlakasi": "34 GHJ 423",
     "ozet": "Lüks kategorideki araçlarda 3 gün ve üzeri kiralamalara navigasyon cihazı hediye.",
     "detaylar": [
       "Özel bir akşam, iş seyahati ya da hafta sonu kaçamağı için lüks kategorimizden bir araç seçin; yolunuzu bulmanız için navigasyon cihazını biz hediye edelim.",
@@ -62,7 +78,47 @@
       "Sürücü en az 25 yaşında olmalıdır.",
       "Hediye ek hizmet, kiralama sırasında şubede tanımlanır."
     ],
-    "gecerlilik": "Sınırlı süreli (demo)",
+    "gecerlilik": "30.06.2027 tarihine kadar (demo)",
+    "hesabaYansir": false
+  },
+  {
+    "id": "kurumsal-filo",
+    "baslik": "Kurumsal Filo Avantajı",
+    "etiket": "Kurumsal",
+    "tur": "Kurumsal",
+    "kod": "KURUMSAL12",
+    "indirimOrani": 12,
+    "aracPlakasi": "06 HJK 616",
+    "ozet": "Şirketinizin çalışanları için tüm kategorilerde sabit kurumsal indirim.",
+    "detaylar": [
+      "Kurumsal hesabı olan firmalar, çalışanlarının yaptığı tüm kiralamalarda sabit indirimden yararlanır.",
+      "Aylık tek fatura ve öncelikli araç tahsisi ile iş seyahatleriniz kolaylaşır."
+    ],
+    "kosullar": [
+      "Kurumsal sözleşmesi bulunan firmalar için geçerlidir.",
+      "Diğer kampanyalarla birleştirilemez."
+    ],
+    "gecerlilik": "31.12.2027 tarihine kadar (demo)",
+    "hesabaYansir": false
+  },
+  {
+    "id": "kurumsal-aylik",
+    "baslik": "Aylık Kurumsal Kiralama",
+    "etiket": "30+ gün",
+    "tur": "Kurumsal",
+    "kod": "AYLIK15",
+    "indirimOrani": 15,
+    "aracPlakasi": "34 EFG 515",
+    "ozet": "30 günü aşan kurumsal kiralamalarda ek %15 indirim ve bakım dahil hizmet.",
+    "detaylar": [
+      "Proje süresince araç ihtiyacı olan firmalar için uzun dönemli, sabit fiyatlı kiralama sunuyoruz.",
+      "Periyodik bakım ve lastik değişimi kiralama bedeline dahildir."
+    ],
+    "kosullar": [
+      "Kiralama süresi en az 30 gün olmalıdır.",
+      "Firma adına düzenlenmiş sözleşme gerekir."
+    ],
+    "gecerlilik": "31.12.2027 tarihine kadar (demo)",
     "hesabaYansir": false
   }
 ]

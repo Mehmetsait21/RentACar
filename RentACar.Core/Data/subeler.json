@@ -3,6 +3,7 @@
     "id": "istanbul-kadikoy",
     "ad": "İstanbul Kadıköy Şubesi",
     "sehir": "İstanbul",
+    "tur": "Şehir",
     "adres": "Örnek Mah. Bağdat Cad. No:12, Kadıköy / İstanbul",
     "telefon": "0 (850) 000 00 01",
     "calismaSaatleri": "Hafta içi 08:00 - 20:00, Cumartesi 09:00 - 18:00, Pazar 10:00 - 16:00"
@@ -11,6 +12,7 @@
     "id": "istanbul-havalimani",
     "ad": "İstanbul Havalimanı Şubesi",
     "sehir": "İstanbul",
+    "tur": "Havalimanı",
     "adres": "Örnek Cad. Dış Hatlar Gelen Yolcu Katı, Arnavutköy / İstanbul",
     "telefon": "0 (850) 000 00 02",
     "calismaSaatleri": "Her gün 00:00 - 24:00"
@@ -19,6 +21,7 @@
     "id": "ankara-cankaya",
     "ad": "Ankara Çankaya Şubesi",
     "sehir": "Ankara",
+    "tur": "Şehir",
     "adres": "Örnek Mah. Atatürk Blv. No:48, Çankaya / Ankara",
     "telefon": "0 (850) 000 00 03",
     "calismaSaatleri": "Hafta içi 08:30 - 19:30, Cumartesi 09:00 - 17:00, Pazar kapalı"
@@ -27,8 +30,27 @@
     "id": "izmir-alsancak",
     "ad": "İzmir Alsancak Şubesi",
     "sehir": "İzmir",
+    "tur": "Şehir",
     "adres": "Örnek Mah. Kıbrıs Şehitleri Cad. No:7, Alsancak / İzmir",
     "telefon": "0 (850) 000 00 04",
     "calismaSaatleri": "Hafta içi 08:00 - 20:00, Hafta sonu 09:00 - 18:00"
+  },
+  {
+    "id": "izmir-adnan-menderes",
+    "ad": "İzmir Adnan Menderes Havalimanı Şubesi",
+    "sehir": "İzmir",
+    "tur": "Havalimanı",
+    "adres": "Örnek Cad. Gelen Yolcu Salonu, Gaziemir / İzmir",
+    "telefon": "0 (850) 000 00 05",
+    "calismaSaatleri": "Her gün 06:00 - 24:00"
+  },
+  {
+    "id": "antalya-havalimani",
+    "ad": "Antalya Havalimanı Şubesi",
+    "sehir": "Antalya",
+    "tur": "Havalimanı",
+    "adres": "Örnek Cad. Dış Hatlar Gelen Yolcu Katı, Muratpaşa / Antalya",
+    "telefon": "0 (850) 000 00 06",
+    "calismaSaatleri": "Her gün 00:00 - 24:00"
   }
 ]

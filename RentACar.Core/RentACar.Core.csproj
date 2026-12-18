@@ -13,4 +13,9 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.23" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Kampanya ve şube verileri derlemeye gömülür: web ve masaüstü aynı kaynağı kullanır -->
+    <EmbeddedResource Include="Data\*.json" />
+  </ItemGroup>
+
 </Project>
