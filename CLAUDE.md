@@ -66,3 +66,4 @@ Proje aşağıdaki klasörlere ayrılır:
 - `Kullanicilar` tablosu eski veritabanlarında `VeritabaniBaslatici` içinde `CREATE TABLE IF NOT EXISTS` ile oluşturulur (EnsureCreated var olan veritabanına yeni tablo eklemez).
 - Veritabanında yönetici yoksa uygulama açılışta "Yönetici Hesabı Oluştur" ekranını gösterir. Yönetici hesabı uygulama içinden başka yolla açılmaz.
 - Araç fotoğrafları `RentACar.Web/wwwroot/images/araclar/` içinde, plakaya göre adlandırılmış, 16:10 oranındadır; kaynakları `KAYNAKLAR.md` dosyasındadır.
+- Kampanya ve şube verileri `RentACar.Core/Data/*.json` dosyalarında (derlemeye gömülü) tutulur; web ve masaüstü `KampanyaServisi` / `SubeServisi` (`RentACar.Core/Business/Vitrin/`) üzerinden okur. Veritabanı şemasına dokunmaz.

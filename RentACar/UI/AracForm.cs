@@ -39,6 +39,9 @@ namespace RentACar.UI
         /// <summary>Karttaki "Kirala"ya basılınca tetiklenir: araç Id, alış ve iade tarihi.</summary>
         public event Action<int, DateTime, DateTime>? KiralaIstendi;
 
+        /// <summary>Karta tıklanınca tetiklenir: araç Id (detay sayfası açılır).</summary>
+        public event Action<int>? DetayIstendi;
+
         // Şu an ekranda olan görünüm (kart ya da liste)
         private ColumnView Aktif => (ColumnView)_grid.MainView;
 
@@ -214,6 +217,9 @@ namespace RentACar.UI
                     break;
                 case AracKartiSablonu.KiralaId:
                     KiralaIsteginiGonder(satir);
+                    break;
+                default:
+                    DetayIstendi?.Invoke(satir.Id);   // düğme dışında karta tıklanınca araç detayı açılır
                     break;
             }
         }

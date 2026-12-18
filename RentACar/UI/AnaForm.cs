@@ -313,6 +313,7 @@ namespace RentACar.UI
         {
             var araclar = new AracForm(_oturum);
             araclar.KiralaIstendi += KiralamaIstendi;   // karttaki "Kirala" ve asistan aynı yolu kullanır
+            araclar.DetayIstendi += AracDetayiAc;
             return araclar;
         }
 
@@ -320,6 +321,7 @@ namespace RentACar.UI
         {
             var anaSayfa = new AnaSayfaForm(_oturum);
             anaSayfa.MusaitAraclarIstendi += AnaSayfadanMusaitAraclar;
+            anaSayfa.AracDetayiIstendi += AracDetayiAc;
             anaSayfa.SayfaIstendi += hedef => SayfaAc(hedef switch { HedefSayfa.Araclar => MenuOgesi.Araclar, HedefSayfa.Rezervasyonlarim => MenuOgesi.Rezervasyonlarim, _ => MenuOgesi.Kiralamalar });
             return anaSayfa;
         }
@@ -336,6 +338,54 @@ namespace RentACar.UI
             {
                 FormYardimci.HataGoster("Müsait araçlar listelenirken bir hata oluştu:\n" + ex.Message);
             }
+        }
+
+        // Araç detay sayfası menüde yer almaz; çerçeveye geçici bir sayfa olarak eklenir, Geri ile önceki sayfaya dönülür
+        private (NavigationPage Sayfa, XtraForm Form)? _detay;
+
+        private void AracDetayiAc(int aracId)
+        {
+            try
+            {
+                Arac arac = new AracServisi().Getir(aracId) ?? throw new IsKuraliException("Araç bulunamadı.");
+                var onceki = _menu.SelectedElement;
+                DetayiKapat();
+
+                var form = new AracDetayForm(arac) { TopLevel = false, FormBorderStyle = FormBorderStyle.None, Dock = DockStyle.Fill };
+                form.KiralaIstendi += KiralamaIstendi;
+                form.GeriIstendi += () =>
+                {
+                    if (onceki != null && _sayfalar.TryGetValue(onceki, out var kayit))
+                        _cerceve.SelectedPage = kayit.Sayfa;
+                    else
+                        SayfaAc(_ogeler[_oturum.BaslangicSayfasi]);
+                    DetayiKapat();
+                };
+
+                var sayfa = new NavigationPage();
+                sayfa.Controls.Add(form);
+                _cerceve.Pages.Add(sayfa);
+                form.Show();
+                _detay = (sayfa, form);
+                _cerceve.SelectedPage = sayfa;
+            }
+            catch (IsKuraliException ex)
+            {
+                FormYardimci.UyariGoster(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                FormYardimci.HataGoster("Araç detayı açılırken bir hata oluştu:\n" + ex.Message);
+            }
+        }
+
+        // Açık detay sayfası varsa çerçeveden kaldırılır ve kapatılır
+        private void DetayiKapat()
+        {
+            if (_detay is not { } d) return;
+            _detay = null;
+            _cerceve.Pages.Remove(d.Sayfa);
+            d.Form.Close();
         }
 
         private RezervasyonlarimForm RezervasyonlarimOlustur()

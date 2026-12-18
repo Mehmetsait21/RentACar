@@ -149,14 +149,7 @@ namespace RentACar.UI
                     return;
 
                 var ozet = _kiralamaServisi.FiyatOzetiHesapla(_arac.Id, alis, iade);
-                string soluk = ColorTranslator.ToHtml(Tema.SolukYazi);
-                string metin = $"<size=10><color={soluk}>{ozet.GunSayisi} gün × {ozet.GunlukUcret.ToString("N0", Tr)} ₺</color></size>  <b>{ozet.AraTutar.ToString("N0", Tr)} ₺</b><br>";
-                if (ozet.KategoriFarki != 0)
-                    metin += $"<size=10><color={soluk}>{ozet.KategoriAciklama}</color></size>  {ozet.KategoriFarki.ToString("+#,##0;-#,##0", Tr)} ₺<br>";
-                if (ozet.UzunDonemUygulandi)
-                    metin += $"<size=10><color={soluk}>Uzun dönem indirimi</color></size>  -{ozet.UzunDonemIndirimi.ToString("N0", Tr)} ₺<br>";
-                metin += $"<br><size=10><color={soluk}>Toplam</color></size><br><size=24><b><color={ColorTranslator.ToHtml(Tema.Altin)}>{ozet.Toplam.ToString("N0", Tr)} ₺</color></b></size>";
-                _ozet.Text = metin;
+                _ozet.Text = FiyatOzetiMetni.Olustur(ozet);
             }
             catch (IsKuraliException ex)
             {
