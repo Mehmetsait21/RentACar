@@ -6,6 +6,7 @@ using DevExpress.XtraEditors.Controls;
 using RentACar.Business;
 using RentACar.Entities;
 
+
 namespace RentACar.UI
 {
     /// <summary>
@@ -19,6 +20,7 @@ namespace RentACar.UI
         private readonly AnaSayfaServisi _servis = new();
         private readonly AracServisi _aracServisi = new();
         private readonly KategoriServisi _kategoriServisi = new();
+        private readonly KiralamaServisi _kiralamaServisi = new();
 
         // Sayfa dikey olarak üst üste dizilen bölümlerden oluşur; sığmazsa kaydırılır
         private XtraScrollableControl _kaydirma = null!;
@@ -34,6 +36,9 @@ namespace RentACar.UI
         private IstatistikKarti _kiradaKart = null!;
         private IstatistikKarti _aktifKart = null!;
         private IstatistikKarti _tahsilatKart = null!;
+
+        // Grafikler
+        private readonly AnaSayfaGrafikleri _grafikler = new();
 
         // Hızlı Kiralama kutusu
         private DateEdit _alisEdit = null!;
@@ -63,6 +68,7 @@ namespace RentACar.UI
 
             // Dock=Top olan bölümler eklenme sırasının tersine dizilir: en son eklenen en üstte durur.
             // Bu yüzden aşağıdan yukarıya doğru eklenir.
+            _kaydirma.Controls.Add(Bolum(_grafikler.Olustur(), 360));
             _kaydirma.Controls.Add(Bolum(KartlariOlustur(), 112));
             _kaydirma.Controls.Add(Bolum(HeroOlustur(), 280));
             Controls.Add(_kaydirma);
@@ -307,6 +313,7 @@ namespace RentACar.UI
 
                 HeroyuYaz(ozet, araclar);
                 KartlariYaz(ozet);
+                GrafikleriYaz(ozet, araclar);
                 KategorileriYukle();
             }
             catch (Exception ex)
@@ -321,6 +328,22 @@ namespace RentACar.UI
             _kiradaKart.DegerYaz(ozet.KiradaArac.ToString());
             _aktifKart.DegerYaz(ozet.AktifKiralama.ToString());
             _tahsilatKart.DegerYaz(ozet.ToplamTahsilat.ToString("N0", Tr) + " ₺");
+        }
+
+        // Grafikler: filo durumu sayıları ve kategoriye göre tahsil edilen tutarlar (iptaller dahil değil)
+        private void GrafikleriYaz(AnaSayfaOzeti ozet, List<Arac> araclar)
+        {
+            _grafikler.FiloyuYaz(ozet.MusaitArac, ozet.KiradaArac, ozet.BakimdaArac);
+
+            // Kiralamada araç kategorisi yüklü gelmediği için araç listesinden eşleştirilir (AracId -> kategori adı)
+            var kategoriAdi = araclar.ToDictionary(a => a.Id, a => a.Kategori.Ad);
+            var gelirler = _kiralamaServisi.Listele()
+                .Where(k => k.Durum != KiralamaDurumu.Iptal && kategoriAdi.ContainsKey(k.AracId))
+                .GroupBy(k => kategoriAdi[k.AracId])
+                .Select(g => (Kategori: g.Key, Tutar: g.Sum(k => k.OdenenTutar)))
+                .OrderByDescending(x => x.Tutar)
+                .ToList();
+            _grafikler.GeliriYaz(gelirler);
         }
 
         // Günün saatine göre selamlama, bugünün tarihi ve gerçek veriden tek cümlelik özet
