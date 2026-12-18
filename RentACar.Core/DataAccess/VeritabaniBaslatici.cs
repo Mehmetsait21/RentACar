@@ -15,11 +15,67 @@ namespace RentACar.DataAccess
             // rentacar.db dosyası ve tablolar yoksa oluştur, varsa dokunma
             context.Database.EnsureCreated();
 
-            // Daha önce veri eklenmişse tekrar ekleme
-            if (context.Kategoriler.Any())
-                return;
+            // İlk kurulumda örnek veri eklenir; daha önce eklenmişse tekrar eklenmez
+            if (!context.Kategoriler.Any())
+                OrnekVeriEkle(context);
 
-            OrnekVeriEkle(context);
+            // Eski veritabanlarında olmayan araçlar sonradan eklenir (var olan kayıtlara dokunulmaz)
+            FiloyuGenislet(context);
+        }
+
+        /// <summary>
+        /// Filoyu 24 araca tamamlar. Her araç plakasına bakılarak eklenir: plakası zaten varsa atlanır,
+        /// böylece mevcut veriler bozulmaz ve metot her açılışta güvenle çalışır.
+        /// </summary>
+        private static void FiloyuGenislet(RentACarDbContext context)
+        {
+            // (Kategori, Plaka, Marka, Model, Yıl, Yakıt, Vites, Günlük ücret, Km, Durum)
+            var yeniAraclar = new (string Kategori, string Plaka, string Marka, string Model, int Yil,
+                YakitTipi Yakit, VitesTipi Vites, decimal Ucret, int Km, AracDurumu Durum)[]
+            {
+                ("Ekonomik", "34 HJK 111", "Hyundai", "i20", 2023, YakitTipi.Benzin, VitesTipi.Manuel, 1150, 18000, AracDurumu.Musait),
+                ("Ekonomik", "06 LMN 212", "Dacia", "Sandero", 2023, YakitTipi.LPG, VitesTipi.Manuel, 950, 26000, AracDurumu.Musait),
+                ("Ekonomik", "16 PRS 313", "Peugeot", "208", 2024, YakitTipi.Benzin, VitesTipi.Otomatik, 1300, 9000, AracDurumu.Musait),
+                ("Ekonomik", "35 BCD 414", "Opel", "Corsa", 2022, YakitTipi.Benzin, VitesTipi.Manuel, 1100, 41000, AracDurumu.Musait),
+
+                ("Orta Sınıf", "34 EFG 515", "Honda", "Civic", 2023, YakitTipi.Benzin, VitesTipi.Otomatik, 2000, 21000, AracDurumu.Musait),
+                ("Orta Sınıf", "06 HJK 616", "Skoda", "Octavia", 2023, YakitTipi.Dizel, VitesTipi.Otomatik, 2100, 33000, AracDurumu.Musait),
+                ("Orta Sınıf", "16 LMN 717", "Ford", "Focus", 2022, YakitTipi.Dizel, VitesTipi.Manuel, 1700, 62000, AracDurumu.Bakimda),
+                ("Orta Sınıf", "35 PRS 818", "Renault", "Megane", 2023, YakitTipi.Dizel, VitesTipi.Otomatik, 1750, 28000, AracDurumu.Musait),
+
+                ("SUV", "07 ABC 919", "Peugeot", "3008", 2023, YakitTipi.Dizel, VitesTipi.Otomatik, 2700, 24000, AracDurumu.Musait),
+                ("SUV", "34 TUV 120", "Nissan", "Qashqai", 2022, YakitTipi.Benzin, VitesTipi.Otomatik, 2400, 39000, AracDurumu.Musait),
+                ("SUV", "06 YZA 221", "Kia", "Sportage", 2024, YakitTipi.Hibrit, VitesTipi.Otomatik, 2900, 11000, AracDurumu.Musait),
+                ("SUV", "35 DEF 322", "Toyota", "C-HR", 2023, YakitTipi.Hibrit, VitesTipi.Otomatik, 2500, 19000, AracDurumu.Musait),
+
+                ("Lüks", "34 GHJ 423", "Mercedes-Benz", "E 200", 2024, YakitTipi.Benzin, VitesTipi.Otomatik, 5200, 7000, AracDurumu.Musait),
+                ("Lüks", "06 KLM 524", "Audi", "A6", 2023, YakitTipi.Dizel, VitesTipi.Otomatik, 5000, 20000, AracDurumu.Musait),
+                ("Lüks", "07 NPR 625", "Volvo", "XC90", 2023, YakitTipi.Hibrit, VitesTipi.Otomatik, 5500, 17000, AracDurumu.Musait),
+                ("Lüks", "35 STU 726", "BMW", "X5", 2024, YakitTipi.Dizel, VitesTipi.Otomatik, 6200, 9500, AracDurumu.Musait)
+            };
+
+            // Tek sorguyla mevcut plakalar alınır; sadece olmayanlar eklenir
+            var mevcutPlakalar = context.Araclar.Select(a => a.Plaka).ToHashSet();
+            var kategoriler = context.Kategoriler.ToDictionary(k => k.Ad);
+
+            foreach (var y in yeniAraclar)
+            {
+                if (mevcutPlakalar.Contains(y.Plaka))
+                    continue;
+
+                // Kategori silinmişse yeniden oluşturulur
+                if (!kategoriler.TryGetValue(y.Kategori, out var kategori))
+                    kategoriler[y.Kategori] = kategori = new Kategori { Ad = y.Kategori };
+
+                context.Araclar.Add(new Arac
+                {
+                    Plaka = y.Plaka, Marka = y.Marka, Model = y.Model, Yil = y.Yil,
+                    YakitTipi = y.Yakit, VitesTipi = y.Vites, GunlukUcret = y.Ucret,
+                    Kilometre = y.Km, Durum = y.Durum, Kategori = kategori
+                });
+            }
+
+            context.SaveChanges();
         }
 
         private static void OrnekVeriEkle(RentACarDbContext context)
