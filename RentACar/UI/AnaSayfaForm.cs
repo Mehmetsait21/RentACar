@@ -88,7 +88,7 @@ namespace RentACar.UI
                 _kaydirma.Controls.Add(Bolum(_grafikler.Olustur(), 360));
                 _kaydirma.Controls.Add(Bolum(KartlariOlustur(), 112));
             }
-            _kaydirma.Controls.Add(Bolum(HeroOlustur(), 280));
+            _kaydirma.Controls.Add(Bolum(HeroOlustur(), 340));
             Controls.Add(_kaydirma);
 
             // Sayfaya dönünce ya da başka formda kiralama/ödeme değişince veriler güncellenir.
@@ -105,8 +105,13 @@ namespace RentACar.UI
         public void SayfaGosterildi() => Yenile();
 
         // Bir bölümü kenar boşluklarıyla sarar (Dock=Top: yüksekliği sabit, genişliği sayfa kadar)
-        private static Panel Bolum(Control icerik, int yukseklik)
+        private int _toplamYukseklik;
+
+        private Panel Bolum(Control icerik, int yukseklik)
         {
+            // Dock=Top bölümler kaydırma alanına otomatik sayılmaz; toplam yükseklik elle bildirilir
+            _toplamYukseklik += yukseklik;
+            _kaydirma.AutoScrollMinSize = new Size(0, _toplamYukseklik);
             var kap = new Panel
             {
                 Dock = DockStyle.Top,
@@ -172,7 +177,7 @@ namespace RentACar.UI
 
         private Control HizliKiralamaOlustur()
         {
-            var kutu = new CamKutu { Padding = new Padding(22, 16, 22, 18) };
+            var kutu = new CamKutu { Padding = new Padding(22, 14, 22, 16) };
 
             // Tarih seçiciler: geçmiş tarih seçilemez
             _alisEdit = TarihEditoru(DateTime.Today);
@@ -189,7 +194,7 @@ namespace RentACar.UI
             _kategoriEdit.Properties.Items.Add("Tümü");
             _kategoriEdit.SelectedIndex = 0;
 
-            var dugme = new SimpleButton { Text = "Müsait Araçları Göster", Height = 42, Dock = DockStyle.Fill };
+            var dugme = new SimpleButton { Text = "Müsait Araçları Göster", Height = 48, MinimumSize = new Size(0, 48), Dock = DockStyle.Fill };
             dugme.ImageOptions.SvgImage = Simgeler.Al("svgimages/outlook%20inspired/showhidden.svg");
             dugme.ImageOptions.SvgImageSize = new Size(20, 20);
             dugme.Click += (s, e) => MusaitAraclariGoster();
@@ -205,8 +210,10 @@ namespace RentACar.UI
             };
             tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            foreach (int yukseklik in new[] { 36, 22, 36, 26, 36, 54 })
+            // Son satır (düğme) kalan yüksekliği alır; sabit toplam taşıp düğmeyi kesmesin diye en az 64 px kalır
+            foreach (int yukseklik in new[] { 34, 20, 36, 22, 36 })
                 tablo.RowStyles.Add(new RowStyle(SizeType.Absolute, yukseklik));
+            tablo.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             var baslik = KutuEtiketi("Hızlı Kiralama", Tema.Baslik(14F), Tema.AcikYazi);
             tablo.Controls.Add(baslik, 0, 0);
@@ -225,7 +232,7 @@ namespace RentACar.UI
             tablo.Controls.Add(_kategoriEdit, 0, 4);
             tablo.SetColumnSpan(_kategoriEdit, 2);
 
-            dugme.Margin = new Padding(0, 12, 0, 0);
+            dugme.Margin = new Padding(0, 14, 0, 0);
             tablo.Controls.Add(dugme, 0, 5);
             tablo.SetColumnSpan(dugme, 2);
 
