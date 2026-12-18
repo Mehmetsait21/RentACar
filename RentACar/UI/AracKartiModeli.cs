@@ -26,6 +26,13 @@ namespace RentACar.UI
             KoltukMetni = $"{koltuk} Koltuk";
             BagajMetni = $"{bagaj} L Bagaj";
             FiyatMetni = arac.GunlukUcret.ToString("N0", Tr) + " ₺";
+            PoliceDurumu = arac.PoliceDurumuHesapla(DateTime.Today);
+            PoliceMetni = PoliceDurumu switch
+            {
+                PoliceDurumu.SuresiDoldu => "Poliçe Süresi Doldu",
+                PoliceDurumu.Yaklasiyor => "Poliçe Yaklaşıyor",
+                _ => string.Empty
+            };
         }
 
         /// <summary>Kartın bağlı olduğu gerçek araç kaydı (düzenleme ve kiralama bunu kullanır).</summary>
@@ -53,6 +60,10 @@ namespace RentACar.UI
         public string KoltukMetni { get; }
         public string BagajMetni { get; }
         public string FiyatMetni { get; }
+
+        /// <summary>Belge (trafik sigortası, kasko, muayene) durumu; süresi dolmuş araç kiralanamaz.</summary>
+        public PoliceDurumu PoliceDurumu { get; }
+        public string PoliceMetni { get; }
     }
 
     /// <summary>
@@ -70,6 +81,7 @@ namespace RentACar.UI
         public const string KiralaId = "kirala";
         public const string DuzenleId = "duzenle";
         public const string DurumRozetiId = "durumRozeti";
+        public const string PoliceRozetiId = "police";
 
         public const string Html = @"
 <div id='kart' class='kart'>
@@ -77,6 +89,7 @@ namespace RentACar.UI
     <img class='resim' src='${Foto}' />
     <div class='rozet kategori'>${KategoriAdi}</div>
     <div id='durumRozeti' class='rozet durum'>${DurumMetni}</div>
+    <div id='police' class='rozet police gizli'>${PoliceMetni}</div>
   </div>
   <div class='icerik'>
     <div class='baslik'>${Baslik}</div>
@@ -111,6 +124,8 @@ namespace RentACar.UI
 .durum { right: 10px; background-color: #4cb078; }
 .durum.kirada { background-color: #e8963c; color: #1c160a; }
 .durum.bakimda { background-color: #e06060; }
+.police { left: 10px; top: 152px; background-color: #e06060; }
+.police.yaklasiyor { background-color: #e8963c; color: #1c160a; }
 .icerik { padding: 12px 16px; }
 .baslik { font-size: 15pt; font-weight: bold; color: #ffffff; }
 .benzeri { font-size: 9pt; color: #a0a0a5; margin-bottom: 8px; }

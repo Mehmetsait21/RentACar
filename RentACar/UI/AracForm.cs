@@ -125,7 +125,7 @@ namespace RentACar.UI
             {
                 nameof(AracGorunumu.Foto), nameof(AracGorunumu.Baslik), nameof(AracGorunumu.KategoriAdi),
                 nameof(AracGorunumu.DurumMetni), nameof(AracGorunumu.YakitMetni), nameof(AracGorunumu.VitesMetni),
-                nameof(AracGorunumu.KoltukMetni), nameof(AracGorunumu.BagajMetni), nameof(AracGorunumu.FiyatMetni)
+                nameof(AracGorunumu.KoltukMetni), nameof(AracGorunumu.BagajMetni), nameof(AracGorunumu.FiyatMetni), nameof(AracGorunumu.PoliceMetni)
             })
                 _kartlar.Columns.AddField(alan);
 
@@ -194,6 +194,16 @@ namespace RentACar.UI
                     _ => "rozet durum"
                 };
 
+            // Poliçe rozeti: süresi dolmuş kırmızı, 30 gün içinde bitecek turuncu; geçerliyse hiç görünmez
+            var police = e.HtmlElement.FindElementById(AracKartiSablonu.PoliceRozetiId);
+            if (police != null)
+                police.ClassName = satir.PoliceDurumu switch
+                {
+                    PoliceDurumu.SuresiDoldu => "rozet police",
+                    PoliceDurumu.Yaklasiyor => "rozet police yaklasiyor",
+                    _ => "rozet police gizli"
+                };
+
             // Düzenle düğmesi yalnızca yöneticide görünür; yoksa Kirala kartın tüm genişliğini alır
             var duzenle = e.HtmlElement.FindElementById(AracKartiSablonu.DuzenleId);
             if (duzenle != null && !_yonetici)
@@ -201,7 +211,7 @@ namespace RentACar.UI
 
             var kirala = e.HtmlElement.FindElementById(AracKartiSablonu.KiralaId);
             if (kirala != null)
-                kirala.ClassName = "dugme altin" + (satir.Durum == AracDurumu.Musait ? "" : " pasif") + (_yonetici ? "" : " tam");
+                kirala.ClassName = "dugme altin" + (KiralanabilirMi(satir) ? "" : " pasif") + (_yonetici ? "" : " tam");
         }
 
         // Karttaki Düzenle / Kirala düğmelerine tıklama
@@ -225,12 +235,19 @@ namespace RentACar.UI
             }
         }
 
+        private static bool KiralanabilirMi(AracGorunumu a) => a.Durum == AracDurumu.Musait && a.PoliceDurumu != PoliceDurumu.SuresiDoldu;
+
         // Kirala: sadece müsait araçlar kiralanabilir; Kiralama ekranı bu araç seçili açılır
         private void KiralaIsteginiGonder(AracGorunumu satir)
         {
             if (satir.Durum != AracDurumu.Musait)
             {
                 UyariGoster($"{satir.Baslik} şu an müsait değil, kiralanamaz.");
+                return;
+            }
+            if (satir.PoliceDurumu == PoliceDurumu.SuresiDoldu)
+            {
+                UyariGoster($"{satir.Baslik} kiralanamaz: poliçe ya da muayene süresi dolmuş.");
                 return;
             }
 
