@@ -1,42 +1,78 @@
 using System.Drawing;
+using System.Globalization;
+using DevExpress.Utils;
 using DevExpress.XtraEditors;
+using DevExpress.XtraGrid;
+using DevExpress.XtraGrid.Views.Tile;
 using RentACar.Business;
+using RentACar.Entities;
 
 namespace RentACar.UI
 {
+    /// <summary>Rezervasyon kartında gösterilen tek kayıt (ekrana özel, hazır metinlerle).</summary>
+    public sealed class RezervasyonSatiri
+    {
+        private static readonly CultureInfo Tr = new("tr-TR");
+
+        public RezervasyonSatiri(Kiralama k)
+        {
+            Kiralama = k;
+            Foto = AracFotografi.Getir(k.Arac.Plaka);
+            Baslik = $"{k.Arac.Marka} {k.Arac.Model}";
+            Kategori = k.Arac.Kategori?.Ad ?? string.Empty;
+            Tarihler = $"{k.BaslangicTarihi:d MMMM yyyy} – {k.BitisTarihi:d MMMM yyyy}";
+            GunMetni = $"{k.GunSayisi} gün";
+            TutarMetni = k.ToplamUcret.ToString("N0", Tr) + " ₺";
+            OdenenMetni = k.OdenenTutar.ToString("N0", Tr) + " ₺";
+            KalanMetni = k.KalanBorc.ToString("N0", Tr) + " ₺";
+            DurumMetni = EnumYardimci.Metin(k.Durum);
+        }
+
+        public Kiralama Kiralama { get; }
+        public Image Foto { get; }
+        public string Baslik { get; }
+        public string Kategori { get; }
+        public string Tarihler { get; }
+        public string GunMetni { get; }
+        public string TutarMetni { get; }
+        public string OdenenMetni { get; }
+        public string KalanMetni { get; }
+        public string DurumMetni { get; }
+
+        /// <summary>Henüz başlamamış aktif rezervasyon iptal edilebilir.</summary>
+        public bool IptalEdilebilir => Kiralama.Durum == KiralamaDurumu.Aktif && Kiralama.BaslangicTarihi.Date > DateTime.Today;
+    }
+
     /// <summary>
-    /// Müşterinin "Rezervasyonlarım" sayfası: yalnızca KENDİ kiralamaları listelenir.
-    /// Kiralamalar oturumdaki müşteri Id'sine göre servisten süzülür.
+    /// Müşterinin "Rezervasyonlarım" sayfası: yalnızca KENDİ kiralamaları, fotoğraflı kartlar ve
+    /// "Aktif / Geçmiş / İptal" sekmeleriyle. Hiç rezervasyon yoksa boş durum ekranı gösterilir.
     /// </summary>
     public class RezervasyonlarimForm : XtraForm, ISayfa
     {
+        private const int KartYuksekligi = 190;
+        private const int Bosluk = 16;
+
         private readonly KiralamaServisi _servis = new();
         private readonly IOturum _oturum;
-        private readonly SonKiralamalarListesi _liste = new();
+
+        private List<RezervasyonSatiri> _tumu = new();
+        private KiralamaDurumu _seciliDurum = KiralamaDurumu.Aktif;
+
+        private GridControl _grid = null!;
+        private TileView _kartlar = null!;
+        private Panel _sekmeler = null!;
+        private Panel _bosEkran = null!;
+        private LabelControl _sekmeBos = null!;
+        private int _kartGenisligi;
+
+        /// <summary>Boş durumdaki "Araçlara Göz At" düğmesine basılınca tetiklenir.</summary>
+        public event Action? AraclaraGozAtIstendi;
 
         public RezervasyonlarimForm(IOturum oturum)
         {
             _oturum = oturum;
             Text = "Rezervasyonlarım";
-
-            var baslik = new LabelControl
-            {
-                Dock = DockStyle.Top,
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Height = 64,
-                Padding = new Padding(20, 0, 0, 0),
-                Text = "Rezervasyonlarım"
-            };
-            baslik.Appearance.Font = Tema.Baslik(20F);
-            baslik.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
-
-            var liste = _liste.Olustur();
-            liste.Dock = DockStyle.Fill;
-            var kap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 0, 20, 20) };
-            kap.Controls.Add(liste);
-
-            Controls.Add(kap);
-            Controls.Add(baslik);
+            ArayuzuOlustur();
 
             // Yeni kiralama yapılınca / durum değişince liste yenilenir
             FormBildirici.KiralamaDegisti += Yenile;
@@ -51,16 +87,257 @@ namespace RentACar.UI
 
         public void SayfaGosterildi() => Yenile();
 
+        private void ArayuzuOlustur()
+        {
+            var baslik = new LabelControl
+            {
+                Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 64,
+                Padding = new Padding(24, 0, 0, 0), Text = "Rezervasyonlarım"
+            };
+            baslik.Appearance.Font = Tema.Baslik(20F);
+            baslik.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+
+            // Sekmeler: Aktif / Geçmiş / İptal
+            var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24, 4, 0, 8) };
+            foreach (var (yazi, durum) in new[] { ("Aktif", KiralamaDurumu.Aktif), ("Geçmiş", KiralamaDurumu.Tamamlandi), ("İptal", KiralamaDurumu.Iptal) })
+            {
+                var dugme = new CheckButton { Text = yazi, GroupIndex = 31, Size = new Size(130, 38), Margin = new Padding(0, 0, 10, 0), Checked = durum == _seciliDurum };
+                dugme.Appearance.Font = Tema.Yazi(10.5F, FontStyle.Bold);
+                dugme.CheckedChanged += (s, e) =>
+                {
+                    if (!dugme.Checked) return;
+                    _seciliDurum = durum;
+                    Goster();
+                };
+                flow.Controls.Add(dugme);
+            }
+            _sekmeler = new Panel { Dock = DockStyle.Top, Height = 54 };
+            _sekmeler.Controls.Add(flow);
+
+            _grid = new GridControl { Dock = DockStyle.Fill };
+            KartlariOlustur();
+
+            // Sekmede kayıt yoksa grid'in üstünde kısa bir yazı görünür
+            _sekmeBos = new LabelControl { Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None, Visible = false };
+            _sekmeBos.Appearance.ForeColor = Tema.SolukYazi;
+            _sekmeBos.Appearance.Font = Tema.Yazi(12F);
+            _sekmeBos.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
+            _sekmeBos.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+
+            _bosEkran = BosEkranOlustur();
+
+            // Fill olanlar önce, üste yaslananlar sonra eklenir
+            Controls.Add(_bosEkran);
+            Controls.Add(_sekmeBos);
+            Controls.Add(_grid);
+            Controls.Add(_sekmeler);
+            Controls.Add(baslik);
+        }
+
+        private void KartlariOlustur()
+        {
+            _kartlar = new TileView(_grid);
+            _kartlar.OptionsTiles.ItemSize = new Size(700, KartYuksekligi);
+            _kartlar.OptionsTiles.IndentBetweenItems = Bosluk;
+            _kartlar.OptionsTiles.Padding = new Padding(24, 6, 24, 12);
+            _kartlar.OptionsTiles.Orientation = Orientation.Vertical;
+            _kartlar.OptionsTiles.ColumnCount = 0;
+            _kartlar.OptionsTiles.RowCount = 0;
+            _kartlar.OptionsTiles.HorizontalContentAlignment = HorzAlignment.Near;
+            _kartlar.OptionsTiles.VerticalContentAlignment = VertAlignment.Top;
+            _kartlar.OptionsTiles.ItemPadding = new Padding(0);
+            foreach (var g in new[] { _kartlar.Appearance.ItemNormal, _kartlar.Appearance.ItemFocused, _kartlar.Appearance.ItemSelected, _kartlar.Appearance.ItemHovered, _kartlar.Appearance.ItemPressed })
+            {
+                g.BackColor = Color.Transparent; g.BorderColor = Color.Transparent;
+                g.Options.UseBackColor = true; g.Options.UseBorderColor = true;
+            }
+            foreach (string alan in new[]
+            {
+                nameof(RezervasyonSatiri.Foto), nameof(RezervasyonSatiri.Baslik), nameof(RezervasyonSatiri.Kategori),
+                nameof(RezervasyonSatiri.Tarihler), nameof(RezervasyonSatiri.GunMetni), nameof(RezervasyonSatiri.TutarMetni),
+                nameof(RezervasyonSatiri.OdenenMetni), nameof(RezervasyonSatiri.KalanMetni), nameof(RezervasyonSatiri.DurumMetni)
+            })
+                _kartlar.Columns.AddField(alan);
+
+            _kartlar.TileHtmlTemplate.Template = @"
+<div class='kart'>
+  <img class='foto' src='${Foto}' />
+  <div class='bilgi'>
+    <div class='ust'>
+      <div class='baslik'>${Baslik}</div>
+      <div id='durum' class='durum'>${DurumMetni}</div>
+    </div>
+    <div class='kategori'>${Kategori}</div>
+    <div class='tarih'>${Tarihler}  ·  ${GunMetni}</div>
+    <div class='para'>
+      <div class='kutu'><div class='etiket'>Tutar</div><div class='deger'>${TutarMetni}</div></div>
+      <div class='kutu'><div class='etiket'>Ödenen</div><div class='deger'>${OdenenMetni}</div></div>
+      <div class='kutu'><div class='etiket'>Kalan Borç</div><div id='kalan' class='deger'>${KalanMetni}</div></div>
+    </div>
+    <div id='iptal' class='iptal'>İptal Et</div>
+  </div>
+</div>";
+            _kartlar.OptionsHtmlTemplate.ItemAutoHeight = false;
+            Stil(700);
+
+            _kartlar.ItemCustomize += (s, e) =>
+            {
+                if (_kartlar.GetRow(e.RowHandle) is not RezervasyonSatiri satir) return;
+
+                if (e.HtmlElement.FindElementById("durum") is { } durum)
+                    durum.ClassName = satir.Kiralama.Durum switch
+                    {
+                        KiralamaDurumu.Aktif => "durum aktif",
+                        KiralamaDurumu.Iptal => "durum iptal",
+                        _ => "durum tamam"
+                    };
+                if (e.HtmlElement.FindElementById("kalan") is { } kalan)
+                    kalan.ClassName = satir.Kiralama.KalanBorc > 0 ? "deger borc" : "deger odendi";
+                if (e.HtmlElement.FindElementById("iptal") is { } iptal)
+                    iptal.ClassName = satir.IptalEdilebilir ? "iptal" : "iptal gizli";
+            };
+            _kartlar.HtmlElementMouseClick += KartTiklandi;
+
+            _grid.ViewCollection.Add(_kartlar);
+            _grid.MainView = _kartlar;
+            _grid.SizeChanged += (s, e) => GenisligiAyarla();
+        }
+
+        // Pencere genişse iki sütun, dar ise tek sütun; kartlar genişliği paylaşır
+        private void GenisligiAyarla()
+        {
+            int kullanilabilir = _grid.ClientSize.Width - 48 - SystemInformation.VerticalScrollBarWidth;
+            if (kullanilabilir < 300) return;
+            int sutun = kullanilabilir >= 1250 ? 2 : 1;
+            int genislik = (kullanilabilir - Bosluk * (sutun - 1)) / sutun;
+            if (genislik == _kartGenisligi) return;
+            _kartGenisligi = genislik;
+            _kartlar.OptionsTiles.ItemSize = new Size(genislik, KartYuksekligi);
+            Stil(genislik);
+        }
+
+        private void Stil(int w)
+        {
+            int bilgiGenislik = w - 250 - 40;
+            _kartlar.TileHtmlTemplate.Styles = @"
+.kart { display: flex; width: " + w + @"px; height: " + (KartYuksekligi - 2) + @"px; border-radius: 14px; background-color: #26262a; border: 2px solid #3c3c42; }
+.foto { width: 230px; height: " + (KartYuksekligi - 6) + @"px; border-radius: 12px 0 0 12px; }
+.bilgi { width: " + bilgiGenislik + @"px; padding: 14px 20px; }
+.ust { display: flex; justify-content: space-between; }
+.baslik { font-size: 15pt; font-weight: bold; color: #ffffff; }
+.durum { padding: 3px 12px; border-radius: 10px; font-size: 9pt; font-weight: bold; color: #ffffff; }
+.durum.aktif { background-color: #4cb078; }
+.durum.tamam { background-color: #608cc8; }
+.durum.iptal { background-color: #e06060; }
+.kategori { font-size: 9pt; color: #c9a45c; margin-top: 2px; }
+.tarih { font-size: 10pt; color: #d0d0d5; margin-top: 6px; }
+.para { display: flex; margin-top: 10px; }
+.kutu { margin-right: 28px; }
+.etiket { font-size: 8.5pt; color: #a0a0a5; }
+.deger { font-size: 12pt; font-weight: bold; color: #ffffff; }
+.deger.borc { color: #e8963c; }
+.deger.odendi { color: #4cb078; }
+.iptal { width: 110px; text-align: center; margin-top: 10px; padding: 6px 0; border-radius: 8px; border: 1px solid #e06060; color: #e06060; font-size: 10pt; font-weight: bold; }
+.iptal:hover { background-color: #3a2a2c; }
+.gizli { display: none; }
+";
+        }
+
+        // ---------------------------------------------------------------- Boş durum
+
+        private Panel BosEkranOlustur()
+        {
+            var panel = new Panel { Dock = DockStyle.Fill, Visible = false };
+            var icerik = new Panel { Size = new Size(440, 300) };
+
+            var simge = new SvgImageBox
+            {
+                Size = new Size(96, 96), Location = new Point(172, 0), SizeMode = SvgImageSizeMode.Zoom,
+                SvgImage = Simgeler.Boya(Simgeler.Al(Simgeler.Kiralama)!, Tema.Altin)
+            };
+            var yazi = new LabelControl
+            {
+                Location = new Point(0, 116), Size = new Size(440, 100), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true,
+                Text = "<size=20><b>Henüz rezervasyonunuz yok</b></size><br><br>" +
+                       $"<size=11><color={ColorTranslator.ToHtml(Tema.SolukYazi)}>Size uygun aracı bulun, ilk kiralamanızı birkaç adımda yapın.</color></size>"
+            };
+            yazi.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
+            yazi.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
+
+            var dugme = FormYardimci.Dugme("Araçlara Göz At", Simgeler.Arac, () => AraclaraGozAtIstendi?.Invoke());
+            dugme.Size = new Size(210, 46);
+            dugme.Location = new Point(115, 230);
+            FormYardimci.DugmeyiOneCikar(dugme);
+
+            icerik.Controls.Add(simge);
+            icerik.Controls.Add(yazi);
+            icerik.Controls.Add(dugme);
+            panel.Controls.Add(icerik);
+            panel.Resize += (s, e) => icerik.Location = new Point((panel.Width - icerik.Width) / 2, Math.Max(0, (panel.Height - icerik.Height) / 2 - 20));
+            return panel;
+        }
+
+        // ---------------------------------------------------------------- Veri
+
         private void Yenile()
         {
             try
             {
-                if (_oturum.MusteriId is int id)
-                    _liste.Yaz(_servis.MusteriKiralamalari(id));
+                if (_oturum.MusteriId is not int id) return;
+                _tumu = _servis.MusteriKiralamalari(id).Select(k => new RezervasyonSatiri(k)).ToList();
+                Goster();
             }
             catch (Exception ex)
             {
                 FormYardimci.HataGoster("Rezervasyonlar yüklenirken bir hata oluştu:\n" + ex.Message);
+            }
+        }
+
+        // Seçili sekmeye göre süzer; hiç kayıt yoksa boş durum ekranı gösterilir
+        private void Goster()
+        {
+            bool hicYok = _tumu.Count == 0;
+            _bosEkran.Visible = hicYok;
+            _sekmeler.Visible = !hicYok;
+            _grid.Visible = !hicYok;
+
+            var liste = _tumu.Where(r => r.Kiralama.Durum == _seciliDurum).ToList();
+            _grid.DataSource = liste;
+            _sekmeBos.Visible = !hicYok && liste.Count == 0;
+            _grid.Visible = !hicYok && liste.Count > 0;
+            _sekmeBos.Text = _seciliDurum switch
+            {
+                KiralamaDurumu.Aktif => "Aktif rezervasyonunuz yok.",
+                KiralamaDurumu.Tamamlandi => "Geçmiş rezervasyonunuz yok.",
+                _ => "İptal ettiğiniz rezervasyon yok."
+            };
+            GenisligiAyarla();
+        }
+
+        private void KartTiklandi(object? sender, TileViewHtmlElementMouseEventArgs e)
+        {
+            if (e.ElementId != "iptal" || _kartlar.GetRow(e.RowHandle) is not RezervasyonSatiri satir || !satir.IptalEdilebilir)
+                return;
+            if (_oturum.MusteriId is not int musteriId) return;
+
+            var cevap = XtraMessageBox.Show(
+                $"{satir.Baslik} için {satir.Tarihler} tarihli rezervasyonunuzu iptal etmek istiyor musunuz?",
+                "Rezervasyonu İptal Et", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (cevap != DialogResult.Yes) return;
+
+            try
+            {
+                _servis.MusteriKiralamasiniIptalEt(musteriId, satir.Kiralama.Id);
+                FormBildirici.KiralamaDegistiBildir();   // listeler ve araç durumu yenilenir
+                FormYardimci.BilgiGoster("Rezervasyonunuz iptal edildi.");
+            }
+            catch (IsKuraliException ex)
+            {
+                FormYardimci.UyariGoster(ex.Message);   // ör. ödemesi alınmış, başlamış
+            }
+            catch (Exception ex)
+            {
+                FormYardimci.HataGoster("Rezervasyon iptal edilirken bir hata oluştu:\n" + ex.Message);
             }
         }
     }

@@ -228,6 +228,16 @@ namespace RentACar.Business
 
         // ---------------- İptal ----------------
 
+        /// <summary>Müşterinin KENDİ kiralamasını iptal etmesi: kiralama başka birine aitse işlem reddedilir.</summary>
+        public void MusteriKiralamasiniIptalEt(int musteriId, int kiralamaId)
+        {
+            Kiralama? kiralama = _kiralamaRepo.GetById(kiralamaId);
+            if (kiralama == null || kiralama.MusteriId != musteriId)
+                throw new IsKuraliException("Bu rezervasyon size ait değil.");
+
+            IptalEt(kiralamaId);   // başlamış ya da ödemesi alınmış kiralama kuralları orada işletilir
+        }
+
         public void IptalEt(int kiralamaId)
         {
             Kiralama kiralama = AktifKiralamayiGetir(kiralamaId);

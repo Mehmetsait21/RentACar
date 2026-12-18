@@ -157,7 +157,7 @@ namespace RentACar.UI
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Kiralamalar, "Kiralamalar", Simgeler.Kiralama, () => new KiralamaForm());
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Musteriler, "Müşteriler", Simgeler.Musteri, () => new MusteriForm());
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Kategoriler, "Kategoriler", Simgeler.Kategori, () => new KategoriForm());
-            MenuOgesiEkle("HESABIM", MenuOgesi.Rezervasyonlarim, "Rezervasyonlarım", Simgeler.Kiralama, () => new RezervasyonlarimForm(_oturum));
+            MenuOgesiEkle("HESABIM", MenuOgesi.Rezervasyonlarim, "Rezervasyonlarım", Simgeler.Kiralama, RezervasyonlarimOlustur);
             MenuOgesiEkle("HESABIM", MenuOgesi.Profilim, "Profilim", Simgeler.Kullanici, () => new ProfilimForm(_oturum));
             MenuOgesiEkle("DESTEK", MenuOgesi.AracAsistani, "Araç Asistanı", Simgeler.Asistan, AsistanOlustur);
             MenuOgesiEkle("DESTEK", MenuOgesi.Gorunum, "Görünüm", Simgeler.Gorunum, () => new GorunumForm());
@@ -336,6 +336,13 @@ namespace RentACar.UI
             {
                 FormYardimci.HataGoster("Müsait araçlar listelenirken bir hata oluştu:\n" + ex.Message);
             }
+        }
+
+        private RezervasyonlarimForm RezervasyonlarimOlustur()
+        {
+            var sayfa = new RezervasyonlarimForm(_oturum);
+            sayfa.AraclaraGozAtIstendi += () => SayfaAc(MenuOgesi.Araclar);
+            return sayfa;
         }
 
         private AracAsistaniForm AsistanOlustur()
