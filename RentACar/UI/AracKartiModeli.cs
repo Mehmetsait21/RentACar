@@ -62,7 +62,7 @@ namespace RentACar.UI
     public static class AracKartiSablonu
     {
         public const int EnAzGenislik = 300;   // kart bundan dar olmaz; sütun sayısı buna göre seçilir
-        public const int KartYukseklik = 430;
+        public const int KartYukseklik = 372;
         public const int Bosluk = 12;           // kartlar arası boşluk
         public const string KartId = "kart";
 
@@ -102,7 +102,7 @@ namespace RentACar.UI
             int ic = w - 32;            // iç yazı alanı (16 px kenar boşlukları)
             int dugme = (ic - 10) / 2;   // iki eşit düğme
             return @"
-.kart { width: " + w + @"px; height: " + (KartYukseklik - 2) + @"px; margin: 0; border-radius: 14px; background-color: #26262a; border: 2px solid #3c3c42; }
+.kart { width: " + w + @"px; margin: 0; border-radius: 14px; background-color: #26262a; border: 2px solid #3c3c42; }
 .kart.secili { border: 2px solid #c9a45c; }
 .foto { position: relative; width: 100%; height: 190px; }
 .resim { width: 100%; height: 190px; border-radius: 14px 14px 0 0; }
@@ -117,7 +117,7 @@ namespace RentACar.UI
 .etiketler { display: flex; flex-wrap: wrap; margin-bottom: 8px; }
 .etiket { display: flex; align-items: center; margin-right: 12px; margin-bottom: 4px; font-size: 9pt; color: #c8c8cd; }
 .ikon { width: 14px; height: 14px; margin-right: 4px; }
-.alt { margin-top: 4px; }
+.alt { margin-top: 4px; padding-bottom: 4px; }
 .fiyat { font-size: 19pt; font-weight: bold; color: #c9a45c; margin-bottom: 8px; }
 .gun { font-size: 9pt; font-weight: normal; color: #a0a0a5; }
 .dugmeler { display: flex; width: " + ic + @"px; }

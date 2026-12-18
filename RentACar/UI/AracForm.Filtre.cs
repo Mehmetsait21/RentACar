@@ -142,7 +142,11 @@ namespace RentACar.UI
             _filtreYukleniyor = true;
             try
             {
-                var adlar = new[] { "Tümü" }.Concat(kategoriler).ToList();
+                // Sıra sabit: Tümü, Ekonomik, Orta Sınıf, SUV, Lüks (bilinmeyen kategoriler sona eklenir)
+                string[] sira = { "Ekonomik", "Orta Sınıf", "SUV", "Lüks" };
+                var adlar = new[] { "Tümü" }
+                    .Concat(kategoriler.OrderBy(k => Array.IndexOf(sira, k) < 0 ? int.MaxValue : Array.IndexOf(sira, k)).ThenBy(k => k))
+                    .ToList();
                 if (_seciliKategori != null && !adlar.Contains(_seciliKategori))
                     _seciliKategori = null;
 
@@ -155,7 +159,7 @@ namespace RentACar.UI
 
                 foreach (string ad in adlar)
                 {
-                    var dugme = new SimpleButton { Text = ad, Size = new Size(Math.Max(70, ad.Length * 9 + 24), 34), Margin = new Padding(0, 0, 6, 0) };
+                    var dugme = new SimpleButton { Text = ad, Tag = ad, Size = new Size(Math.Max(84, (ad.Length + 5) * 9 + 24), 34), Margin = new Padding(0, 0, 6, 0) };
                     bool secili = (ad == "Tümü" && _seciliKategori == null) || ad == _seciliKategori;
                     KategoriDugmesiniBoya(dugme, secili);
                     dugme.Click += (s, e) =>
@@ -168,10 +172,23 @@ namespace RentACar.UI
                     _kategoriDugmeleri.Controls.Add(dugme);
                 }
                 _kategoriDugmeleri.ResumeLayout();
+                KategoriSayilariniYaz();
             }
             finally
             {
                 _filtreYukleniyor = false;
+            }
+        }
+
+        // Düğme yazılarına araç sayısı eklenir: "SUV (6)". Sayılar bellekteki tüm araçlardan (LINQ GroupBy) hesaplanır.
+        private void KategoriSayilariniYaz()
+        {
+            var sayilar = _tumAraclar.GroupBy(a => a.KategoriAdi).ToDictionary(g => g.Key, g => g.Count());
+            foreach (SimpleButton d in _kategoriDugmeleri.Controls.OfType<SimpleButton>())
+            {
+                string ad = (string)d.Tag!;
+                int adet = ad == "Tümü" ? _tumAraclar.Count : (sayilar.TryGetValue(ad, out int n) ? n : 0);
+                d.Text = $"{ad} ({adet})";
             }
         }
 

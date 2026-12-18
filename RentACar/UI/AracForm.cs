@@ -141,7 +141,8 @@ namespace RentACar.UI
 
             // Pencere boyutu değişince sütun sayısı (3-5) ve kart genişliği yeniden hesaplanır
             _grid.SizeChanged += (s, e) => KartGenisliginiAyarla();
-            _kartlar.OptionsHtmlTemplate.ItemAutoHeight = false;
+            // Kart yüksekliği içeriğe göre ayarlanır; altta boşluk kalmaz ve seçili çerçeve kartla birebir çakışır
+            _kartlar.OptionsHtmlTemplate.ItemAutoHeight = true;
 
             // Kartlardaki küçük simgeler (yakıt, vites, koltuk, bagaj); şablonda adlarıyla çağrılır
             var simgeler = new SvgImageCollection();
@@ -365,6 +366,7 @@ namespace RentACar.UI
         private void VeriyiGoster()
         {
             _tumAraclar = AraclariGetir().Select(a => new AracGorunumu(a)).ToList();
+            KategoriSayilariniYaz();
             TarihBandiniGuncelle();
             FiltreUygula();   // filtre çubuğundaki seçimlere göre süzülür ve görünümlere verilir
         }
