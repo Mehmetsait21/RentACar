@@ -30,6 +30,9 @@ namespace RentACar.UI
         private GridView _gorunum = null!;   // liste (tablo) görünümü
         private TileView _kartlar = null!;   // fotoğraflı kart görünümü
 
+        private readonly IOturum _oturum;
+        private readonly bool _yonetici;   // araç ekleme/düzenleme/silme yetkisi
+
         // Listede seçili aracın Id'si (filtre değişince ya da liste yenilenince seçim korunur)
         private int? _seciliId;
 
@@ -39,8 +42,11 @@ namespace RentACar.UI
         // Şu an ekranda olan görünüm (kart ya da liste)
         private ColumnView Aktif => (ColumnView)_grid.MainView;
 
-        public AracForm()
+        public AracForm(IOturum oturum)
         {
+            _oturum = oturum;
+            _yonetici = oturum.Yapabilir(Islem.AracEkleDuzenleSil);
+
             Text = "Araçlar";
             Size = new Size(1280, 720);
 
@@ -58,6 +64,7 @@ namespace RentACar.UI
             // Fill olan grid önce, üste yaslanan filtre çubuğu sonra eklenir
             Controls.Add(_grid);
             Controls.Add(FiltreCubuguOlustur());
+            _yeniDugme.Visible = _yonetici;   // Yeni Araç yalnızca yöneticide
 
             // Kiralama başlatılınca/iptal edilince araç durumu (Kirada/Müsait) hemen yenilensin.
             // Form kapanınca abonelik kaldırılır; yoksa kapalı form bellekte kalır.
@@ -151,9 +158,14 @@ namespace RentACar.UI
                     _ => "rozet durum"
                 };
 
+            // Düzenle düğmesi yalnızca yöneticide görünür; yoksa Kirala kartın tüm genişliğini alır
+            var duzenle = e.HtmlElement.FindElementById(AracKartiSablonu.DuzenleId);
+            if (duzenle != null && !_yonetici)
+                duzenle.ClassName = "dugme gizli";
+
             var kirala = e.HtmlElement.FindElementById(AracKartiSablonu.KiralaId);
             if (kirala != null)
-                kirala.ClassName = satir.Durum == AracDurumu.Musait ? "dugme altin" : "dugme altin pasif";
+                kirala.ClassName = "dugme altin" + (satir.Durum == AracDurumu.Musait ? "" : " pasif") + (_yonetici ? "" : " tam");
         }
 
         // Karttaki Düzenle / Kirala düğmelerine tıklama
@@ -189,7 +201,11 @@ namespace RentACar.UI
         }
 
         // Düzenle: araç düzenleme penceresi açılır (silme de oradadır)
-        private void DuzenleIstendi(AracGorunumu satir) => DuzenlemePenceresiniAc(satir.Id);
+        private void DuzenleIstendi(AracGorunumu satir)
+        {
+            if (_yonetici)
+                DuzenlemePenceresiniAc(satir.Id);
+        }
 
         // Aktif görünümde odaklanan aracın Id'si hatırlanır (filtre ve yenilemede seçim korunur)
         private void SeciliyiHatirla(ColumnView gorunum)
@@ -201,6 +217,7 @@ namespace RentACar.UI
         // Liste görünümünde bir satıra çift tıklanınca
         private void ListeCiftTiklandi(object? sender, EventArgs e)
         {
+            if (!_yonetici) return;   // düzenleme yetkisi yalnızca yöneticide
             var nokta = _gorunum.GridControl.PointToClient(Control.MousePosition);
             if (_gorunum.CalcHitInfo(nokta).InDataRow && _gorunum.GetFocusedRow() is AracGorunumu satir)
                 DuzenlemePenceresiniAc(satir.Id);

@@ -5,6 +5,8 @@ using DevExpress.Utils;
 using DevExpress.XtraBars.FluentDesignSystem;
 using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraEditors;
+using RentACar.Business;
+using RentACar.Entities;
 
 namespace RentACar.UI
 {
@@ -20,9 +22,13 @@ namespace RentACar.UI
         private LabelControl _bilgiSeridi = null!;
         private AccordionControlElement _logo = null!;
 
-        private AccordionControlElement _anaSayfaOgesi = null!;
-        private AccordionControlElement _kiralamalarOgesi = null!;
-        private AccordionControlElement _araclarOgesi = null!;
+        private readonly IOturum _oturum;
+
+        // Bu oturumun görebildiği menü öğeleri (görmediği öğe hiç oluşturulmaz)
+        private readonly Dictionary<MenuOgesi, AccordionControlElement> _ogeler = new();
+
+        /// <summary>Kullanıcı Çıkış Yap/Giriş Yap dediyse true: Program giriş ekranını tekrar açar. Pencere X ile kapatılırsa false (uygulama biter).</summary>
+        public bool CikisYapildi { get; private set; }
 
         // Açılmış sayfalar: menü öğesi -> (çerçevedeki sayfa, içindeki form)
         private readonly Dictionary<AccordionControlElement, (NavigationPage Sayfa, XtraForm Form)> _sayfalar = new();
@@ -30,8 +36,10 @@ namespace RentACar.UI
         // Her menü öğesinin formunu nasıl oluşturacağı
         private readonly Dictionary<AccordionControlElement, Func<XtraForm>> _olusturucular = new();
 
-        public AnaForm()
+        public AnaForm(IOturum oturum)
         {
+            _oturum = oturum;
+
             Text = "TAYŞİ Rent a Car";   // pencere başlığı
             Size = new Size(1500, 900);
             StartPosition = FormStartPosition.CenterScreen;
@@ -40,17 +48,31 @@ namespace RentACar.UI
             ArayuzuOlustur();
 
             // Uygulama açılınca Ana Sayfa gelir
-            Shown += (s, e) => SayfaAc(_anaSayfaOgesi);
+            Shown += (s, e) => SayfaAc(_ogeler[_oturum.BaslangicSayfasi]);
 
             // Kiralama başlatılınca alttaki yönlendirme yazısı silinir
-            FormBildirici.KiralamaDegisti += () => BilgiSeridiYaz(null);
+            FormBildirici.KiralamaDegisti += KiralamaDegisti;
 
             // Tema ya da palet değişince seçim dosyaya yazılır ve logo rengi yenilenir
-            UserLookAndFeel.Default.StyleChanged += (s, e) =>
+            UserLookAndFeel.Default.StyleChanged += TemaDegisti;
+
+            // Çıkış yapınca (pencere kapanınca) statik olaylardan ayrılınır ve açık sayfalar kapatılır;
+            // yoksa eski oturumun formları bellekte kalıp yeni oturumda hata verir
+            FormClosed += (s, e) =>
             {
-                TemaYoneticisi.Kaydet();
-                LogoyuYaz();
+                FormBildirici.KiralamaDegisti -= KiralamaDegisti;
+                UserLookAndFeel.Default.StyleChanged -= TemaDegisti;
+                foreach (var kayit in _sayfalar.Values.ToList())
+                    kayit.Form.Close();
             };
+        }
+
+        private void KiralamaDegisti() => BilgiSeridiYaz(null);
+
+        private void TemaDegisti(object? sender, EventArgs e)
+        {
+            TemaYoneticisi.Kaydet();
+            LogoyuYaz();
         }
 
         private void ArayuzuOlustur()
@@ -121,27 +143,35 @@ namespace RentACar.UI
             _logo.Appearance.Normal.Font = Tema.Baslik(14F);
             _logo.Appearance.Hovered.Font = Tema.Baslik(14F);
             _logo.Appearance.Pressed.Font = Tema.Baslik(14F);
-            _logo.Click += (s, e) => SayfaAc(_anaSayfaOgesi);
+            _logo.Click += (s, e) => SayfaAc(_ogeler[_oturum.BaslangicSayfasi]);
             _menu.Elements.Add(_logo);
             LogoyuYaz();
 
-            _anaSayfaOgesi = MenuOgesiEkle("Ana Sayfa", Simgeler.AnaSayfa, AnaSayfaOlustur);
-            _araclarOgesi = MenuOgesiEkle("Araçlar", Simgeler.Arac, AracFormuOlustur);
-            MenuOgesiEkle("Kirala", Simgeler.Kirala, () => new YakindaForm("Kirala"));
-            _kiralamalarOgesi = MenuOgesiEkle("Kiralamalar", Simgeler.Kiralama, () => new KiralamaForm());
-            MenuOgesiEkle("Müşteriler", Simgeler.Musteri, () => new MusteriForm());
-            MenuOgesiEkle("Kategoriler", Simgeler.Kategori, () => new KategoriForm());
-            MenuOgesiEkle("Kampanyalar", Simgeler.Kampanya, () => new YakindaForm("Kampanyalar"));
-            MenuOgesiEkle("Şubelerimiz", Simgeler.Sube, () => new YakindaForm("Şubelerimiz"));
-            MenuOgesiEkle("Araç Asistanı", Simgeler.Asistan, AsistanOlustur);
-            MenuOgesiEkle("Görünüm", Simgeler.Gorunum, () => new GorunumForm());
+            // Menü öğeleri oturuma sorularak eklenir: her rol (oturum sınıfı) kendi menüsüne kendisi karar verir
+            MenuOgesiEkle(MenuOgesi.AnaSayfa, "Ana Sayfa", Simgeler.AnaSayfa, AnaSayfaOlustur);
+            MenuOgesiEkle(MenuOgesi.Araclar, "Araçlar", Simgeler.Arac, AracFormuOlustur);
+            MenuOgesiEkle(MenuOgesi.Kirala, "Kirala", Simgeler.Kirala, () => new YakindaForm("Kirala"));
+            MenuOgesiEkle(MenuOgesi.Kiralamalar, "Kiralamalar", Simgeler.Kiralama, () => new KiralamaForm());
+            MenuOgesiEkle(MenuOgesi.Rezervasyonlarim, "Rezervasyonlarım", Simgeler.Kiralama, () => new RezervasyonlarimForm(_oturum));
+            MenuOgesiEkle(MenuOgesi.Musteriler, "Müşteriler", Simgeler.Musteri, () => new MusteriForm());
+            MenuOgesiEkle(MenuOgesi.Kategoriler, "Kategoriler", Simgeler.Kategori, () => new KategoriForm());
+            MenuOgesiEkle(MenuOgesi.Kampanyalar, "Kampanyalar", Simgeler.Kampanya, () => new YakindaForm("Kampanyalar"));
+            MenuOgesiEkle(MenuOgesi.Subelerimiz, "Şubelerimiz", Simgeler.Sube, () => new YakindaForm("Şubelerimiz"));
+            MenuOgesiEkle(MenuOgesi.AracAsistani, "Araç Asistanı", Simgeler.Asistan, AsistanOlustur);
+            MenuOgesiEkle(MenuOgesi.Profilim, "Profilim", Simgeler.Kullanici, () => new ProfilimForm(_oturum));
+            MenuOgesiEkle(MenuOgesi.Gorunum, "Görünüm", Simgeler.Gorunum, () => new GorunumForm());
 
-            // En altta alt bilgi: küçük kullanıcı simgesi + "Yönetim Paneli" + sürüm.
-            // Opak (zemini dolu) panel kullanılır; menü yeniden çizilince yazı bozulmaz.
+            AltBilgiOlustur();
+        }
+
+        // En altta: giriş yapan kişinin adı, rolü ve Çıkış Yap (misafirde Giriş Yap) düğmesi.
+        // Opak (zemini dolu) panel kullanılır; menü yeniden çizilince yazı bozulmaz.
+        private void AltBilgiOlustur()
+        {
             var altBilgi = new PanelControl
             {
                 Dock = DockStyle.Bottom,
-                Height = 60,
+                Height = 108,
                 BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
             };
             altBilgi.Appearance.BackColor = Tema.KoyuZemin;
@@ -161,28 +191,65 @@ namespace RentACar.UI
                 Dock = DockStyle.Fill,
                 AutoSizeMode = LabelAutoSizeMode.None,
                 AllowHtmlString = true,
-                Text = $"<size=10.5><b><color={ColorTranslator.ToHtml(Tema.AcikYazi)}>Yönetim Paneli</color></b></size><br>" +
-                       $"<size=8.5><color={ColorTranslator.ToHtml(Tema.SolukYazi)}>v2.0</color></size>"
+                Text = $"<size=10.5><b><color={ColorTranslator.ToHtml(Tema.AcikYazi)}>{System.Net.WebUtility.HtmlEncode(_oturum.GorunenAd)}</color></b></size><br>" +
+                       $"<size=8.5><color={ColorTranslator.ToHtml(Tema.Altin)}>{_oturum.RolAdi}</color></size>"
             };
             yazilar.Appearance.TextOptions.VAlignment = VertAlignment.Center;
             yazilar.Appearance.TextOptions.WordWrap = WordWrap.NoWrap;
 
-            // Fill olan önce, kenara yaslanan sonra eklenir
-            altBilgi.Controls.Add(yazilar);
-            altBilgi.Controls.Add(simge);
+            var ust = new Panel { Dock = DockStyle.Fill, BackColor = Tema.KoyuZemin };
+            ust.Controls.Add(yazilar);
+            ust.Controls.Add(simge);
+
+            var cikis = FormYardimci.Dugme(_oturum.GirisYapildi ? "Çıkış Yap" : "Giriş Yap", Simgeler.Iptal, OturumuKapat);
+            cikis.Dock = DockStyle.Bottom;
+            cikis.Height = 38;
+
+            var bosluk = new Panel { Dock = DockStyle.Bottom, Height = 8, BackColor = Tema.KoyuZemin };
+            var surum = new LabelControl
+            {
+                Dock = DockStyle.Bottom,
+                AutoSizeMode = LabelAutoSizeMode.None,
+                Height = 18,
+                Text = "v2.0"
+            };
+            surum.Appearance.ForeColor = Tema.SolukYazi;
+            surum.Appearance.Font = Tema.Yazi(8.5F);
+            surum.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
+
+            // Fill olan önce, kenara yaslananlar sonra eklenir
+            altBilgi.Controls.Add(ust);
+            altBilgi.Controls.Add(surum);
+            altBilgi.Controls.Add(cikis);
+            altBilgi.Controls.Add(bosluk);
             _menu.Controls.Add(altBilgi);
 
-            // Menü daraltılınca yazı sığmaz: sadece simge kalır
-            _menu.SizeChanged += (s, e) => yazilar.Visible = _menu.Width > 150;
+            // Menü daraltılınca yazı ve düğme sığmaz: sadece simge kalır
+            _menu.SizeChanged += (s, e) =>
+            {
+                bool genis = _menu.Width > 150;
+                yazilar.Visible = surum.Visible = cikis.Visible = genis;
+            };
         }
 
-        private AccordionControlElement MenuOgesiEkle(string baslik, string simge, Func<XtraForm> olustur)
+        /// <summary>Oturum kapatılır; ana pencere kapanır ve Program giriş ekranını yeniden açar.</summary>
+        private void OturumuKapat()
         {
+            CikisYapildi = true;
+            Close();
+        }
+
+        private AccordionControlElement? MenuOgesiEkle(MenuOgesi tur, string baslik, string simge, Func<XtraForm> olustur)
+        {
+            if (!_oturum.MenuGorebilir(tur))
+                return null;   // bu rol bu menüyü görmez
+
             var oge = new AccordionControlElement(ElementStyle.Item) { Text = baslik, Height = 44 };
             oge.ImageOptions.SvgImage = Simgeler.Al(simge);
             oge.ImageOptions.SvgImageSize = new Size(22, 22);
             oge.Click += (s, e) => SayfaAc(oge);
             _olusturucular[oge] = olustur;
+            _ogeler[tur] = oge;
             _menu.Elements.Add(oge);
             return oge;
         }
@@ -222,7 +289,7 @@ namespace RentACar.UI
 
                 _cerceve.SelectedPage = kayit.Sayfa;
                 _menu.SelectedElement = oge;
-                if (oge != _kiralamalarOgesi)
+                if (!_ogeler.TryGetValue(MenuOgesi.Kiralamalar, out var kiralamalarOgesi) || oge != kiralamalarOgesi)
                     BilgiSeridiYaz(null);
 
                 (kayit.Form as ISayfa)?.SayfaGosterildi();
@@ -235,18 +302,22 @@ namespace RentACar.UI
             }
         }
 
+        // Menü türüne göre sayfa açar; bu oturum o menüyü görmüyorsa hiçbir şey yapmaz
+        private XtraForm? SayfaAc(MenuOgesi tur) =>
+            _ogeler.TryGetValue(tur, out var oge) ? SayfaAc(oge) : null;
+
         private AracForm AracFormuOlustur()
         {
-            var araclar = new AracForm();
-            araclar.KiralaIstendi += AsistandanKirala;   // karttaki "Kirala" da asistanla aynı yolu kullanır
+            var araclar = new AracForm(_oturum);
+            araclar.KiralaIstendi += KiralamaIstendi;   // karttaki "Kirala" ve asistan aynı yolu kullanır
             return araclar;
         }
 
         private AnaSayfaForm AnaSayfaOlustur()
         {
-            var anaSayfa = new AnaSayfaForm();
+            var anaSayfa = new AnaSayfaForm(_oturum);
             anaSayfa.MusaitAraclarIstendi += AnaSayfadanMusaitAraclar;
-            anaSayfa.SayfaIstendi += hedef => SayfaAc(hedef == HedefSayfa.Araclar ? _araclarOgesi : _kiralamalarOgesi);
+            anaSayfa.SayfaIstendi += hedef => SayfaAc(hedef == HedefSayfa.Araclar ? MenuOgesi.Araclar : MenuOgesi.Kiralamalar);
             return anaSayfa;
         }
 
@@ -255,7 +326,7 @@ namespace RentACar.UI
         {
             try
             {
-                if (SayfaAc(_araclarOgesi) is AracForm araclar)
+                if (SayfaAc(MenuOgesi.Araclar) is AracForm araclar)
                     araclar.TariheGoreFiltrele(baslangic, bitis, kategori);
             }
             catch (Exception ex)
@@ -267,15 +338,56 @@ namespace RentACar.UI
         private AracAsistaniForm AsistanOlustur()
         {
             var asistan = new AracAsistaniForm();
-            asistan.KiralaIstendi += AsistandanKirala;
+            asistan.KiralaIstendi += KiralamaIstendi;
             return asistan;
         }
 
-        // Asistanda "Bu Aracı Kirala" denince Kiralamalar sayfası araç seçili olarak açılır
-        private void AsistandanKirala(int aracId, DateTime baslangic, DateTime bitis)
+        /// <summary>
+        /// "Kirala" istekleri (araç kartı, asistan) tek yerden yönetilir. Ne yapılacağına oturum karar verir:
+        /// yönetici müşteri seçerek, müşteri kendi adına kiralar; misafirden giriş istenir.
+        /// </summary>
+        private void KiralamaIstendi(int aracId, DateTime baslangic, DateTime bitis)
         {
-            if (SayfaAc(_kiralamalarOgesi) is KiralamaForm kiralama && kiralama.AracSec(aracId, baslangic, bitis))
+            try
+            {
+                if (_oturum.Yapabilir(Islem.MusteriAdinaKiralamaBaslat))
+                    YoneticiKiralamasi(aracId, baslangic, bitis);
+                else if (_oturum.Yapabilir(Islem.KendiAdinaKiralamaBaslat) && _oturum.MusteriId is int musteriId)
+                    MusteriKiralamasi(musteriId, aracId, baslangic, bitis);
+                else
+                    GirisGerekli();
+            }
+            catch (Exception ex)
+            {
+                FormYardimci.HataGoster("Kiralama başlatılırken bir hata oluştu:\n" + ex.Message);
+            }
+        }
+
+        // Yönetici: Kiralamalar sayfası araç seçili olarak açılır, müşteriyi yönetici seçer
+        private void YoneticiKiralamasi(int aracId, DateTime baslangic, DateTime bitis)
+        {
+            if (SayfaAc(MenuOgesi.Kiralamalar) is KiralamaForm kiralama && kiralama.AracSec(aracId, baslangic, bitis))
                 BilgiSeridiYaz("Müşteri seçip Kiralamayı Başlat'a basın");
+        }
+
+        // Müşteri: kendi adına, onay penceresiyle kiralar
+        private void MusteriKiralamasi(int musteriId, int aracId, DateTime baslangic, DateTime bitis)
+        {
+            Arac arac = new AracServisi().Getir(aracId) ?? throw new IsKuraliException("Araç bulunamadı.");
+            using var onay = new KiralamaOnayFormu(musteriId, arac, baslangic, bitis);
+            onay.ShowDialog(this);
+            if (onay.Kiralandi)
+                SayfaAc(MenuOgesi.Rezervasyonlarim);
+        }
+
+        // Misafir: önce giriş yapması gerektiği söylenir; isterse giriş ekranına dönülür
+        private void GirisGerekli()
+        {
+            var cevap = XtraMessageBox.Show(
+                "Kiralamak için giriş yapın.\n\nŞimdi giriş ekranına dönmek ister misiniz?",
+                "Giriş Gerekli", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+            if (cevap == DialogResult.Yes)
+                OturumuKapat();
         }
 
         private void BilgiSeridiYaz(string? mesaj)

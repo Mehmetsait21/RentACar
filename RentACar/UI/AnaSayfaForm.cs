@@ -15,6 +15,9 @@ namespace RentACar.UI
     /// </summary>
     public class AnaSayfaForm : XtraForm, ISayfa
     {
+        private readonly IOturum _oturum;
+        private readonly bool _yonetimOzeti;   // tahsilat, grafikler ve kiralama listesi sadece yetkili oturumlara gösterilir
+
         private static readonly CultureInfo Tr = new("tr-TR");
 
         private readonly AnaSayfaServisi _servis = new();
@@ -53,8 +56,11 @@ namespace RentACar.UI
         /// <summary>Bir istatistik kartına tıklanınca tetiklenir: açılması istenen sayfa.</summary>
         public event Action<HedefSayfa>? SayfaIstendi;
 
-        public AnaSayfaForm()
+        public AnaSayfaForm(IOturum oturum)
         {
+            _oturum = oturum;
+            _yonetimOzeti = oturum.Yapabilir(Islem.YonetimOzetiniGor);
+
             Text = "Ana Sayfa";
             Size = new Size(1100, 700);
 
@@ -70,15 +76,18 @@ namespace RentACar.UI
 
             // Dock=Top olan bölümler eklenme sırasının tersine dizilir: en son eklenen en üstte durur.
             // Bu yüzden aşağıdan yukarıya doğru eklenir.
-            var sonKutu = new GroupControl { Text = "Son Kiralamalar" };
-            sonKutu.AppearanceCaption.Font = Tema.Baslik(12F);
-            sonKutu.AppearanceCaption.ForeColor = Tema.AcikYazi;
-            var liste = _sonKiralamalar.Olustur();
-            liste.Dock = DockStyle.Fill;
-            sonKutu.Controls.Add(liste);
-            _kaydirma.Controls.Add(Bolum(sonKutu, 420));
-            _kaydirma.Controls.Add(Bolum(_grafikler.Olustur(), 360));
-            _kaydirma.Controls.Add(Bolum(KartlariOlustur(), 112));
+            if (_yonetimOzeti)
+            {
+                var sonKutu = new GroupControl { Text = "Son Kiralamalar" };
+                sonKutu.AppearanceCaption.Font = Tema.Baslik(12F);
+                sonKutu.AppearanceCaption.ForeColor = Tema.AcikYazi;
+                var liste = _sonKiralamalar.Olustur();
+                liste.Dock = DockStyle.Fill;
+                sonKutu.Controls.Add(liste);
+                _kaydirma.Controls.Add(Bolum(sonKutu, 420));
+                _kaydirma.Controls.Add(Bolum(_grafikler.Olustur(), 360));
+                _kaydirma.Controls.Add(Bolum(KartlariOlustur(), 112));
+            }
             _kaydirma.Controls.Add(Bolum(HeroOlustur(), 280));
             Controls.Add(_kaydirma);
 
@@ -321,9 +330,12 @@ namespace RentACar.UI
                 List<Arac> araclar = _aracServisi.Listele();
 
                 HeroyuYaz(ozet, araclar);
-                KartlariYaz(ozet);
-                GrafikleriYaz(ozet, araclar);
-                _sonKiralamalar.Yaz(_kiralamaServisi.Listele().OrderByDescending(k => k.Id).Take(5));
+                if (_yonetimOzeti)
+                {
+                    KartlariYaz(ozet);
+                    GrafikleriYaz(ozet, araclar);
+                    _sonKiralamalar.Yaz(_kiralamaServisi.Listele().OrderByDescending(k => k.Id).Take(5));
+                }
                 KategorileriYukle();
             }
             catch (Exception ex)
@@ -360,19 +372,29 @@ namespace RentACar.UI
         private void HeroyuYaz(AnaSayfaOzeti ozet, List<Arac> araclar)
         {
             int saat = DateTime.Now.Hour;
-            _selamlama.Text = saat switch
+            string selam = saat switch
             {
                 >= 5 and < 12 => "Günaydın",
                 >= 12 and < 18 => "İyi günler",
                 _ => "İyi akşamlar"
             };
+            // Giriş yapan kişiye adıyla hitap edilir (misafirde sadece selamlama)
+            _selamlama.Text = _oturum.GirisYapildi ? $"{selam}, {_oturum.GorunenAd.Split(' ')[0]}" : selam;
 
             _tarih.Text = DateTime.Today.ToString("d MMMM yyyy, dddd", Tr);
 
-            string teslim = ozet.BugunTeslimEdilecek > 0
-                ? $"Bugün {ozet.BugunTeslimEdilecek} teslim alınacak araç var"
-                : "Bugün teslim alınacak araç yok";
-            _ozetCumle.Text = $"{teslim}; {ozet.MusaitArac} araç kiralamaya hazır.";
+            if (_yonetimOzeti)
+            {
+                string teslim = ozet.BugunTeslimEdilecek > 0
+                    ? $"Bugün {ozet.BugunTeslimEdilecek} teslim alınacak araç var"
+                    : "Bugün teslim alınacak araç yok";
+                _ozetCumle.Text = $"{teslim}; {ozet.MusaitArac} araç kiralamaya hazır.";
+            }
+            else
+            {
+                // Müşteri ve misafir iş verisini görmez; sadece kiralamaya hazır araç sayısını bilir
+                _ozetCumle.Text = $"Bugün {ozet.MusaitArac} araç kiralamaya hazır. Tarihleri seçip size uygun aracı bulun.";
+            }
 
             // Arka plan: fotoğrafı olan en pahalı araç (vitrinde en gösterişli olan)
             Arac? vitrin = araclar.Where(a => AracFotografi.Var(a.Plaka)).OrderByDescending(a => a.GunlukUcret).FirstOrDefault();

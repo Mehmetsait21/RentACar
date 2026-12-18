@@ -59,3 +59,10 @@ Proje aşağıdaki klasörlere ayrılır:
 - Her küçük özellik bittiğinde **Türkçe, anlamlı** bir commit atılır.
   - Örnek: `Araç entity'si ve doğrulamaları eklendi`, `Müşteri listesi GridControl ile gösterildi`
 - `bin/`, `obj/`, `.vs/` gibi derleme çıktıları commit'lenmez.
+
+## Giriş Sistemi ve Roller
+- Üç oturum türü vardır: `YoneticiOturumu`, `MusteriOturumu`, `MisafirOturumu` (`RentACar.Core/Business/Oturum/`, ortak arayüz `IOturum`). Hangi menüyü göreceğine ve hangi işlemi yapabileceğine her oturum kendisi karar verir; arayüz rol kontrolü yazmaz, oturuma sorar (`MenuGorebilir`, `Yapabilir`).
+- Hesaplar `Kullanicilar` tablosunda tutulur. Parolalar `ParolaGuvenligi` ile PBKDF2 + tuz kullanılarak özetlenir; düz metin parola hiçbir yere (kod, ayar, repo, veritabanı) yazılmaz.
+- `Kullanicilar` tablosu eski veritabanlarında `VeritabaniBaslatici` içinde `CREATE TABLE IF NOT EXISTS` ile oluşturulur (EnsureCreated var olan veritabanına yeni tablo eklemez).
+- Veritabanında yönetici yoksa uygulama açılışta "Yönetici Hesabı Oluştur" ekranını gösterir. Yönetici hesabı uygulama içinden başka yolla açılmaz.
+- Araç fotoğrafları `RentACar.Web/wwwroot/images/araclar/` içinde, plakaya göre adlandırılmış, 16:10 oranındadır; kaynakları `KAYNAKLAR.md` dosyasındadır.

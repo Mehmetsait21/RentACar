@@ -59,11 +59,18 @@ namespace RentACar
             }
 
             // Giriş ekranı (müşteri / yönetici / misafir)
-            using var giris = new GirisForm();
-            if (giris.ShowDialog() != DialogResult.OK)
-                return;
+            // Çıkış Yap denince ana pencere kapanır ve giriş ekranı yeniden açılır; pencere X ile kapatılırsa uygulama biter
+            while (true)
+            {
+                using var giris = new GirisForm();
+                if (giris.ShowDialog() != DialogResult.OK || giris.Oturum == null)
+                    break;
 
-            Application.Run(new AnaForm());
+                var anaForm = new AnaForm(giris.Oturum);
+                Application.Run(anaForm);
+                if (!anaForm.CikisYapildi)
+                    break;
+            }
         }
     }
 }

@@ -118,6 +118,8 @@ namespace RentACar.UI
 .dugme:hover { background-color: #3a3a40; }
 .altin { width: 134px; margin-right: 0; background-color: #c9a45c; border: 1px solid #c9a45c; color: #1c160a; }
 .altin:hover { background-color: #dcb870; }
+.tam { width: 278px; }
+.gizli { display: none; }
 .pasif { background-color: #3a3a3e; border: 1px solid #3a3a3e; color: #77777c; }
 .pasif:hover { background-color: #3a3a3e; }
 ";
