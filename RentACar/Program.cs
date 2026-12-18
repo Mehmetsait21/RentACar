@@ -2,6 +2,7 @@
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid.Localization;
 using DevExpress.XtraSplashScreen;
+using RentACar.Business;
 using RentACar.DataAccess;
 using RentACar.UI;
 
@@ -42,6 +43,27 @@ namespace RentACar
                 return;
             }
 
+            // İlk kurulum: hiç yönetici hesabı yoksa önce onu oluşturtuyoruz
+            bool acilisEkraniAcik = true;
+            try
+            {
+                if (!new OturumServisi().YoneticiVarMi())
+                {
+                    SplashScreenManager.CloseForm(false);
+                    acilisEkraniAcik = false;
+                    using var kurulum = new YoneticiKurulumFormu();
+                    if (kurulum.ShowDialog() != DialogResult.OK)
+                        return;   // kurulum yapılmadan uygulama kapanır
+                }
+            }
+            catch (Exception ex)
+            {
+                if (acilisEkraniAcik) SplashScreenManager.CloseForm(false);
+                XtraMessageBox.Show("Kurulum kontrolü yapılırken bir hata oluştu:\n" + ex.Message,
+                    "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             var anaForm = new AnaForm();
 
             // Açılış ekranı bir anda kaybolmasın: en az 2 saniye görünsün
@@ -51,7 +73,7 @@ namespace RentACar
             // Ana pencere ekrana gelince açılış ekranı kapanır
             anaForm.Shown += (s, e) =>
             {
-                SplashScreenManager.CloseForm(false);
+                if (acilisEkraniAcik) SplashScreenManager.CloseForm(false);
                 anaForm.Activate();
             };
             Application.Run(anaForm);

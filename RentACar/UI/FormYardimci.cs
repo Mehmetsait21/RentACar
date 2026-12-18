@@ -58,6 +58,37 @@ namespace RentACar.UI
             return sutun;
         }
 
+        /// <summary>
+        /// Parola kutusu: yazılanlar noktalı görünür, sağdaki göz simgesiyle göster/gizle yapılır.
+        /// </summary>
+        public static TextEdit ParolaEditoru(string ipucu = "Parola")
+        {
+            var edit = new ButtonEdit();   // ButtonEdit: sağında düğme (göz simgesi) taşıyabilen metin kutusu
+            edit.Properties.UseSystemPasswordChar = true;
+            edit.Properties.NullValuePrompt = ipucu;
+            edit.Properties.NullValuePromptShowForEmptyValue = true;
+            edit.Properties.MaxLength = 100;
+
+            var goz = new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Glyph)
+            {
+                ToolTip = "Parolayı göster / gizle"
+            };
+            goz.ImageOptions.SvgImage = Simgeler.Al("svgimages/icon%20builder/security_visibility.svg");
+            goz.ImageOptions.SvgImageSize = new Size(18, 18);
+            edit.Properties.Buttons.Clear();
+            edit.Properties.Buttons.Add(goz);
+
+            edit.ButtonClick += (s, e) =>
+            {
+                bool gizli = edit.Properties.UseSystemPasswordChar;
+                edit.Properties.UseSystemPasswordChar = !gizli;   // gizliyse göster, görünüyorsa gizle
+                goz.ImageOptions.SvgImage = Simgeler.Al(gizli
+                    ? "svgimages/icon%20builder/security_visibilityoff.svg"
+                    : "svgimages/icon%20builder/security_visibility.svg");
+            };
+            return edit;
+        }
+
         public static void BilgiGoster(string mesaj) =>
             XtraMessageBox.Show(mesaj, "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
