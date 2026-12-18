@@ -137,7 +137,8 @@ namespace RentACar.UI
     public enum HedefSayfa
     {
         Araclar,
-        Kiralamalar
+        Kiralamalar,
+        Rezervasyonlarim
     }
 
     /// <summary>

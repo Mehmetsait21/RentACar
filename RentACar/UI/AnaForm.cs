@@ -320,7 +320,7 @@ namespace RentACar.UI
         {
             var anaSayfa = new AnaSayfaForm(_oturum);
             anaSayfa.MusaitAraclarIstendi += AnaSayfadanMusaitAraclar;
-            anaSayfa.SayfaIstendi += hedef => SayfaAc(hedef == HedefSayfa.Araclar ? MenuOgesi.Araclar : MenuOgesi.Kiralamalar);
+            anaSayfa.SayfaIstendi += hedef => SayfaAc(hedef switch { HedefSayfa.Araclar => MenuOgesi.Araclar, HedefSayfa.Rezervasyonlarim => MenuOgesi.Rezervasyonlarim, _ => MenuOgesi.Kiralamalar });
             return anaSayfa;
         }
 

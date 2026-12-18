@@ -13,7 +13,7 @@ namespace RentACar.UI
     /// Uygulama açılınca görünen karşılama sayfası: hero alanı (selamlama + Hızlı Kiralama), özet kartları,
     /// grafikler ve son kiralamalar. Veriyi sadece Business katmanındaki servislerden alır.
     /// </summary>
-    public class AnaSayfaForm : XtraForm, ISayfa
+    public partial class AnaSayfaForm : XtraForm, ISayfa
     {
         private readonly IOturum _oturum;
         private readonly bool _yonetimOzeti;   // tahsilat, grafikler ve kiralama listesi sadece yetkili oturumlara gösterilir
@@ -76,6 +76,9 @@ namespace RentACar.UI
 
             // Dock=Top olan bölümler eklenme sırasının tersine dizilir: en son eklenen en üstte durur.
             // Bu yüzden aşağıdan yukarıya doğru eklenir.
+            if (!_yonetimOzeti)
+                MusteriBolumleriniOlustur();   // müşteri: yaklaşan rezervasyon, öne çıkan araçlar, kampanyalar
+
             if (_yonetimOzeti)
             {
                 var sonKutu = new GroupControl { Text = "Son Kiralamalar" };
@@ -343,6 +346,8 @@ namespace RentACar.UI
                     GrafikleriYaz(ozet, araclar);
                     _sonKiralamalar.Yaz(_kiralamaServisi.Listele().OrderByDescending(k => k.Id).Take(5));
                 }
+                else
+                    MusteriBolumleriniYaz(araclar);
                 KategorileriYukle();
             }
             catch (Exception ex)
