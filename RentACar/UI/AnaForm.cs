@@ -148,18 +148,18 @@ namespace RentACar.UI
             LogoyuYaz();
 
             // Menü öğeleri oturuma sorularak eklenir: her rol (oturum sınıfı) kendi menüsüne kendisi karar verir
-            MenuOgesiEkle(MenuOgesi.AnaSayfa, "Ana Sayfa", Simgeler.AnaSayfa, AnaSayfaOlustur);
-            MenuOgesiEkle(MenuOgesi.Araclar, "Araçlar", Simgeler.Arac, AracFormuOlustur);
-            MenuOgesiEkle(MenuOgesi.Kirala, "Kirala", Simgeler.Kirala, () => new YakindaForm("Kirala"));
-            MenuOgesiEkle(MenuOgesi.Kiralamalar, "Kiralamalar", Simgeler.Kiralama, () => new KiralamaForm());
-            MenuOgesiEkle(MenuOgesi.Rezervasyonlarim, "Rezervasyonlarım", Simgeler.Kiralama, () => new RezervasyonlarimForm(_oturum));
-            MenuOgesiEkle(MenuOgesi.Musteriler, "Müşteriler", Simgeler.Musteri, () => new MusteriForm());
-            MenuOgesiEkle(MenuOgesi.Kategoriler, "Kategoriler", Simgeler.Kategori, () => new KategoriForm());
-            MenuOgesiEkle(MenuOgesi.Kampanyalar, "Kampanyalar", Simgeler.Kampanya, () => new YakindaForm("Kampanyalar"));
-            MenuOgesiEkle(MenuOgesi.Subelerimiz, "Şubelerimiz", Simgeler.Sube, () => new YakindaForm("Şubelerimiz"));
-            MenuOgesiEkle(MenuOgesi.AracAsistani, "Araç Asistanı", Simgeler.Asistan, AsistanOlustur);
-            MenuOgesiEkle(MenuOgesi.Profilim, "Profilim", Simgeler.Kullanici, () => new ProfilimForm(_oturum));
-            MenuOgesiEkle(MenuOgesi.Gorunum, "Görünüm", Simgeler.Gorunum, () => new GorunumForm());
+            MenuOgesiEkle("GENEL", MenuOgesi.AnaSayfa, "Ana Sayfa", Simgeler.AnaSayfa, AnaSayfaOlustur);
+            MenuOgesiEkle("GENEL", MenuOgesi.Araclar, "Araçlar", Simgeler.Arac, AracFormuOlustur);
+            MenuOgesiEkle("GENEL", MenuOgesi.Kampanyalar, "Kampanyalar", Simgeler.Kampanya, () => new YakindaForm("Kampanyalar"));
+            MenuOgesiEkle("GENEL", MenuOgesi.Subelerimiz, "Şubelerimiz", Simgeler.Sube, () => new YakindaForm("Şubelerimiz"));
+            MenuOgesiEkle("YÖNETİM", MenuOgesi.Kirala, "Kirala", Simgeler.Kirala, () => new YakindaForm("Kirala"));
+            MenuOgesiEkle("YÖNETİM", MenuOgesi.Kiralamalar, "Kiralamalar", Simgeler.Kiralama, () => new KiralamaForm());
+            MenuOgesiEkle("YÖNETİM", MenuOgesi.Musteriler, "Müşteriler", Simgeler.Musteri, () => new MusteriForm());
+            MenuOgesiEkle("YÖNETİM", MenuOgesi.Kategoriler, "Kategoriler", Simgeler.Kategori, () => new KategoriForm());
+            MenuOgesiEkle("HESABIM", MenuOgesi.Rezervasyonlarim, "Rezervasyonlarım", Simgeler.Kiralama, () => new RezervasyonlarimForm(_oturum));
+            MenuOgesiEkle("HESABIM", MenuOgesi.Profilim, "Profilim", Simgeler.Kullanici, () => new ProfilimForm(_oturum));
+            MenuOgesiEkle("DESTEK", MenuOgesi.AracAsistani, "Araç Asistanı", Simgeler.Asistan, AsistanOlustur);
+            MenuOgesiEkle("DESTEK", MenuOgesi.Gorunum, "Görünüm", Simgeler.Gorunum, () => new GorunumForm());
 
             AltBilgiOlustur();
         }
@@ -171,64 +171,48 @@ namespace RentACar.UI
             var altBilgi = new PanelControl
             {
                 Dock = DockStyle.Bottom,
-                Height = 108,
+                Height = 116,
                 BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
             };
             altBilgi.Appearance.BackColor = Tema.KoyuZemin;
             altBilgi.Appearance.Options.UseBackColor = true;
 
-            var simge = new SvgImageBox
-            {
-                Dock = DockStyle.Left,
-                Width = 52,
-                SizeMode = SvgImageSizeMode.Zoom,
-                Padding = new Padding(14),
-                SvgImage = Simgeler.Boya(Simgeler.Al(Simgeler.Kullanici)!, Tema.Altin)
-            };
+            // Baş harflerden yuvarlak avatar
+            var avatar = new Avatar { Dock = DockStyle.Left, Width = 60, BackColor = Tema.KoyuZemin };
+            avatar.AdSoyadAyarla(_oturum.GorunenAd);
 
+            // İki satır: ad (kalın) ve rol (küçük, gri)
             var yazilar = new LabelControl
             {
                 Dock = DockStyle.Fill,
                 AutoSizeMode = LabelAutoSizeMode.None,
                 AllowHtmlString = true,
-                Text = $"<size=10.5><b><color={ColorTranslator.ToHtml(Tema.AcikYazi)}>{System.Net.WebUtility.HtmlEncode(_oturum.GorunenAd)}</color></b></size><br>" +
-                       $"<size=8.5><color={ColorTranslator.ToHtml(Tema.Altin)}>{_oturum.RolAdi}</color></size>"
+                Text = $"<size=11><b><color={ColorTranslator.ToHtml(Tema.AcikYazi)}>{System.Net.WebUtility.HtmlEncode(_oturum.GorunenAd)}</color></b></size><br>" +
+                       $"<size=8.5><color={ColorTranslator.ToHtml(Tema.SolukYazi)}>{_oturum.RolAdi}</color></size>"
             };
             yazilar.Appearance.TextOptions.VAlignment = VertAlignment.Center;
             yazilar.Appearance.TextOptions.WordWrap = WordWrap.NoWrap;
+            yazilar.Appearance.TextOptions.Trimming = Trimming.EllipsisCharacter;
 
-            var ust = new Panel { Dock = DockStyle.Fill, BackColor = Tema.KoyuZemin };
+            var ust = new Panel { Dock = DockStyle.Fill, BackColor = Tema.KoyuZemin, Padding = new Padding(12, 10, 8, 4) };
             ust.Controls.Add(yazilar);
-            ust.Controls.Add(simge);
+            ust.Controls.Add(avatar);
 
             var cikis = FormYardimci.Dugme(_oturum.GirisYapildi ? "Çıkış Yap" : "Giriş Yap", Simgeler.Iptal, OturumuKapat);
-            cikis.Dock = DockStyle.Bottom;
-            cikis.Height = 38;
-
-            var bosluk = new Panel { Dock = DockStyle.Bottom, Height = 8, BackColor = Tema.KoyuZemin };
-            var surum = new LabelControl
-            {
-                Dock = DockStyle.Bottom,
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Height = 18,
-                Text = "v2.0"
-            };
-            surum.Appearance.ForeColor = Tema.SolukYazi;
-            surum.Appearance.Font = Tema.Yazi(8.5F);
-            surum.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
+            cikis.Dock = DockStyle.Fill;
+            var cikisKap = new Panel { Dock = DockStyle.Bottom, Height = 54, Padding = new Padding(12, 6, 12, 10), BackColor = Tema.KoyuZemin };
+            cikisKap.Controls.Add(cikis);
 
             // Fill olan önce, kenara yaslananlar sonra eklenir
             altBilgi.Controls.Add(ust);
-            altBilgi.Controls.Add(surum);
-            altBilgi.Controls.Add(cikis);
-            altBilgi.Controls.Add(bosluk);
+            altBilgi.Controls.Add(cikisKap);
             _menu.Controls.Add(altBilgi);
 
-            // Menü daraltılınca yazı ve düğme sığmaz: sadece simge kalır
+            // Menü daraltılınca yazı ve düğme sığmaz: sadece avatar kalır
             _menu.SizeChanged += (s, e) =>
             {
                 bool genis = _menu.Width > 150;
-                yazilar.Visible = surum.Visible = cikis.Visible = genis;
+                yazilar.Visible = cikisKap.Visible = genis;
             };
         }
 
@@ -239,10 +223,28 @@ namespace RentACar.UI
             Close();
         }
 
-        private AccordionControlElement? MenuOgesiEkle(MenuOgesi tur, string baslik, string simge, Func<XtraForm> olustur)
+        private string? _sonBolum;
+
+        // Bölüm başlığı (GENEL, YÖNETİM...) küçük, tıklanamaz bir yazı olarak eklenir; o bölümde görünen öğe yoksa hiç eklenmez
+        private void BolumBasligiEkle(string bolum)
+        {
+            if (bolum == _sonBolum) return;
+            _sonBolum = bolum;
+
+            var baslik = new AccordionControlElement(ElementStyle.Item) { Text = bolum, Height = 34, Enabled = false };
+            baslik.Appearance.Normal.Font = Tema.Yazi(8.5F, FontStyle.Bold);
+            baslik.Appearance.Normal.ForeColor = Tema.Altin;
+            baslik.Appearance.Disabled.Font = Tema.Yazi(8.5F, FontStyle.Bold);
+            baslik.Appearance.Disabled.ForeColor = Tema.Altin;
+            _menu.Elements.Add(baslik);
+        }
+
+        private AccordionControlElement? MenuOgesiEkle(string bolum, MenuOgesi tur, string baslik, string simge, Func<XtraForm> olustur)
         {
             if (!_oturum.MenuGorebilir(tur))
                 return null;   // bu rol bu menüyü görmez
+
+            BolumBasligiEkle(bolum);
 
             var oge = new AccordionControlElement(ElementStyle.Item) { Text = baslik, Height = 44 };
             oge.ImageOptions.SvgImage = Simgeler.Al(simge);
