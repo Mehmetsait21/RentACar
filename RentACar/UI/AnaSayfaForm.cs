@@ -37,6 +37,8 @@ namespace RentACar.UI
         private IstatistikKarti _aktifKart = null!;
         private IstatistikKarti _tahsilatKart = null!;
 
+        private readonly SonKiralamalarListesi _sonKiralamalar = new();
+
         // Grafikler
         private readonly AnaSayfaGrafikleri _grafikler = new();
 
@@ -68,6 +70,13 @@ namespace RentACar.UI
 
             // Dock=Top olan bölümler eklenme sırasının tersine dizilir: en son eklenen en üstte durur.
             // Bu yüzden aşağıdan yukarıya doğru eklenir.
+            var sonKutu = new GroupControl { Text = "Son Kiralamalar" };
+            sonKutu.AppearanceCaption.Font = Tema.Baslik(12F);
+            sonKutu.AppearanceCaption.ForeColor = Tema.AcikYazi;
+            var liste = _sonKiralamalar.Olustur();
+            liste.Dock = DockStyle.Fill;
+            sonKutu.Controls.Add(liste);
+            _kaydirma.Controls.Add(Bolum(sonKutu, 420));
             _kaydirma.Controls.Add(Bolum(_grafikler.Olustur(), 360));
             _kaydirma.Controls.Add(Bolum(KartlariOlustur(), 112));
             _kaydirma.Controls.Add(Bolum(HeroOlustur(), 280));
@@ -314,6 +323,7 @@ namespace RentACar.UI
                 HeroyuYaz(ozet, araclar);
                 KartlariYaz(ozet);
                 GrafikleriYaz(ozet, araclar);
+                _sonKiralamalar.Yaz(_kiralamaServisi.Listele().OrderByDescending(k => k.Id).Take(5));
                 KategorileriYukle();
             }
             catch (Exception ex)
