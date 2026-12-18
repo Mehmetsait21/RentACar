@@ -15,38 +15,45 @@ namespace RentACar.UI
     {
         // ================= Adım 5: Özet ve Onay =================
 
-        private LabelControl _onayOzeti = null!, _kodSonuc = null!;
+        private LabelControl _kodSonuc = null!;
         private TextEdit _kodEdit = null!;
         private CheckEdit _sartlar = null!;
+        private TableLayoutPanel _onayKarti = null!;
 
         private Panel Adim5Olustur()
         {
-            var panel = new Panel { Padding = new Padding(24, 12, 24, 0), AutoScroll = true };
-            panel.AutoScrollMinSize = new Size(0, 620);
+            var panel = new Panel { Padding = new Padding(24, 12, 24, 12), AutoScroll = true };
 
-            _onayOzeti = new LabelControl { Location = new Point(24, 90), Size = new Size(640, 220), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true };
-            _onayOzeti.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
+            // Özet kartı: bölümler (Araç / Tarih ve Şube / Sürücü / Güvence / Ek Hizmetler) OnayAdiminiHazirla'da doldurulur
+            _onayKarti = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1, Padding = new Padding(16, 8, 16, 8), BackColor = Tema.PanelZemin
+            };
+            _onayKarti.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
+            // Kampanya kodu satırı
+            var kodBolumu = new Panel { Dock = DockStyle.Top, Height = 112 };
             var kodBaslik = new LabelControl
             {
-                Location = new Point(24, 322), Size = new Size(400, 24), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true,
+                Location = new Point(0, 12), Size = new Size(400, 24), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true,
                 Text = "<b>Kampanya kodu</b>  " + Soluk("(varsa)")
             };
-            _kodEdit = new TextEdit { Location = new Point(24, 350), Width = 300 };
+            _kodEdit = new TextEdit { Location = new Point(0, 40), Width = 300 };
             _kodEdit.Properties.CharacterCasing = CharacterCasing.Upper;
             _kodEdit.Properties.NullValuePrompt = "Örn. HAFTAICI10";
             _kodEdit.Properties.NullValuePromptShowForEmptyValue = true;
-            var uygula = FormYardimci.Dugme("Uygula", Simgeler.Baslat, KodUygula);
-            uygula.Location = new Point(336, 348);
-            uygula.Size = new Size(130, 30);
-            _kodSonuc = new LabelControl { Location = new Point(24, 386), Size = new Size(640, 44), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true };
+            var uygula = new SimpleButton { Text = "Uygula", Location = new Point(312, 38), Size = new Size(110, 30) };   // simgesiz: yeşil onay simgesi yanıltıcı olurdu
+            uygula.Click += (s, e) => KodUygula();
+            _kodSonuc = new LabelControl { Location = new Point(0, 74), Size = new Size(640, 32), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true };
             _kodSonuc.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
+            kodBolumu.Controls.AddRange(new Control[] { kodBaslik, _kodEdit, uygula, _kodSonuc });
 
-            _sartlar = new CheckEdit { Location = new Point(24, 450), Width = 640, Text = "Kiralama şartlarını okudum ve kabul ediyorum" };
-            _sartlar.CheckedChanged += (s, e) => _hata.SetError(_sartlar, "");
+            _sartlar = new CheckEdit { Dock = DockStyle.Top, Text = "Kiralama şartlarını okudum ve kabul ediyorum" };
+            _sartlar.CheckedChanged += (s, e) => { _hata.SetError(_sartlar, ""); OnayDugmesiniGuncelle(); };
             var sartMetni = new LabelControl
             {
-                Location = new Point(44, 480), Size = new Size(620, 100), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true,
+                Dock = DockStyle.Top, Height = 100, AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true, Padding = new Padding(20, 4, 0, 0),
                 Text = Soluk("• Araç, aldığınız yakıt seviyesinde ve kilometre kaydıyla teslim edilmelidir.<br>" +
                              "• Geç teslimde her gecikme günü günlük ücretin 1,5 katı tahsil edilir.<br>" +
                              "• Seçtiğiniz güvence paketindeki muafiyet tutarı hasar durumunda sizin payınızdır.<br>" +
@@ -54,44 +61,96 @@ namespace RentACar.UI
             };
             sartMetni.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
-            panel.Controls.Add(_onayOzeti);
-            panel.Controls.Add(kodBaslik);
-            panel.Controls.Add(_kodEdit);
-            panel.Controls.Add(uygula);
-            panel.Controls.Add(_kodSonuc);
-            panel.Controls.Add(_sartlar);
+            // Dock.Top: son eklenen en üstte; üstten alta: başlık, kart, kod, şartlar
             panel.Controls.Add(sartMetni);
+            panel.Controls.Add(_sartlar);
+            panel.Controls.Add(kodBolumu);
+            panel.Controls.Add(_onayKarti);
             panel.Controls.Add(Baslik("Özet ve Onay", "Bilgileri kontrol edin, varsa kampanya kodunuzu uygulayın ve kiralamayı onaylayın."));
             return panel;
+        }
+
+        /// <summary>"Kiralamayı Onayla" düğmesi, şartlar kutusu işaretlenmeden pasif kalır.</summary>
+        private void OnayDugmesiniGuncelle()
+        {
+            if (_devamDugme == null || _sartlar == null) return;
+            _devamDugme.Enabled = _adim != AdimSayisi - 1 || _sartlar.Checked;
         }
 
         private void OnayAdiminiHazirla()
         {
             var (bas, bit) = TarihleriOku();
             string alis = SubeAdi(_alisSube), iade = _farkliSube.Checked ? SubeAdi(_iadeSube) : alis;
-            string ekler = _ekHizmetler.Count == 0
-                ? "Yok"
-                : string.Join(", ", _guvenceServisi.EkHizmetleriListele().Where(h => _ekHizmetler.Contains(h.Id)).Select(h => h.Ad));
-            string guvenceMetni = "—";
+            var ekler = _guvenceServisi.EkHizmetleriListele().Where(h => _ekHizmetler.Contains(h.Id)).Select(h => h.Ad).ToList();
+
+            _onayKarti.SuspendLayout();
+            foreach (Control c in _onayKarti.Controls.Cast<Control>().ToList()) { _onayKarti.Controls.Remove(c); c.Dispose(); }
+
+            OnayBolumuEkle("Araç", 1, new[]
+            {
+                ("Araç", $"{_arac?.Marka} {_arac?.Model}"),
+                ("Plaka", _arac?.Plaka ?? "—"),
+                ("Kategori", _arac?.Kategori.Ad ?? "—")
+            }, ilk: true);
+            OnayBolumuEkle("Tarih ve Şube", 0, new[]
+            {
+                ("Alış", $"{bas:dd MMMM yyyy}, {SaatMetni(_alisSaat)}"),
+                ("İade", $"{bit:dd MMMM yyyy}, {SaatMetni(_iadeSaat)}"),
+                ("Alış şubesi", alis),
+                ("İade şubesi", iade)
+            });
+            OnayBolumuEkle("Sürücü", 3, new[] { ("Ad soyad", _musteri?.AdSoyad ?? "—") });
+            string guvenceMetni = "—", muafiyetMetni = "—";
             if (_guvence != null)
             {
                 decimal muafiyet = _guvence.MuafiyetHesapla(_arac?.Kategori.Ad);
-                guvenceMetni = $"{_guvence.Ad} (muafiyet: {(muafiyet == 0 ? "yok" : Para(muafiyet))})";
+                guvenceMetni = _guvence.Ad;
+                muafiyetMetni = muafiyet == 0 ? "Yok" : Para(muafiyet);
             }
+            OnayBolumuEkle("Güvence", 2, new[] { ("Paket", guvenceMetni), ("Muafiyet", muafiyetMetni) });
+            OnayBolumuEkle("Ek Hizmetler", 2, new[] { ("Seçilenler", ekler.Count == 0 ? "Yok" : string.Join(", ", ekler)) });
+            _onayKarti.ResumeLayout(true);
+        }
 
-            _onayOzeti.Text =
-                $"<size=11>" +
-                $"{Soluk("Araç")}  <b>{_arac?.Marka} {_arac?.Model}</b>  {Soluk(_arac?.Plaka ?? "")}<br>" +
-                $"{Soluk("Alış")}  <b>{bas:dd MMMM yyyy}, {SaatMetni(_alisSaat)}</b> — {alis}<br>" +
-                $"{Soluk("İade")}  <b>{bit:dd MMMM yyyy}, {SaatMetni(_iadeSaat)}</b> — {iade}<br>" +
-                $"{Soluk("Sürücü")}  <b>{_musteri?.AdSoyad}</b><br>" +
-                $"{Soluk("Güvence")}  <b>{guvenceMetni}</b><br>" +
-                $"{Soluk("Ek hizmetler")}  <b>{ekler}</b>" +
-                $"</size>";
+        /// <summary>Kartta bir bölüm ekler: başlık + "Düzenle" bağlantısı (verilen adıma götürür) ve hizalı etiket/değer satırları.</summary>
+        private void OnayBolumuEkle(string baslik, int duzenlenecekAdim, (string Etiket, string Deger)[] satirlar, bool ilk = false)
+        {
+            if (!ilk) _onayKarti.Controls.Add(new SeparatorControl { Dock = DockStyle.Fill, Height = 12 });
+
+            var bolum = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Margin = Padding.Empty };
+            bolum.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140));   // etiket sütunu sabit: değerler hizalı durur
+            bolum.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
+            var ad = new LabelControl { Text = baslik.ToUpper(Tr), Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, 4, 0, 4) };
+            ad.Appearance.ForeColor = Tema.Altin;
+            ad.Appearance.Font = Tema.Baslik(9.5F);
+            var duzenle = new LabelControl
+            {
+                Text = "<href=duzenle>Düzenle</href>", AllowHtmlString = true, Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Padding = new Padding(0, 4, 0, 4), Cursor = Cursors.Hand
+            };
+            duzenle.Appearance.TextOptions.HAlignment = HorzAlignment.Far;
+            duzenle.HyperlinkClick += (s, e) => AdimaGit(duzenlenecekAdim);
+            bolum.Controls.Add(ad);
+            bolum.Controls.Add(duzenle);
+
+            foreach (var (etiket, deger) in satirlar)
+            {
+                var e = new LabelControl { Text = etiket, Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, 2, 8, 2) };
+                e.Appearance.ForeColor = Tema.SolukYazi;
+                var d = new LabelControl { Text = deger, Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, 2, 0, 2) };
+                d.Appearance.Font = Tema.Yazi(10F, FontStyle.Bold);
+                d.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
+                bolum.Controls.Add(e);
+                bolum.Controls.Add(d);
+            }
+            _onayKarti.Controls.Add(bolum);
         }
 
         private void KodSonucunuYaz(string mesaj, bool basarili) =>
-            _kodSonuc.Text = $"<color={ColorTranslator.ToHtml(basarili ? Tema.Basarili : Tema.Tehlike)}>{mesaj}</color>";
+            _kodSonuc.Text = basarili
+                ? $"<color={ColorTranslator.ToHtml(Tema.Basarili)}><b>✓ {mesaj}</b></color>"   // yalnızca geçerli kodda yeşil onay
+                : $"<color={ColorTranslator.ToHtml(Tema.Tehlike)}>{mesaj}</color>";            // geçersizde yalnızca kırmızı mesaj
 
         /// <summary>Kodu iş katmanında denetler; geçerliyse fiyata yansır, değilse nedeni yazılır ve kod uygulanmaz.</summary>
         private void KodUygula()
@@ -99,7 +158,7 @@ namespace RentACar.UI
             string kod = _kodEdit.Text.Trim();
             if (kod.Length == 0)
             {
-                if (_uygulananKod != null) { _uygulananKod = null; KodSonucunuYaz("Kampanya kodu kaldırıldı.", true); OzetiGuncelle(); }
+                if (_uygulananKod != null) { _uygulananKod = null; _kodSonuc.Text = Soluk("Kampanya kodu kaldırıldı."); OzetiGuncelle(); }
                 else KodSonucunuYaz("Lütfen bir kampanya kodu girin.", false);
                 return;
             }
@@ -109,8 +168,14 @@ namespace RentACar.UI
                 var (bas, bit) = TarihleriOku();
                 FiyatDokumu dokum = _kiralama.FiyatDokumuHesapla(_arac!.Id, bas, bit, _guvence?.Id, _ekHizmetler, kod);
                 _uygulananKod = kod.ToUpperInvariant();
-                string etki = dokum.KampanyaIndirimi > 0 ? $"{Para(dokum.KampanyaIndirimi)} indirim uygulandı" : "navigasyon ücretsiz";
-                KodSonucunuYaz($"{_uygulananKod} geçerli: {etki}.", true);
+                string etki;
+                if (dokum.KampanyaIndirimi > 0)
+                {
+                    decimal oran = dokum.KiraAraToplami + dokum.KampanyaIndirimi is var taban and > 0 ? dokum.KampanyaIndirimi / taban * 100 : 0;
+                    etki = $"%{Math.Round(oran):0} indirim uygulandı ({Para(dokum.KampanyaIndirimi)})";
+                }
+                else etki = "Navigasyon ücretsiz uygulandı";
+                KodSonucunuYaz(etki, true);
             }
             catch (IsKuraliException ex)
             {

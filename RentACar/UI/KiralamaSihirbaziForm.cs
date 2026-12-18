@@ -70,9 +70,11 @@ namespace RentACar.UI
             {
                 Dock = DockStyle.Top,
                 Height = 92,
-                AllowUserInteraction = DevExpress.Utils.DefaultBoolean.False,   // adımlar yalnızca Geri/Devam ile değişir
+                AllowUserInteraction = DevExpress.Utils.DefaultBoolean.True,   // yalnızca tamamlanmış adımlara tıklanabilir (ItemClick içinde denetlenir)
+                AllowHtmlText = DevExpress.Utils.DefaultBoolean.True,
                 ContentAlignment = ContentAlignment.MiddleCenter
             };
+            _cubuk.ItemClick += CubukTiklandi;
             string[] adimlar = { "Tarih ve Şube", "Araç", "Güvence ve Ekstralar", "Sürücü", "Özet ve Onay" };
             for (int i = 0; i < adimlar.Length; i++)
             {
@@ -81,7 +83,7 @@ namespace RentACar.UI
             }
 
             // Alt: Geri / Devam
-            _geriDugme = FormYardimci.Dugme("Geri", Simgeler.Guncelle, Geri);
+            _geriDugme = FormYardimci.Dugme("Geri", Simgeler.Geri, Geri);
             _geriDugme.Dock = DockStyle.Left;
             _geriDugme.Width = 130;
             _devamDugme = FormYardimci.Dugme("Devam", Simgeler.Baslat, Devam);
@@ -117,26 +119,26 @@ namespace RentACar.UI
             Controls.Add(_cubuk);
         }
 
-        /// <summary>Adım başlığı: büyük başlık + soluk açıklama.</summary>
-        private static LabelControl Baslik(string ana, string aciklama)
+        /// <summary>Adım başlığı: üstte büyük başlık, hemen altında ayrı bir satırda soluk açıklama (ayrı etiketler, bitişik görünmez).</summary>
+        private static Control Baslik(string ana, string aciklama)
         {
-            var l = new LabelControl
-            {
-                Dock = DockStyle.Top,
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Height = 74,
-                AllowHtmlString = true,
-                Text = $"<size=18><b>{ana}</b></size><br><size=10><color={ColorTranslator.ToHtml(Tema.SolukYazi)}>{aciklama}</color></size>"
-            };
-            l.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Top;
-            return l;
+            var kap = new Panel { Dock = DockStyle.Top, Height = 72 };
+            var altYazi = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 24, Text = aciklama };
+            altYazi.Appearance.ForeColor = Tema.SolukYazi;
+            altYazi.Appearance.Font = Tema.Yazi(10F);
+            var ustYazi = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 40, Text = ana };
+            ustYazi.Appearance.Font = Tema.Baslik(18F);
+            ustYazi.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
+            kap.Controls.Add(altYazi);   // Dock.Top: son eklenen en üstte olur
+            kap.Controls.Add(ustYazi);
+            return kap;
         }
 
         // ================= Sağ panel: Rezervasyon Özeti =================
 
         private HeroPaneli _ozetFoto = null!;
-        private LabelControl _ozetAracAdi = null!, _ozetTarihler = null!, _ozetSubeler = null!, _ozetToplam = null!;
-        private TableLayoutPanel _dokumTablosu = null!;
+        private LabelControl _ozetAracAdi = null!, _ozetToplam = null!;
+        private Panel _ozetSatirlari = null!;
 
         private Control OzetPaneliOlustur()
         {
@@ -145,17 +147,9 @@ namespace RentACar.UI
             _ozetToplam = new LabelControl { Dock = DockStyle.Bottom, AutoSizeMode = LabelAutoSizeMode.None, Height = 64, AllowHtmlString = true };
             _ozetToplam.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
 
-            _dokumTablosu = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 2,
-                AutoScroll = true
-            };
-            _dokumTablosu.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            _dokumTablosu.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            // Bilgi ve fiyat satırlarının konacağı alan; her satır kendi küçük tablosudur (satır şablonu)
+            _ozetSatirlari = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
 
-            _ozetSubeler = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 46, AllowHtmlString = true };
-            _ozetTarihler = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 46, AllowHtmlString = true };
             _ozetAracAdi = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 34, AllowHtmlString = true };
             _ozetFoto = new HeroPaneli { Dock = DockStyle.Top, Height = 190, KoseYaricapi = 14, SolKaraltma = false };
 
@@ -165,11 +159,9 @@ namespace RentACar.UI
                 Text = "<size=14><b>Rezervasyon Özeti</b></size>"
             };
 
-            // Fill en önce, kenarlar sonra eklenir; üstten alta görünüm: başlık, foto, araç adı, tarihler, şubeler, döküm
-            panel.Controls.Add(_dokumTablosu);
+            // Fill en önce, kenarlar sonra eklenir; üstten alta görünüm: başlık, foto, araç adı, satırlar
+            panel.Controls.Add(_ozetSatirlari);
             panel.Controls.Add(_ozetToplam);
-            panel.Controls.Add(_ozetSubeler);
-            panel.Controls.Add(_ozetTarihler);
             panel.Controls.Add(_ozetAracAdi);
             panel.Controls.Add(_ozetFoto);
             panel.Controls.Add(baslik);
@@ -190,44 +182,76 @@ namespace RentACar.UI
                 ? $"<size=12><b>{_arac.Marka} {_arac.Model}</b></size>  {Soluk(_arac.Kategori.Ad)}"
                 : Soluk("Henüz araç seçilmedi");
 
-            // Tarih ve şubeler
             var (bas, bit) = TarihleriOku();
             int gun = KiralamaServisi.GunSayisi(bas, bit);
-            _ozetTarihler.Text = $"{bas:dd MMM yyyy} {Soluk(SaatMetni(_alisSaat))}  →  {bit:dd MMM yyyy} {Soluk(SaatMetni(_iadeSaat))}<br>{Soluk($"{gun} günlük kiralama")}";
             string alis = SubeAdi(_alisSube), iade = _farkliSube.Checked ? SubeAdi(_iadeSube) : alis;
-            _ozetSubeler.Text = $"Alış: <b>{alis}</b><br>İade: <b>{iade}</b>";
-
-            // Fiyat dökümü
             FiyatDokumu? dokum = DokumuHesapla(bas, bit);
-            _dokumTablosu.SuspendLayout();
-            _dokumTablosu.Controls.Clear();
-            _dokumTablosu.RowStyles.Clear();
-            _dokumTablosu.RowCount = 0;
+
+            // Satırları sırayla topla; Dock.Top kullanıldığı için sonda ters çevrilerek eklenir
+            var satirlar = new List<Control>
+            {
+                OzetSatiri("Alış", $"{bas:dd MMM yyyy}, {SaatMetni(_alisSaat)}"),
+                OzetSatiri("İade", $"{bit:dd MMM yyyy}, {SaatMetni(_iadeSaat)}"),
+                OzetSatiri("Süre", $"{gun} günlük kiralama"),
+                OzetSatiri("Alış şubesi", alis),
+                OzetSatiri("İade şubesi", iade),
+                OzetAyraci()
+            };
+
             if (dokum != null)
             {
                 foreach (FiyatKalemi k in dokum.Kalemler)
-                    DokumSatiriEkle(k.Ad, (k.Tutar < 0 ? "−" : "") + Para(Math.Abs(k.Tutar)),
-                        k.Tur is KalemTuru.UzunDonemIndirimi or KalemTuru.KampanyaIndirimi ? Tema.Basarili : Tema.AcikYazi);
+                {
+                    bool indirim = k.Tur is KalemTuru.UzunDonemIndirimi or KalemTuru.KampanyaIndirimi;
+                    satirlar.Add(OzetSatiri(k.Ad, (k.Tutar < 0 ? "−" : "") + Para(Math.Abs(k.Tutar)), indirim ? Tema.Basarili : Tema.AcikYazi, indirim ? Tema.Basarili : null));
+                }
+                satirlar.Add(OzetAyraci());
+                satirlar.Add(OzetSatiri("Ara toplam", Para(dokum.Toplam), Tema.AcikYazi, null, true));
+                if (_guvence != null)
+                {
+                    decimal muafiyet = _guvence.MuafiyetHesapla(_arac?.Kategori.Ad);
+                    satirlar.Add(OzetSatiri("Muafiyet", muafiyet == 0 ? "yok" : Para(muafiyet), Tema.SolukYazi, Tema.SolukYazi));
+                }
             }
-            _dokumTablosu.ResumeLayout();
+
+            _ozetSatirlari.SuspendLayout();
+            foreach (Control c in _ozetSatirlari.Controls.Cast<Control>().ToList()) { _ozetSatirlari.Controls.Remove(c); c.Dispose(); }
+            for (int i = satirlar.Count - 1; i >= 0; i--) _ozetSatirlari.Controls.Add(satirlar[i]);
+            _ozetSatirlari.ResumeLayout(true);
 
             _ozetToplam.Text = dokum == null
                 ? Soluk("Toplam tutar için araç seçin")
                 : $"<size=10>{Soluk("TOPLAM")}</size><br><size=22><b><color={ColorTranslator.ToHtml(Tema.Altin)}>{Para(dokum.Toplam)}</color></b></size>";
         }
 
-        private void DokumSatiriEkle(string ad, string tutar, Color tutarRengi)
+        /// <summary>
+        /// Özetin tek satırı: solda ad (uzunsa kelime kaydırır), sağda tutar; ikisi hep aynı satırdadır.
+        /// Her satır kendi küçük tablosu olduğu için kalem sayısı değişince düzen bozulmaz.
+        /// </summary>
+        private static Control OzetSatiri(string ad, string deger, Color? degerRengi = null, Color? adRengi = null, bool kalin = false)
         {
-            var sol = new LabelControl { Text = ad, Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, 4, 8, 4) };
+            var satir = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2, RowCount = 1, Margin = Padding.Empty
+            };
+            satir.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            satir.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            satir.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            var sol = new LabelControl { Text = ad, Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, 3, 8, 3) };
             sol.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
-            var sag = new LabelControl { Text = tutar, AutoSizeMode = LabelAutoSizeMode.Horizontal, Anchor = AnchorStyles.Right | AnchorStyles.Top, Padding = new Padding(0, 4, 0, 4) };
-            sag.Appearance.ForeColor = tutarRengi;
-            sag.Appearance.Font = Tema.Yazi(9.5F, FontStyle.Bold);
-            _dokumTablosu.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            int satir = _dokumTablosu.RowCount++;
-            _dokumTablosu.Controls.Add(sol, 0, satir);
-            _dokumTablosu.Controls.Add(sag, 1, satir);
+            sol.Appearance.ForeColor = adRengi ?? Tema.SolukYazi;
+            var sag = new LabelControl { Text = deger, AutoSizeMode = LabelAutoSizeMode.Horizontal, Anchor = AnchorStyles.Right | AnchorStyles.Top, Padding = new Padding(0, 3, 0, 3) };
+            sag.Appearance.ForeColor = degerRengi ?? Tema.AcikYazi;
+            sag.Appearance.Font = Tema.Yazi(9.5F, kalin ? FontStyle.Bold : FontStyle.Regular);
+            satir.Controls.Add(sol, 0, 0);
+            satir.Controls.Add(sag, 1, 0);
+            return satir;
         }
+
+        /// <summary>Bölümler arasındaki ince ayraç çizgisi.</summary>
+        private static Control OzetAyraci() => new SeparatorControl { Dock = DockStyle.Top, Height = 10 };
 
         /// <summary>
         /// Seçimlere göre fiyat dökümünü hesaplar; araç yoksa ya da tarih geçersizse null.
@@ -263,12 +287,11 @@ namespace RentACar.UI
 
             bool basari = adim == BasariAdimi;
             _altPanel.Visible = !basari;
-            _cubuk.SelectedItemIndex = Math.Min(adim, AdimSayisi - 1);
-            for (int i = 0; i < AdimSayisi; i++)
-                _cubuk.Items[i].State = i <= adim ? StepProgressBarItemState.Active : StepProgressBarItemState.Inactive;
+            CubuguBoya(adim);
 
             _geriDugme.Visible = adim > 0;
             _devamDugme.Text = adim == AdimSayisi - 1 ? "Kiralamayı Onayla" : "Devam";
+            OnayDugmesiniGuncelle();
 
             // Adıma girerken o adımın içeriği güncel seçimlere göre yenilenir
             switch (adim)
@@ -279,6 +302,42 @@ namespace RentACar.UI
                 case 4: OnayAdiminiHazirla(); break;
             }
             OzetiGuncelle();
+        }
+
+        private bool _cubukGuncelleniyor;
+
+        /// <summary>
+        /// Adım çubuğunu boyar: tamamlananlar "✓" işaretli altın, mevcut adım açık altın ve kalın, gelecek adımlar gri.
+        /// </summary>
+        private void CubuguBoya(int adim)
+        {
+            _cubukGuncelleniyor = true;
+            try
+            {
+                string[] adlar = { "Tarih ve Şube", "Araç", "Güvence ve Ekstralar", "Sürücü", "Özet ve Onay" };
+                _cubuk.SelectedItemIndex = Math.Min(adim, AdimSayisi - 1);
+                for (int i = 0; i < AdimSayisi; i++)
+                {
+                    var oge = _cubuk.Items[i];
+                    bool tamam = i < adim, mevcut = i == adim;
+                    oge.State = tamam || mevcut ? StepProgressBarItemState.Active : StepProgressBarItemState.Inactive;
+                    oge.Appearance.ActiveIndicatorColor = mevcut ? Tema.KiradaYazi : Tema.Altin;
+                    oge.Appearance.InactiveIndicatorColor = Color.FromArgb(90, 90, 96);
+                    oge.ContentBlock1.Caption = tamam ? $"✓ {i + 1}. {adlar[i]}"
+                                              : mevcut ? $"<b>{i + 1}. {adlar[i]}</b>"
+                                              : $"{i + 1}. {adlar[i]}";
+                }
+            }
+            finally { _cubukGuncelleniyor = false; }
+        }
+
+        /// <summary>Tamamlanmış (geride kalan) bir adıma tıklanınca o adıma dönülür; ileri adımlara tıklama yok sayılır.</summary>
+        private void CubukTiklandi(object? sender, StepProgressBarItemClickEventArgs e)
+        {
+            e.Handled = true;
+            if (_cubukGuncelleniyor || _adim >= BasariAdimi) return;
+            int hedef = _cubuk.Items.IndexOf(e.Item);
+            if (hedef >= 0 && hedef < _adim) AdimaGit(hedef);
         }
 
         private void Geri()

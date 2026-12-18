@@ -32,6 +32,8 @@ namespace RentACar.UI
         public const string Sil = "svgimages/outlook%20inspired/delete.svg";
         public const string Temizle = "devav/actions/clear.svg";
         public const string Baslat = "svgimages/icon%20builder/actions_checkcircled.svg";
+        public const string Geri = "svgimages/arrows/prev.svg";   // sol ok
+        public const string Gonder = "svgimages/icon%20builder/actions_send.svg";
         public const string Iptal = "svgimages/icon%20builder/actions_deletecircled.svg";
 
         /// <summary>Adı verilen SVG simgesini getirir (bulunamazsa null; simgesiz çalışmaya devam edilir).</summary>
