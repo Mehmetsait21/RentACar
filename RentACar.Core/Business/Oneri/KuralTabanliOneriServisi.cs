@@ -15,22 +15,39 @@ namespace RentACar.Business.Oneri
 
         private static readonly CultureInfo Turkce = new("tr-TR");
 
+        private static readonly string[] SabitDevamOnerileri = { "Daha ekonomik", "Daha geniş bagaj", "Otomatik olsun", "SUV olsun" };
+
         public Task<OneriSonucu> OnerAsync(OneriIstegi istek, IReadOnlyList<Arac> musaitAraclar,
             CancellationToken iptal = default)
         {
-            Tercihler tercih = TercihleriBul(istek.Metin);
+            // Çok turlu sohbet: önceki kullanıcı yazıları da hesaba katılır ("Daha ekonomik" öncekine eklenir)
+            Tercihler tercih = TercihleriBul(istek.KullaniciMetinleri);
+            // Yolculuktan güvence önerisi: kar/dağ → Tam Güvence, uzun yol → Standart
+            string guvence = YolculukAnalizi.Analiz(istek.KullaniciMetinleri).Guvence ?? YolculukAnalizi.StandartGuvence;
 
-            var oneriler = musaitAraclar
+            var puanli = musaitAraclar
                 // Koltuk sayısı yetmeyen araç hiç önerilmez
                 .Where(a => KategoriDonanimi.Getir(a.Kategori.Ad).Koltuk >= (tercih.Kisi ?? 1))
                 .Select(a => Puanla(a, tercih, istek))
                 .OrderByDescending(x => x.Puan)
                 .ThenBy(x => x.Oneri.ToplamUcret)
                 .Take(EnFazlaOneri)
-                .Select(x => x.Oneri)
                 .ToList();
 
-            return Task.FromResult(new OneriSonucu(oneriler, OneriMotoru.KuralTabanli));
+            // Ham puan 0-100 uyum yüzdesine çevrilir: taban 60, her puan yarım yüzde, 40-98 arasında sınırlanır
+            var oneriler = puanli
+                .Select(x => x.Oneri with { UyumPuani = Math.Clamp(60 + x.Puan / 2, 40, 98), OnerilenGuvence = guvence })
+                .ToList();
+
+            string aciklama = oneriler.Count == 0
+                ? "Bu isteğe uygun müsait araç bulamadım. İsteğinizi biraz esnetmeyi deneyebilirsiniz."
+                : $"{istek.GunSayisi} günlük kiralama için isteğinize en uygun {oneriler.Count} aracı seçtim.";
+
+            return Task.FromResult(new OneriSonucu(oneriler, OneriMotoru.KuralTabanli)
+            {
+                Aciklama = aciklama,
+                DevamOnerileri = SabitDevamOnerileri
+            });
         }
 
         // ---------------- Puanlama ----------------
@@ -97,8 +114,14 @@ namespace RentACar.Business.Oneri
                 uyan.Add($"günlük {arac.GunlukUcret.ToString("N0", Turkce)} ₺");
             }
 
-            return (puan, new AracOnerisi(arac, Gerekce(uyan, uymayan), toplam));
+            // Madde madde gerekçe: uyan özellikler (en fazla 3, ilk harf büyük) + varsa "Dikkat" maddesi
+            var maddeler = uyan.Take(3).Select(BuyukHarf).ToList();
+            if (maddeler.Count == 0) maddeler.Add("Müsait ve fiyatı uygun bir seçenek");
+            if (uymayan.Count > 0) maddeler.Add("Dikkat: " + string.Join(", ", uymayan));
+            return (puan, new AracOnerisi(arac, Gerekce(uyan, uymayan), toplam) { Gerekceler = maddeler });
         }
+
+        private static string BuyukHarf(string s) => char.ToUpper(s[0], Turkce) + s[1..];
 
         private static string Gerekce(List<string> uyan, List<string> uymayan)
         {

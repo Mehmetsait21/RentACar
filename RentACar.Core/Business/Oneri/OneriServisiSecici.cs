@@ -10,13 +10,18 @@ namespace RentACar.Business.Oneri
     {
         public const int EnFazlaMetinUzunlugu = 500;
 
+        /// <summary>Gemini'ye tanınan toplam süre (tüm yedek modeller dahil); dolunca kural tabanlı motora geçilir.</summary>
+        public static readonly TimeSpan VarsayilanGeminiSuresi = TimeSpan.FromSeconds(20);
+
         private readonly IAracOneriServisi? _gemini;
         private readonly IAracOneriServisi _yedek;
+        private readonly TimeSpan _geminiSuresi;
 
-        public OneriServisiSecici(IAracOneriServisi? gemini, IAracOneriServisi yedek)
+        public OneriServisiSecici(IAracOneriServisi? gemini, IAracOneriServisi yedek, TimeSpan? geminiSuresi = null)
         {
             _gemini = gemini;
             _yedek = yedek;
+            _geminiSuresi = geminiSuresi ?? VarsayilanGeminiSuresi;
         }
 
         public async Task<OneriSonucu> OnerAsync(OneriIstegi istek, IReadOnlyList<Arac> musaitAraclar,
@@ -31,32 +36,41 @@ namespace RentACar.Business.Oneri
 
             if (musaitAraclar.Count == 0)
                 return new OneriSonucu(new List<AracOnerisi>(), OneriMotoru.KuralTabanli,
-                    "Seçilen tarihlerde müsait araç yok.");
+                    "Seçilen tarihlerde müsait araç yok.")
+                { Aciklama = "Seçilen tarihlerde müsait araç bulunamadı. Farklı tarihler deneyebilirsiniz." };
 
-            string neden = "GEMINI_API_KEY tanımlı değil.";
+            string? neden = _gemini == null ? "GEMINI_API_KEY tanımlı değil." : null;
             if (_gemini != null)
             {
+                // Gemini'ye süre sınırı: kullanıcı iptali ayrı, süre dolması ayrı işlenir
+                using var sure = CancellationTokenSource.CreateLinkedTokenSource(iptal);
+                sure.CancelAfter(_geminiSuresi);
                 try
                 {
-                    return await _gemini.OnerAsync(istek, musaitAraclar, iptal).ConfigureAwait(false);
+                    return await _gemini.OnerAsync(istek, musaitAraclar, sure.Token).ConfigureAwait(false);
                 }
-                // Kullanıcı vazgeçtiyse yedeğe geçilmez; zaman aşımı dahil diğer her hatada geçilir
+                // Kullanıcı vazgeçtiyse yedeğe geçilmez; zaman aşımı, kota ve diğer her hatada geçilir
                 catch (Exception ex) when (!iptal.IsCancellationRequested)
                 {
+                    // Kullanıcıya teknik ayrıntı değil, kibar bir not gösterilir
                     neden = ex switch
                     {
-                        HttpRequestException { StatusCode: not null } => ex.Message,   // Google'ın kısa mesajını içerir
-                        HttpRequestException => "Gemini'ye bağlanılamadı.",
-                        TaskCanceledException => "Gemini zamanında yanıt vermedi.",
-                        _ => "Gemini yanıtı kullanılamadı."
+                        HttpRequestException { StatusCode: System.Net.HttpStatusCode.TooManyRequests } =>
+                            "Yapay zekâ kullanım sınırına ulaşıldı; öneriler çevrimdışı asistanla hazırlandı.",
+                        OperationCanceledException =>
+                            "Yapay zekâ zamanında yanıt vermedi; öneriler çevrimdışı asistanla hazırlandı.",
+                        HttpRequestException =>
+                            "Yapay zekâya şu an ulaşılamadı; öneriler çevrimdışı asistanla hazırlandı.",
+                        _ => "Yapay zekâ yanıtı kullanılamadı; öneriler çevrimdışı asistanla hazırlandı."
                     };
                 }
             }
 
             var sonuc = await _yedek.OnerAsync(istek, musaitAraclar, iptal).ConfigureAwait(false);
-            return sonuc with { Not = neden };
+            return sonuc with { Not = neden, YedegeGecildi = _gemini != null };
         }
     }
+
 
     /// <summary>Fabrika: ortam değişkenine bakıp uygun öneri servisini kurar.</summary>
     public static class OneriServisiFabrikasi
