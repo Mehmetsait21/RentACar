@@ -19,7 +19,7 @@ namespace RentACar.UI
     /// Araç listesi (GridControl) ve düzenleme paneli (LayoutControl).
     /// Bu form veritabanına doğrudan erişmez; sadece Business katmanındaki servisleri kullanır.
     /// </summary>
-    public class AracForm : XtraForm, ISayfa
+    public partial class AracForm : XtraForm, ISayfa
     {
         // Servisler: tüm iş kuralları ve veri işlemleri burada yapılır
         private readonly AracServisi _aracServisi = new();
@@ -77,6 +77,7 @@ namespace RentACar.UI
             // Fill olan grid önce, sağa yaslı panel sonra eklenir
             Controls.Add(_grid);
             Controls.Add(_panel);
+            Controls.Add(FiltreCubuguOlustur());   // en üstte, tüm genişlikte
 
             // Kiralama başlatılınca/iptal edilince araç durumu (Kirada/Müsait) hemen yenilensin.
             // Form kapanınca abonelik kaldırılır; yoksa kapalı form bellekte kalır.
@@ -402,7 +403,10 @@ namespace RentACar.UI
         /// </summary>
         public void TariheGoreFiltrele(DateTime baslangic, DateTime bitis, string? kategoriAdi)
         {
-            _tarihFiltresi = (baslangic, bitis, kategoriAdi);
+            // Kategori, filtre çubuğundaki düğmeyle süzülür; böylece kullanıcı "Tümü"ne basıp diğerlerini de görebilir
+            _tarihFiltresi = (baslangic, bitis, null);
+            _seciliKategori = kategoriAdi;
+            KategoriDugmeleriniKur(_kategoriServisi.Listele().Select(k => k.Ad));
             ListeyiYenile(null);
         }
 
@@ -421,7 +425,9 @@ namespace RentACar.UI
             try
             {
                 object? secili = _kategoriEdit.EditValue;
-                _kategoriEdit.Properties.DataSource = _kategoriServisi.Listele();
+                var kategoriler = _kategoriServisi.Listele();
+                _kategoriEdit.Properties.DataSource = kategoriler;
+                KategoriDugmeleriniKur(kategoriler.Select(k => k.Ad));
                 _kategoriEdit.EditValue = secili;   // kullanıcının seçimi korunur
             }
             catch (Exception ex)
@@ -433,9 +439,9 @@ namespace RentACar.UI
         // Araçları servisten alıp ekran modeline çevirerek her iki görünüme (kart + liste) verir
         private void VeriyiGoster()
         {
-            _grid.DataSource = AraclariGetir().Select(a => new AracGorunumu(a)).ToList();
-            if (_grid.MainView == _gorunum)
-                GridYardimci.SutunlariSigdir(_gorunum);   // sütun genişlikleri içeriğe göre ayarlanır
+            _tumAraclar = AraclariGetir().Select(a => new AracGorunumu(a)).ToList();
+            TarihBandiniGuncelle();
+            FiltreUygula();   // filtre çubuğundaki seçimlere göre süzülür ve görünümlere verilir
         }
 
         /// <summary>Listeyi servisten yeniden çeker; verilen Id'li satırı seçer (null ise yeni kayıt moduna geçer).</summary>
@@ -542,11 +548,11 @@ namespace RentACar.UI
         {
             _gorunum.ClearColumnsFilter();
             _gorunum.FindFilterText = string.Empty;
-            if (_tarihFiltresi != null)
-            {
-                _tarihFiltresi = null;   // tarih filtresi de kalkar, tüm araçlar listelenir
-                ListeyiYenile(null);
-            }
+            // Filtre çubuğu ve tarih filtresi de sıfırlanır; tüm araçlar listelenir
+            _tarihFiltresi = null;
+            FiltreleriSifirla();
+            KategorileriYukle();   // kategori düğmeleri "Tümü" seçili olarak yeniden kurulur
+            ListeyiYenile(null);
             YeniKayit();
         }
 
