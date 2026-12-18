@@ -41,6 +41,10 @@ namespace RentACar.UI
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public bool AltKaraltma { get; set; }
 
+        /// <summary>Sol taraftan koyu degrade (Ana Sayfa hero'su için); kartlarda kapatılır.</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool SolKaraltma { get; set; } = true;
+
         public HeroPaneli()
         {
             // Çift tamponlama: çizim titremesin; saydam çocuk kontroller bu çizimin üstünde görünür
@@ -85,7 +89,7 @@ namespace RentACar.UI
                 using var sagdan = new LinearGradientBrush(sagAlan, Color.FromArgb(0, Tema.KoyuZemin), Color.FromArgb(255, Tema.KoyuZemin), 0f);
                 g.FillRectangle(sagdan, sagAlan);
             }
-            else
+            else if (SolKaraltma)
             {
                 var solAlan = new Rectangle(0, 0, (int)(alan.Width * 0.62), alan.Height);
                 using var soldan = new LinearGradientBrush(solAlan, Color.FromArgb(225, 14, 14, 17), Color.FromArgb(0, 14, 14, 17), 0f);
