@@ -30,6 +30,14 @@ namespace RentACar.UI
             dugme.Appearance.Options.UseBackColor = true;
             dugme.Appearance.Options.UseForeColor = true;
             dugme.Appearance.Options.UseFont = true;
+            // Üzerine gelince, basılınca ve pasifken de yazı okunur kalsın (tema bu durumlarda rengi ezebilir)
+            foreach (var durum in new[] { dugme.AppearanceHovered, dugme.AppearancePressed, dugme.AppearanceDisabled })
+            {
+                durum.BackColor = durum == dugme.AppearanceDisabled ? Color.FromArgb(120, Tema.Altin) : (durum == dugme.AppearancePressed ? Color.FromArgb(176, 140, 70) : Color.FromArgb(220, 184, 112));
+                durum.ForeColor = Tema.AltinUstuYazi;
+                durum.Options.UseBackColor = true;
+                durum.Options.UseForeColor = true;
+            }
             // Simge altın zeminde okunsun diye koyu renge boyanır
             if (dugme.ImageOptions.SvgImage != null)
             {

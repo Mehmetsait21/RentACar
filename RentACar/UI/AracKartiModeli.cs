@@ -113,10 +113,10 @@ namespace RentACar.UI
 .alt { margin-top: 4px; }
 .fiyat { font-size: 19pt; font-weight: bold; color: #c9a45c; margin-bottom: 8px; }
 .gun { font-size: 9pt; font-weight: normal; color: #a0a0a5; }
-.dugmeler { display: flex; }
-.dugme { flex: 1; text-align: center; padding: 8px 0; margin-right: 8px; border-radius: 8px; border: 1px solid #55555c; color: #ffffff; font-weight: bold; }
+.dugmeler { display: flex; width: 278px; }
+.dugme { width: 134px; text-align: center; padding: 10px 0; margin-right: 10px; border-radius: 8px; border: 1px solid #55555c; color: #ffffff; font-size: 10pt; font-weight: bold; }
 .dugme:hover { background-color: #3a3a40; }
-.altin { margin-right: 0; background-color: #c9a45c; border: 1px solid #c9a45c; color: #1c160a; }
+.altin { width: 134px; margin-right: 0; background-color: #c9a45c; border: 1px solid #c9a45c; color: #1c160a; }
 .altin:hover { background-color: #dcb870; }
 .pasif { background-color: #3a3a3e; border: 1px solid #3a3a3e; color: #77777c; }
 .pasif:hover { background-color: #3a3a3e; }

@@ -25,59 +25,66 @@ namespace RentACar.UI
         private CheckButton _listeDugmesi = null!;
         private Panel _tarihBandi = null!;
         private LabelControl _tarihBandiYazisi = null!;
+        private SimpleButton _yeniDugme = null!;
 
         private string? _seciliKategori;   // null = Tümü
         private bool _filtreYukleniyor;    // kategori düğmeleri kurulurken olaylar çalışmasın
 
         private Control FiltreCubuguOlustur()
         {
-            var cubuk = new Panel { Dock = DockStyle.Top, Height = 66, Padding = new Padding(14, 10, 14, 10) };
+            var cubuk = new Panel { Dock = DockStyle.Top, Height = 62, Padding = new Padding(14, 8, 14, 6) };
 
-            // Sağ taraf: görünüm değiştirici ve Yeni Araç
-            var sag = new FlowLayoutPanel { Dock = DockStyle.Right, Width = 390, FlowDirection = FlowDirection.RightToLeft, WrapContents = false };
+            // Tek satır: solda arama + kategori düğmeleri, sağda açılır listeler, görünüm değiştirici ve Yeni Araç
+            var tablo = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+            tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            tablo.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tablo.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            var yeni = new SimpleButton { Text = "Yeni Araç", Size = new Size(130, 42) };
-            yeni.ImageOptions.SvgImage = Simgeler.Al(Simgeler.Ekle);
-            yeni.ImageOptions.SvgImageSize = new Size(18, 18);
-            yeni.Click += (s, e) => YeniKayit();
-            FormYardimci.DugmeyiOneCikar(yeni);
+            // Sol taraf
+            var sol = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, FlowDirection = FlowDirection.LeftToRight };
 
-            _listeDugmesi = GorunumDugmesi("Liste", "svgimages/outlook%20inspired/listbullets.svg");
+            _aramaEdit = new TextEdit { Width = 220 };
+            _aramaEdit.Properties.NullValuePrompt = "Marka, model veya plaka ara...";
+            _aramaEdit.Properties.NullValuePromptShowForEmptyValue = true;
+            _aramaEdit.Properties.ShowNullValuePromptWhenFocused = true;
+            _aramaEdit.Margin = new Padding(0, 8, 12, 0);
+            _aramaEdit.EditValueChanged += (s, e) => FiltreUygula();
+
+            _kategoriDugmeleri = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 4, 0, 0) };
+
+            sol.Controls.Add(_aramaEdit);
+            sol.Controls.Add(_kategoriDugmeleri);
+
+            // Sağ taraf
+            var sag = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.LeftToRight };
+
+            _vitesFiltre = FiltreKutusu(150, "Tüm Vitesler", "Manuel", "Otomatik");
+            _yakitFiltre = FiltreKutusu(150, new[] { "Tüm Yakıtlar" }.Concat(Enum.GetValues<YakitTipi>().Select(EnumYardimci.Metin)).ToArray());
+            _siralamaFiltre = FiltreKutusu(160, "Sıralama", "Fiyat: Artan", "Fiyat: Azalan", "Yeni Eklenen");
+
             _kartDugmesi = GorunumDugmesi("Kart", "svgimages/outlook%20inspired/card.svg");
+            _listeDugmesi = GorunumDugmesi("Liste", "svgimages/outlook%20inspired/listbullets.svg");
             _kartDugmesi.Checked = true;
             _kartDugmesi.CheckedChanged += (s, e) => { if (_kartDugmesi.Checked) GorunumuDegistir(kart: true); };
             _listeDugmesi.CheckedChanged += (s, e) => { if (_listeDugmesi.Checked) GorunumuDegistir(kart: false); };
 
-            // RightToLeft: ilk eklenen en sağda durur
-            sag.Controls.Add(yeni);
-            sag.Controls.Add(_listeDugmesi);
+            var yeni = new SimpleButton { Text = "Yeni Araç", Size = new Size(130, 36), Margin = new Padding(8, 4, 0, 0) };
+            yeni.ImageOptions.SvgImage = Simgeler.Al("svgimages/icon%20builder/actions_add.svg");
+            yeni.ImageOptions.SvgImageSize = new Size(18, 18);
+            yeni.Click += (s, e) => YeniKayit();
+            FormYardimci.DugmeyiOneCikar(yeni);
+            _yeniDugme = yeni;
+
+            sag.Controls.Add(_vitesFiltre);
+            sag.Controls.Add(_yakitFiltre);
+            sag.Controls.Add(_siralamaFiltre);
             sag.Controls.Add(_kartDugmesi);
+            sag.Controls.Add(_listeDugmesi);
+            sag.Controls.Add(yeni);
 
-            // Sol taraf: arama ve süzgeçler
-            var sol = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, FlowDirection = FlowDirection.LeftToRight };
-
-            _aramaEdit = new TextEdit { Width = 230 };
-            _aramaEdit.Properties.NullValuePrompt = "Marka, model veya plaka ara...";
-            _aramaEdit.Properties.NullValuePromptShowForEmptyValue = true;
-            _aramaEdit.Properties.ShowNullValuePromptWhenFocused = true;
-            _aramaEdit.Margin = new Padding(0, 6, 12, 0);
-            _aramaEdit.EditValueChanged += (s, e) => FiltreUygula();
-
-            _kategoriDugmeleri = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 12, 0) };
-
-            _vitesFiltre = FiltreKutusu(130, "Tüm Vitesler", "Manuel", "Otomatik");
-            _yakitFiltre = FiltreKutusu(130, new[] { "Tüm Yakıtlar" }.Concat(Enum.GetValues<YakitTipi>().Select(EnumYardimci.Metin)).ToArray());
-            _siralamaFiltre = FiltreKutusu(150, "Sıralama", "Fiyat: Artan", "Fiyat: Azalan");
-
-            sol.Controls.Add(_aramaEdit);
-            sol.Controls.Add(_kategoriDugmeleri);
-            sol.Controls.Add(_vitesFiltre);
-            sol.Controls.Add(_yakitFiltre);
-            sol.Controls.Add(_siralamaFiltre);
-
-            // Fill olan önce, kenara yaslanan sonra eklenir
-            cubuk.Controls.Add(sol);
-            cubuk.Controls.Add(sag);
+            tablo.Controls.Add(sol, 0, 0);
+            tablo.Controls.Add(sag, 1, 0);
+            cubuk.Controls.Add(tablo);
 
             // Tarih filtresi bandı (Ana Sayfa'dan gelindiğinde görünür)
             _tarihBandi = new Panel { Dock = DockStyle.Top, Height = 38, Padding = new Padding(16, 4, 16, 4), Visible = false };
@@ -98,7 +105,7 @@ namespace RentACar.UI
 
         private static CheckButton GorunumDugmesi(string yazi, string simge)
         {
-            var dugme = new CheckButton { Text = yazi, GroupIndex = 1, Size = new Size(88, 42) };
+            var dugme = new CheckButton { Text = yazi, GroupIndex = 1, Size = new Size(84, 36), Margin = new Padding(8, 4, 0, 0) };
             dugme.ImageOptions.SvgImage = Simgeler.Al(simge);
             dugme.ImageOptions.SvgImageSize = new Size(18, 18);
             return dugme;
@@ -111,7 +118,7 @@ namespace RentACar.UI
             kutu.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
             kutu.Properties.Items.AddRange(ogeler);
             kutu.SelectedIndex = 0;
-            kutu.Margin = new Padding(0, 6, 12, 0);
+            kutu.Margin = new Padding(0, 8, 8, 0);
             kutu.SelectedIndexChanged += (s, e) => FiltreUygula();
             return kutu;
         }
@@ -135,7 +142,7 @@ namespace RentACar.UI
 
                 foreach (string ad in adlar)
                 {
-                    var dugme = new SimpleButton { Text = ad, Size = new Size(Math.Max(76, ad.Length * 9 + 28), 34), Margin = new Padding(0, 0, 6, 0) };
+                    var dugme = new SimpleButton { Text = ad, Size = new Size(Math.Max(70, ad.Length * 9 + 24), 34), Margin = new Padding(0, 0, 6, 0) };
                     bool secili = (ad == "Tümü" && _seciliKategori == null) || ad == _seciliKategori;
                     KategoriDugmesiniBoya(dugme, secili);
                     dugme.Click += (s, e) =>
@@ -197,6 +204,7 @@ namespace RentACar.UI
             {
                 1 => sonuc.OrderBy(a => a.GunlukUcret),
                 2 => sonuc.OrderByDescending(a => a.GunlukUcret),
+                3 => sonuc.OrderByDescending(a => a.Id),   // en son eklenen en başta
                 _ => sonuc
             };
 

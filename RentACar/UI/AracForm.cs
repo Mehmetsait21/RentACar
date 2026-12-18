@@ -94,9 +94,14 @@ namespace RentACar.UI
             _kartlar = new TileView(_grid);
             _kartlar.OptionsTiles.ItemSize = new Size(AracKartiSablonu.KartGenislik, AracKartiSablonu.KartYukseklik);
             _kartlar.OptionsTiles.IndentBetweenItems = 6;
-            _kartlar.OptionsTiles.Padding = new Padding(14);
+            _kartlar.OptionsTiles.Padding = new Padding(8, 4, 8, 8);
             _kartlar.OptionsTiles.LayoutMode = TileViewLayoutMode.Default;
-            _kartlar.OptionsTiles.HorizontalContentAlignment = HorzAlignment.Center;
+            // Kartlar pencere genişliğine göre satırlara sarılır, dikey kaydırılır; üstte boşluk kalmaz
+            _kartlar.OptionsTiles.Orientation = Orientation.Vertical;
+            _kartlar.OptionsTiles.ColumnCount = 0;
+            _kartlar.OptionsTiles.RowCount = 0;
+            _kartlar.OptionsTiles.HorizontalContentAlignment = HorzAlignment.Near;
+            _kartlar.OptionsTiles.VerticalContentAlignment = VertAlignment.Top;
             _kartlar.OptionsTiles.ItemPadding = new Padding(0);
             _kartlar.Appearance.ItemNormal.BackColor = Color.Transparent;
             _kartlar.Appearance.ItemNormal.Options.UseBackColor = true;

@@ -66,12 +66,10 @@ namespace RentACar.UI
                 g.DrawImage(_foto, (alan.Width - w) / 2, (alan.Height - h) / 2, w, h);
             }
 
-            // Soldan sağa koyu degrade: yazılar okunur kalır, sağda fotoğraf görünür
-            using var soldan = new LinearGradientBrush(alan, Color.FromArgb(235, 14, 14, 17), Color.FromArgb(70, 14, 14, 17), 0f);
-            g.FillRectangle(soldan, alan);
-            // Alttan yukarı hafif karartma
-            using var alttan = new LinearGradientBrush(alan, Color.FromArgb(0, 0, 0, 0), Color.FromArgb(120, 0, 0, 0), 90f);
-            g.FillRectangle(alttan, alan);
+            // Koyu degrade yalnızca yazının durduğu sol tarafta; sağ yarı fotoğrafı net gösterir
+            var solAlan = new Rectangle(0, 0, (int)(alan.Width * 0.62), alan.Height);
+            using var soldan = new LinearGradientBrush(solAlan, Color.FromArgb(225, 14, 14, 17), Color.FromArgb(0, 14, 14, 17), 0f);
+            g.FillRectangle(soldan, solAlan);
 
             g.ResetClip();
             using var kenar = new Pen(Color.FromArgb(70, Tema.Altin), 1.2f);
