@@ -29,6 +29,12 @@ namespace RentACar.UI
         private LabelControl _tarih = null!;
         private LabelControl _ozetCumle = null!;
 
+        // İstatistik kartları
+        private IstatistikKarti _musaitKart = null!;
+        private IstatistikKarti _kiradaKart = null!;
+        private IstatistikKarti _aktifKart = null!;
+        private IstatistikKarti _tahsilatKart = null!;
+
         // Hızlı Kiralama kutusu
         private DateEdit _alisEdit = null!;
         private DateEdit _iadeEdit = null!;
@@ -36,6 +42,9 @@ namespace RentACar.UI
 
         /// <summary>"Müsait Araçları Göster" denince tetiklenir: alış, iade, kategori adı (null = tümü).</summary>
         public event Action<DateTime, DateTime, string?>? MusaitAraclarIstendi;
+
+        /// <summary>Bir istatistik kartına tıklanınca tetiklenir: açılması istenen sayfa.</summary>
+        public event Action<HedefSayfa>? SayfaIstendi;
 
         public AnaSayfaForm()
         {
@@ -54,6 +63,7 @@ namespace RentACar.UI
 
             // Dock=Top olan bölümler eklenme sırasının tersine dizilir: en son eklenen en üstte durur.
             // Bu yüzden aşağıdan yukarıya doğru eklenir.
+            _kaydirma.Controls.Add(Bolum(KartlariOlustur(), 112));
             _kaydirma.Controls.Add(Bolum(HeroOlustur(), 280));
             Controls.Add(_kaydirma);
 
@@ -257,6 +267,34 @@ namespace RentACar.UI
             }
         }
 
+        // ---------------------------------------------------------------- İstatistik kartları
+
+        // 4 kart eşit genişlikte yan yana dizilir; kartlara tıklayınca ilgili sayfa açılır
+        private Control KartlariOlustur()
+        {
+            _musaitKart = new IstatistikKarti("Müsait Araç", "svgimages/icon%20builder/actions_checkcircled.svg", Tema.Basarili);
+            _kiradaKart = new IstatistikKarti("Kirada", Simgeler.Kirala, Tema.Uyari);
+            _aktifKart = new IstatistikKarti("Aktif Kiralama", Simgeler.Kiralama, Tema.Altin);
+            _tahsilatKart = new IstatistikKarti("Toplam Tahsilat", "svgimages/dashboards/currency.svg", Tema.Basarili);
+
+            _musaitKart.Tiklandi += (s, e) => SayfaIstendi?.Invoke(HedefSayfa.Araclar);
+            _kiradaKart.Tiklandi += (s, e) => SayfaIstendi?.Invoke(HedefSayfa.Araclar);
+            _aktifKart.Tiklandi += (s, e) => SayfaIstendi?.Invoke(HedefSayfa.Kiralamalar);
+            _tahsilatKart.Tiklandi += (s, e) => SayfaIstendi?.Invoke(HedefSayfa.Kiralamalar);
+
+            var kartlar = new[] { _musaitKart, _kiradaKart, _aktifKart, _tahsilatKart };
+            var satir = new TableLayoutPanel { ColumnCount = kartlar.Length, RowCount = 1, BackColor = Color.Transparent };
+            satir.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            for (int i = 0; i < kartlar.Length; i++)
+            {
+                satir.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / kartlar.Length));
+                kartlar[i].Dock = DockStyle.Fill;
+                kartlar[i].Margin = new Padding(i == 0 ? 0 : 8, 0, i == kartlar.Length - 1 ? 0 : 8, 0);   // kartlar arası boşluk
+                satir.Controls.Add(kartlar[i], i, 0);
+            }
+            return satir;
+        }
+
         // ---------------------------------------------------------------- Veri
 
         /// <summary>Servislerden güncel veriyi alıp ekrana yazar.</summary>
@@ -268,12 +306,21 @@ namespace RentACar.UI
                 List<Arac> araclar = _aracServisi.Listele();
 
                 HeroyuYaz(ozet, araclar);
+                KartlariYaz(ozet);
                 KategorileriYukle();
             }
             catch (Exception ex)
             {
                 FormYardimci.HataGoster("Ana Sayfa yüklenirken bir hata oluştu:\n" + ex.Message);
             }
+        }
+
+        private void KartlariYaz(AnaSayfaOzeti ozet)
+        {
+            _musaitKart.DegerYaz(ozet.MusaitArac.ToString());
+            _kiradaKart.DegerYaz(ozet.KiradaArac.ToString());
+            _aktifKart.DegerYaz(ozet.AktifKiralama.ToString());
+            _tahsilatKart.DegerYaz(ozet.ToplamTahsilat.ToString("N0", Tr) + " ₺");
         }
 
         // Günün saatine göre selamlama, bugünün tarihi ve gerçek veriden tek cümlelik özet

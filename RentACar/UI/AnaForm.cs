@@ -239,6 +239,7 @@ namespace RentACar.UI
         {
             var anaSayfa = new AnaSayfaForm();
             anaSayfa.MusaitAraclarIstendi += AnaSayfadanMusaitAraclar;
+            anaSayfa.SayfaIstendi += hedef => SayfaAc(hedef == HedefSayfa.Araclar ? _araclarOgesi : _kiralamalarOgesi);
             return anaSayfa;
         }
 

@@ -102,3 +102,97 @@ namespace RentACar.UI
         }
     }
 }
+
+namespace RentACar.UI
+{
+    /// <summary>Ana Sayfa kartından gidilebilecek sayfalar.</summary>
+    public enum HedefSayfa
+    {
+        Araclar,
+        Kiralamalar
+    }
+
+    /// <summary>
+    /// Ana Sayfa'daki küçük istatistik kartı: simge, büyük rakam, küçük etiket; yuvarlatılmış köşeli.
+    /// Üzerine gelince hafif parlar, tıklanınca Tiklandi olayı tetiklenir.
+    /// </summary>
+    public class IstatistikKarti : Panel
+    {
+        private readonly string _etiket;
+        private readonly Color _vurgu;
+        private readonly Image? _simge;
+        private string _deger = "-";
+        private bool _ustunde;
+
+        public event EventHandler? Tiklandi;
+
+        public IstatistikKarti(string etiket, string simgeAdi, Color vurgu)
+        {
+            _etiket = etiket;
+            _vurgu = vurgu;
+
+            // Simge vurgu renginde boyanıp bir kez resme çevrilir
+            var svg = Simgeler.Al(simgeAdi);
+            if (svg != null)
+                _simge = DevExpress.Utils.Svg.SvgBitmap.Create(Simgeler.Boya(svg, vurgu)).Render(new Size(34, 34), null);
+
+            SetStyle(ControlStyles.SupportsTransparentBackColor | ControlStyles.UserPaint |
+                     ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = Color.Transparent;
+            Cursor = Cursors.Hand;
+        }
+
+        /// <summary>Karttaki büyük rakamı/yazıyı değiştirir.</summary>
+        public void DegerYaz(string deger)
+        {
+            _deger = deger;
+            Invalidate();
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { _ustunde = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _ustunde = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnClick(EventArgs e) { base.OnClick(e); Tiklandi?.Invoke(this, e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+
+            var alan = new RectangleF(0.5f, 0.5f, Width - 2, Height - 2);
+            using var yol = CizimYardimci.YuvarlakDikdortgen(alan, 14);
+            using var dolgu = new SolidBrush(_ustunde ? Color.FromArgb(52, 52, 58) : Tema.PanelZemin);
+            using var kenar = new Pen(_ustunde ? Tema.Altin : Color.FromArgb(70, 70, 76), 1.2f);
+            g.FillPath(dolgu, yol);
+            g.DrawPath(kenar, yol);
+
+            // Simge: solda, yuvarlak ve hafif renkli bir zeminde
+            int daire = 56;
+            var daireAlan = new Rectangle(18, (Height - daire) / 2, daire, daire);
+            using (var zemin = new SolidBrush(Color.FromArgb(40, _vurgu)))
+                g.FillEllipse(zemin, daireAlan);
+            if (_simge != null)
+                g.DrawImage(_simge, daireAlan.X + (daire - _simge.Width) / 2, daireAlan.Y + (daire - _simge.Height) / 2);
+
+            // Büyük rakam ve küçük etiket
+            int x = daireAlan.Right + 16;
+            using var rakamYazisi = Tema.Baslik(24F);
+            using var etiketYazisi = Tema.Yazi(10F);
+            using var rakamFirca = new SolidBrush(Tema.AcikYazi);
+            using var etiketFirca = new SolidBrush(Tema.SolukYazi);
+            var bicim = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
+            float rakamYuksek = g.MeasureString(_deger, rakamYazisi).Height;
+            float etiketYuksek = g.MeasureString(_etiket, etiketYazisi).Height;
+            float ust = (Height - rakamYuksek - etiketYuksek + 4) / 2;
+            float genislik = Width - x - 10;
+            g.DrawString(_deger, rakamYazisi, rakamFirca, new RectangleF(x, ust, genislik, rakamYuksek), bicim);
+            g.DrawString(_etiket, etiketYazisi, etiketFirca, new RectangleF(x, ust + rakamYuksek - 4, genislik, etiketYuksek), bicim);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) _simge?.Dispose();
+            base.Dispose(disposing);
+        }
+    }
+}
