@@ -31,6 +31,7 @@ namespace RentACar.UI
         public MusteriKayitFormu()
         {
             Text = "Hesap Oluştur";
+            Icon = UygulamaSimgesi.Al();   // pencere ve görev çubuğu simgesi
             ClientSize = new Size(480, 690);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;

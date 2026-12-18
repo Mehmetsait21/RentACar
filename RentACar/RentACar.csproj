@@ -6,6 +6,8 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- .exe dosyasının ve görev çubuğunun simgesi -->
+    <ApplicationIcon>uygulama.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

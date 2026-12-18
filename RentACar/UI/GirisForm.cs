@@ -30,6 +30,7 @@ namespace RentACar.UI
         public GirisForm()
         {
             Text = "TAYŞİ Rent a Car - Giriş";
+            Icon = UygulamaSimgesi.Al();   // pencere ve görev çubuğu simgesi
             StartPosition = FormStartPosition.CenterScreen;
             WindowState = FormWindowState.Maximized;
             MinimumSize = new Size(1000, 680);

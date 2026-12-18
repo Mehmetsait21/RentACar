@@ -24,6 +24,7 @@ namespace RentACar.UI
         public YoneticiKurulumFormu()
         {
             Text = "İlk Kurulum";
+            Icon = UygulamaSimgesi.Al();   // pencere ve görev çubuğu simgesi
             ClientSize = new Size(480, 520);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;

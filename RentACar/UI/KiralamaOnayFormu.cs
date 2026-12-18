@@ -33,6 +33,7 @@ namespace RentACar.UI
             _arac = arac;
 
             Text = "Kiralamayı Onayla";
+            Icon = UygulamaSimgesi.Al();   // pencere ve görev çubuğu simgesi
             ClientSize = new Size(480, 640);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;

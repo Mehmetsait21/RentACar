@@ -41,6 +41,7 @@ namespace RentACar.UI
             _oturum = oturum;
 
             Text = "TAYŞİ Rent a Car";   // pencere başlığı
+            Icon = UygulamaSimgesi.Al();   // pencere ve görev çubuğu simgesi
             Size = new Size(1500, 900);
             StartPosition = FormStartPosition.CenterScreen;
             WindowState = FormWindowState.Maximized;
