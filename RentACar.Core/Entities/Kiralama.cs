@@ -64,6 +64,30 @@ namespace RentACar.Entities
 
         public KiralamaDurumu Durum { get; set; } = KiralamaDurumu.Aktif;
 
+        // ---- Güvence, ek hizmet, rezervasyon ve teslim bilgileri ----
+        public int? GuvencePaketiId { get; set; }
+        public GuvencePaketi? GuvencePaketi { get; set; }
+
+        /// <summary>TRC-2026-000123 biçiminde benzersiz rezervasyon numarası.</summary>
+        public string? RezervasyonNo { get; set; }
+
+        /// <summary>Alış ve iade şubesi (şube Id'si; şubeler subeler.json dosyasındadır).</summary>
+        public string? AlisSubesi { get; set; }
+        public string? IadeSubesi { get; set; }
+
+        public string? KampanyaKodu { get; set; }
+
+        /// <summary>Kampanya ve uzun dönem gibi indirimlerin toplamı (bilgi amaçlı; ToplamUcret zaten indirimli tutardır).</summary>
+        public decimal IndirimTutari { get; set; }
+
+        public int? AlisKm { get; set; }
+        public int? IadeKm { get; set; }
+        public string? AlisYakit { get; set; }
+        public string? IadeYakit { get; set; }
+
+        public List<KiralamaEkHizmet> EkHizmetler { get; set; } = new List<KiralamaEkHizmet>();
+        public List<HasarKaydi> HasarKayitlari { get; set; } = new List<HasarKaydi>();
+
         // Bu kiralamaya yapılan ödemeler (bir kiralamanın birden çok ödemesi olabilir)
         public List<Odeme> Odemeler { get; set; } = new List<Odeme>();
 

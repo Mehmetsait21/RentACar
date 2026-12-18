@@ -18,7 +18,7 @@ namespace RentACar.Web.Veri
         // Şube ve kampanya verileri artık Core'daki servislerden gelir (masaüstüyle ortak)
         public IReadOnlyList<Sube> Subeler => _subeServisi.Listele();
         public IReadOnlyList<Kampanya> Kampanyalar => _kampanyaServisi.Listele();
-        public IReadOnlyList<EkHizmet> EkHizmetler { get; }
+        public IReadOnlyList<WebEkHizmet> EkHizmetler { get; }
         public IReadOnlyList<Yorum> Yorumlar { get; }
         public IReadOnlyList<SssOgesi> Sss { get; }
 
@@ -29,7 +29,7 @@ namespace RentACar.Web.Veri
             _klasor = Path.Combine(ortam.ContentRootPath, "Data");
             _log = log;
 
-            EkHizmetler = Oku<EkHizmet>("ek-hizmetler.json");
+            EkHizmetler = Oku<WebEkHizmet>("ek-hizmetler.json");
             Yorumlar = Oku<Yorum>("yorumlar.json");
             Sss = Oku<SssOgesi>("sss.json");
         }

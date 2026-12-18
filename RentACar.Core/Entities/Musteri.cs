@@ -12,6 +12,7 @@ namespace RentACar.Entities
         private string? _eposta;
         private string _ehliyetNo = string.Empty;
         private DateTime _ehliyetTarihi;
+        private DateTime? _dogumTarihi;
 
         /// <summary>11 haneli, sadece rakam, 0 ile başlayamaz. Benzersizdir.</summary>
         public string TCKimlikNo
@@ -92,6 +93,37 @@ namespace RentACar.Entities
                     throw new ArgumentException("Ehliyet tarihi gelecekte olamaz.");
                 _ehliyetTarihi = value;
             }
+        }
+
+        /// <summary>Doğum tarihi (yaş kuralı için). Eski kayıtlarda boş olabilir; kiralamadan önce tamamlatılır.</summary>
+        public DateTime? DogumTarihi
+        {
+            get => _dogumTarihi;
+            set
+            {
+                if (value.HasValue && value.Value.Date >= DateTime.Today.AddYears(-18))
+                    throw new ArgumentException("Doğum tarihi en az 18 yaşında olmayı göstermelidir.");
+                if (value.HasValue && value.Value.Year < 1920)
+                    throw new ArgumentException("Doğum tarihi geçerli değil.");
+                _dogumTarihi = value;
+            }
+        }
+
+        /// <summary>Verilen günde yaş (doğum tarihi yoksa null).</summary>
+        public int? YasHesapla(DateTime gun)
+        {
+            if (_dogumTarihi is not DateTime d) return null;
+            int yas = gun.Year - d.Year;
+            if (d.Date > gun.Date.AddYears(-yas)) yas--;
+            return yas;
+        }
+
+        /// <summary>Ehliyet kaç yıllık (EhliyetTarihi = ehliyet alış tarihi).</summary>
+        public int EhliyetYiliHesapla(DateTime gun)
+        {
+            int yil = gun.Year - _ehliyetTarihi.Year;
+            if (_ehliyetTarihi.Date > gun.Date.AddYears(-yil)) yil--;
+            return yil;
         }
 
         // Hesaplanan property: veritabanına kaydedilmez (DbContext'te Ignore edildi)

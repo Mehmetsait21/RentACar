@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using RentACar.Entities;
 
@@ -9,15 +10,23 @@ namespace RentACar.DataAccess
     /// </summary>
     public static class VeritabaniBaslatici
     {
+        /// <summary>
+        /// Veritabanı şema sürümü. Tablolar/sütunlar değiştiğinde bu sayı artırılır; eski sürümlü veritabanı
+        /// yedeklenip yeniden oluşturulur. (SQLite'ın "PRAGMA user_version" alanında saklanır.)
+        /// 1 = ilk şema (sürüm yazılmamış eski dosyalar da 0 sayılır), 2 = sigorta, güvence, ek hizmet, hasar ve rezervasyon alanları.
+        /// </summary>
+        public const int SemaSurumu = 2;
+
         public static void Baslat()
         {
+            // EnsureCreated var olan veritabanına yeni tablo/sütun eklemez; bu yüzden şema eskiyse dosya yedeklenir
+            EskiSemayiYedekle();
+
             using var context = new RentACarDbContext();
 
-            // rentacar.db dosyası ve tablolar yoksa oluştur, varsa dokunma
+            // rentacar.db dosyası ve tüm tablolar yoksa oluştur, varsa dokunma
             context.Database.EnsureCreated();
-
-            // Giriş sistemi tablosu (eski veritabanlarında yoksa eklenir)
-            KullaniciTablosunuHazirla(context);
+            SemaSurumunuYaz(context);
 
             // İlk kurulumda örnek veri eklenir; daha önce eklenmişse tekrar eklenmez
             if (!context.Kategoriler.Any())
@@ -25,31 +34,109 @@ namespace RentACar.DataAccess
 
             // Eski veritabanlarında olmayan araçlar sonradan eklenir (var olan kayıtlara dokunulmaz)
             FiloyuGenislet(context);
+            PoliceTarihleriniDoldur(context);
+            GuvenceVeEkHizmetleriEkle(context);
         }
 
         /// <summary>
-        /// Kullanıcılar tablosunu güvenli biçimde hazırlar.
-        /// Neden elle SQL? EnsureCreated yalnızca veritabanı HİÇ yokken tablo oluşturur; var olan bir
-        /// rentacar.db'ye sonradan eklenen yeni tabloyu oluşturmaz. "IF NOT EXISTS" sayesinde mevcut tablolara
-        /// ve verilere dokunulmaz, tablo varsa hiçbir şey yapılmaz. (Sütunlar EF modeliyle birebir aynıdır.)
+        /// Şema sürümü eski olan veritabanı dosyasını tarihli bir yedek adıyla yeniden adlandırır
+        /// (ör. rentacar.yedek-20261218-153000.db); Baslat bundan sonra yeni şemayla temiz bir dosya oluşturur.
+        /// Hiçbir veri silinmez: eski veriler yedek dosyada kalır.
         /// </summary>
-        private static void KullaniciTablosunuHazirla(RentACarDbContext context)
+        private static void EskiSemayiYedekle()
         {
-            context.Database.ExecuteSqlRaw(@"
-                CREATE TABLE IF NOT EXISTS ""Kullanicilar"" (
-                    ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_Kullanicilar"" PRIMARY KEY AUTOINCREMENT,
-                    ""KullaniciAdi"" TEXT NOT NULL,
-                    ""ParolaHash"" TEXT NOT NULL,
-                    ""ParolaTuzu"" TEXT NOT NULL,
-                    ""Rol"" TEXT NOT NULL,
-                    ""MusteriId"" INTEGER NULL,
-                    ""OlusturmaTarihi"" TEXT NOT NULL,
-                    CONSTRAINT ""FK_Kullanicilar_Musteriler_MusteriId"" FOREIGN KEY (""MusteriId"") REFERENCES ""Musteriler"" (""Id"") ON DELETE RESTRICT
-                );");
-            context.Database.ExecuteSqlRaw(
-                @"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_Kullanicilar_KullaniciAdi"" ON ""Kullanicilar"" (""KullaniciAdi"");");
-            context.Database.ExecuteSqlRaw(
-                @"CREATE INDEX IF NOT EXISTS ""IX_Kullanicilar_MusteriId"" ON ""Kullanicilar"" (""MusteriId"");");
+            string yol = RentACarDbContext.VeritabaniYolu;
+            if (!File.Exists(yol))
+                return;   // dosya yok: zaten yeni oluşturulacak
+
+            int surum;
+            using (var baglanti = new SqliteConnection($"Data Source={yol};Pooling=False"))
+            {
+                baglanti.Open();
+                using var komut = baglanti.CreateCommand();
+                komut.CommandText = "PRAGMA user_version;";
+                surum = Convert.ToInt32(komut.ExecuteScalar());
+            }
+
+            if (surum >= SemaSurumu)
+                return;
+
+            SqliteConnection.ClearAllPools();   // dosya kilidi kalmasın
+            string klasor = Path.GetDirectoryName(yol) ?? AppContext.BaseDirectory;
+            string ad = Path.GetFileNameWithoutExtension(yol);
+            string yedekYolu = Path.Combine(klasor, $"{ad}.yedek-{DateTime.Now:yyyyMMdd-HHmmss}{Path.GetExtension(yol)}");
+            File.Move(yol, yedekYolu);
+        }
+
+        private static void SemaSurumunuYaz(RentACarDbContext context)
+        {
+            // PRAGMA parametre almaz; SemaSurumu sabit bir sayıdır, dışarıdan değer gelmez
+            context.Database.ExecuteSqlRaw($"PRAGMA user_version = {SemaSurumu};");
+        }
+
+        /// <summary>
+        /// Poliçe/muayene tarihi hiç girilmemiş araçlara gerçekçi tarihler verir. Çoğu geçerlidir;
+        /// 2 aracın kaskosu 30 gün içinde biter, 1 aracın trafik sigortası süresi geçmiştir.
+        /// Tarihler plakadan türetilir (aynı araç her açılışta aynı değeri alır) ve bugüne göre hesaplanır.
+        /// </summary>
+        private static void PoliceTarihleriniDoldur(RentACarDbContext context)
+        {
+            DateTime bugun = DateTime.Today;
+            var ozel = new Dictionary<string, (int Trafik, int Kasko, int Muayene)>
+            {
+                ["34 DEF 202"] = (200, 12, 300),    // kasko 12 gün sonra biter
+                ["35 PRS 818"] = (150, 26, 240),    // kasko 26 gün sonra biter
+                ["35 BCD 414"] = (-9, 140, 200)     // trafik sigortası 9 gün önce bitmiş
+            };
+
+            foreach (Arac a in context.Araclar.Where(x => x.TrafikSigortasiBitis == null && x.KaskoBitis == null && x.MuayeneBitis == null).ToList())
+            {
+                int tohum = a.Plaka.Sum(c => c);
+                (int trafik, int kasko, int muayene) = ozel.TryGetValue(a.Plaka, out var o)
+                    ? o
+                    : (90 + tohum % 240, 60 + tohum % 270, 150 + tohum % 420);   // hepsi 30 günden uzak, geçerli
+                a.TrafikSigortasiBitis = bugun.AddDays(trafik);
+                a.KaskoBitis = bugun.AddDays(kasko);
+                a.MuayeneBitis = bugun.AddDays(muayene);
+            }
+            context.SaveChanges();
+        }
+
+        /// <summary>Güvence paketlerini ve ek hizmetleri, tablo boşsa ekler.</summary>
+        private static void GuvenceVeEkHizmetleriEkle(RentACarDbContext context)
+        {
+            if (!context.GuvencePaketleri.Any())
+            {
+                context.GuvencePaketleri.AddRange(
+                    new GuvencePaketi
+                    {
+                        Ad = "Temel Güvence", GunlukUcret = 0, MuafiyetTutari = 20000, Sira = 1,
+                        Aciklama = "Kira bedeline dahildir.",
+                        Kapsamlar = "Zorunlu trafik sigortası;Kasko"
+                    },
+                    new GuvencePaketi
+                    {
+                        Ad = "Standart Güvence", GunlukUcret = 300, MuafiyetTutari = 5000, Sira = 2,
+                        Aciklama = "Muafiyet düşer; lastik, cam ve far hasarı da kapsamdadır.",
+                        Kapsamlar = "Zorunlu trafik sigortası;Kasko;Lastik, cam ve far hasarı"
+                    },
+                    new GuvencePaketi
+                    {
+                        Ad = "Tam Güvence", GunlukUcret = 550, MuafiyetTutari = 0, Sira = 3,
+                        Aciklama = "Muafiyet yok; kişisel kaza sigortası, yol yardımı ve ikame araç dahildir.",
+                        Kapsamlar = "Zorunlu trafik sigortası;Kasko;Lastik, cam ve far hasarı;Kişisel kaza sigortası;7/24 yol yardımı;İkame araç"
+                    });
+            }
+
+            if (!context.EkHizmetler.Any())
+            {
+                context.EkHizmetler.AddRange(
+                    new EkHizmet { Ad = "Ek Sürücü", GunlukUcret = 150, Aciklama = "Araca ikinci bir sürücü tanımlanır." },
+                    new EkHizmet { Ad = "Çocuk Koltuğu", GunlukUcret = 100, Aciklama = "0-12 yaş için güvenli koltuk." },
+                    new EkHizmet { Ad = "Navigasyon", GunlukUcret = 75, Aciklama = "Güncel haritalı navigasyon cihazı." },
+                    new EkHizmet { Ad = "Kar Zinciri", GunlukUcret = 50, Aciklama = "Kışlık yollar için kar zinciri." });
+            }
+            context.SaveChanges();
         }
 
         /// <summary>
@@ -151,19 +238,19 @@ namespace RentACar.DataAccess
             {
                 new Musteri { TCKimlikNo = "10000000146", Ad = "Ahmet", Soyad = "Yılmaz",
                               Telefon = "0532 111 22 33", Eposta = "ahmet.yilmaz@example.com",
-                              EhliyetNo = "A123456", EhliyetTarihi = new DateTime(2015, 6, 10) },
+                              EhliyetNo = "A123456", EhliyetTarihi = new DateTime(2015, 6, 10), DogumTarihi = new DateTime(1988, 4, 12) },
                 new Musteri { TCKimlikNo = "20000000246", Ad = "Ayşe", Soyad = "Demir",
                               Telefon = "0542 222 33 44", Eposta = "ayse.demir@example.com",
-                              EhliyetNo = "B234567", EhliyetTarihi = new DateTime(2018, 3, 22) },
+                              EhliyetNo = "B234567", EhliyetTarihi = new DateTime(2018, 3, 22), DogumTarihi = new DateTime(1995, 9, 3) },
                 new Musteri { TCKimlikNo = "30000000346", Ad = "Mehmet", Soyad = "Kaya",
                               Telefon = "0555 333 44 55",
-                              EhliyetNo = "C345678", EhliyetTarihi = new DateTime(2012, 9, 5) },
+                              EhliyetNo = "C345678", EhliyetTarihi = new DateTime(2012, 9, 5), DogumTarihi = new DateTime(1983, 1, 20) },
                 new Musteri { TCKimlikNo = "40000000446", Ad = "Zeynep", Soyad = "Çelik",
                               Telefon = "0505 444 55 66", Eposta = "zeynep.celik@example.com",
-                              EhliyetNo = "D456789", EhliyetTarihi = new DateTime(2020, 1, 15) },
+                              EhliyetNo = "D456789", EhliyetTarihi = new DateTime(2020, 1, 15), DogumTarihi = new DateTime(1999, 6, 18) },
                 new Musteri { TCKimlikNo = "50000000546", Ad = "Can", Soyad = "Öztürk",
                               Telefon = "0533 555 66 77", Eposta = "can.ozturk@example.com",
-                              EhliyetNo = "E567890", EhliyetTarihi = new DateTime(2016, 11, 30) }
+                              EhliyetNo = "E567890", EhliyetTarihi = new DateTime(2016, 11, 30), DogumTarihi = new DateTime(1992, 12, 1) }
             };
 
             // Araçlar eklenince bağlı kategoriler de otomatik eklenir

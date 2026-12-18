@@ -21,6 +21,10 @@ namespace RentACar.DataAccess
         public DbSet<Kiralama> Kiralamalar => Set<Kiralama>();
         public DbSet<Odeme> Odemeler => Set<Odeme>();
         public DbSet<Kullanici> Kullanicilar => Set<Kullanici>();
+        public DbSet<GuvencePaketi> GuvencePaketleri => Set<GuvencePaketi>();
+        public DbSet<EkHizmet> EkHizmetler => Set<EkHizmet>();
+        public DbSet<KiralamaEkHizmet> KiralamaEkHizmetleri => Set<KiralamaEkHizmet>();
+        public DbSet<HasarKaydi> HasarKayitlari => Set<HasarKaydi>();
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -78,6 +82,15 @@ namespace RentACar.DataAccess
                 e.Ignore(k => k.OdenenTutar);                  // Hesaplanan alan
                 e.Ignore(k => k.KalanBorc);                    // Hesaplanan alan
 
+                e.Property(k => k.RezervasyonNo).HasMaxLength(20);
+                e.HasIndex(k => k.RezervasyonNo).IsUnique();   // rezervasyon numarası benzersiz (boş olanlar sayılmaz)
+
+                // Kullanılmış güvence paketi silinemez
+                e.HasOne(k => k.GuvencePaketi)
+                 .WithMany()
+                 .HasForeignKey(k => k.GuvencePaketiId)
+                 .OnDelete(DeleteBehavior.Restrict);
+
                 // Kiralama geçmişi olan araç/müşteri silinemez
                 e.HasOne(k => k.Arac)
                  .WithMany(a => a.Kiralamalar)
@@ -104,6 +117,41 @@ namespace RentACar.DataAccess
                  .WithMany()
                  .HasForeignKey(k => k.MusteriId)
                  .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // --- Güvence paketi ---
+            modelBuilder.Entity<GuvencePaketi>(e =>
+            {
+                e.Property(g => g.Ad).IsRequired().HasMaxLength(50);
+                e.Property(g => g.Aciklama).HasMaxLength(300);
+                e.Property(g => g.Kapsamlar).HasMaxLength(500);
+                e.HasIndex(g => g.Ad).IsUnique();
+                e.Ignore(g => g.KapsamListesi);
+            });
+
+            // --- Ek hizmet ve çoka-çok ara tablo ---
+            modelBuilder.Entity<EkHizmet>(e =>
+            {
+                e.Property(h => h.Ad).IsRequired().HasMaxLength(50);
+                e.HasIndex(h => h.Ad).IsUnique();
+            });
+
+            modelBuilder.Entity<KiralamaEkHizmet>(e =>
+            {
+                // Kiralama silinirse satırları da silinir; kullanılmış ek hizmet silinemez
+                e.HasOne(x => x.Kiralama).WithMany(k => k.EkHizmetler).HasForeignKey(x => x.KiralamaId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.EkHizmet).WithMany(h => h.Kiralamalar).HasForeignKey(x => x.EkHizmetId).OnDelete(DeleteBehavior.Restrict);
+                e.HasIndex(x => new { x.KiralamaId, x.EkHizmetId }).IsUnique();   // aynı hizmet bir kiralamaya iki kez eklenmez
+            });
+
+            // --- Hasar kaydı ---
+            modelBuilder.Entity<HasarKaydi>(e =>
+            {
+                e.Property(h => h.Tur).HasConversion<string>();
+                e.Property(h => h.Durum).HasConversion<string>();
+                e.Property(h => h.HasarliParcalar).HasMaxLength(300);
+                e.Property(h => h.Aciklama).HasMaxLength(1000);
+                e.HasOne(h => h.Kiralama).WithMany(k => k.HasarKayitlari).HasForeignKey(h => h.KiralamaId).OnDelete(DeleteBehavior.Cascade);
             });
 
             // --- Ödeme ---

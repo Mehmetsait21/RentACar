@@ -52,3 +52,35 @@ namespace RentACar.Entities
         Musteri
     }
 }
+
+namespace RentACar.Entities
+{
+    /// <summary>Hasar kaydının türü.</summary>
+    public enum HasarTuru
+    {
+        Kaza,
+        Hasar,
+        CamLastik,
+        Hirsizlik
+    }
+
+    /// <summary>Hasar kaydının işlem durumu.</summary>
+    public enum HasarDurumu
+    {
+        Bildirildi,
+        Acik,
+        SigortayaBildirildi,
+        Kapandi
+    }
+}
+
+namespace RentACar.Entities
+{
+    /// <summary>Aracın poliçe / muayene belgelerinin genel durumu.</summary>
+    public enum PoliceDurumu
+    {
+        Gecerli,
+        Yaklasiyor,     // 30 gün içinde bitecek
+        SuresiDoldu
+    }
+}

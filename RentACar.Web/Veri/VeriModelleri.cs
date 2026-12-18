@@ -12,5 +12,5 @@ namespace RentACar.Web.Veri
     public sealed record SssOgesi(string Soru, string Cevap);
 
     /// <summary>Günlük ücretli ek hizmet (bebek koltuğu, tam kasko vb.).</summary>
-    public sealed record EkHizmet(string Id, string Ad, string Aciklama, decimal GunlukUcret);
+    public sealed record WebEkHizmet(string Id, string Ad, string Aciklama, decimal GunlukUcret);
 }

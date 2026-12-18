@@ -71,12 +71,39 @@ namespace RentACar.Entities
             }
         }
 
+        // Poliçe ve muayene bitiş tarihleri (boşsa kayıt girilmemiştir). Süresi geçmiş araç kiralanamaz.
+        public DateTime? TrafikSigortasiBitis { get; set; }
+        public DateTime? KaskoBitis { get; set; }
+        public DateTime? MuayeneBitis { get; set; }
+
         // Yeni eklenen araç varsayılan olarak müsaittir
         public AracDurumu Durum { get; set; } = AracDurumu.Musait;
 
         // Yabancı anahtar ve ilişki (her araç bir kategoriye aittir)
         public int KategoriId { get; set; }
         public Kategori Kategori { get; set; } = null!;
+
+        /// <summary>Poliçe uyarısı için kaç gün kala "yaklaşıyor" denir.</summary>
+        public const int PoliceUyariGunu = 30;
+
+        /// <summary>Süresi dolmuş belgelerin adları (boşsa araç kiralanabilir). Tarihi girilmemiş belge sayılmaz.</summary>
+        public List<string> SuresiGecenBelgeler(DateTime bugun)
+        {
+            var liste = new List<string>();
+            if (TrafikSigortasiBitis is DateTime t && t.Date < bugun.Date) liste.Add("Trafik sigortası");
+            if (KaskoBitis is DateTime k && k.Date < bugun.Date) liste.Add("Kasko");
+            if (MuayeneBitis is DateTime m && m.Date < bugun.Date) liste.Add("Muayene");
+            return liste;
+        }
+
+        /// <summary>Genel poliçe durumu: süresi dolmuş > 30 gün içinde bitecek > geçerli.</summary>
+        public PoliceDurumu PoliceDurumuHesapla(DateTime bugun)
+        {
+            if (SuresiGecenBelgeler(bugun).Count > 0) return PoliceDurumu.SuresiDoldu;
+            var tarihler = new[] { TrafikSigortasiBitis, KaskoBitis, MuayeneBitis };
+            return tarihler.Any(d => d is DateTime x && x.Date <= bugun.Date.AddDays(PoliceUyariGunu))
+                ? PoliceDurumu.Yaklasiyor : PoliceDurumu.Gecerli;
+        }
 
         // Aracın kiralama geçmişi
         public List<Kiralama> Kiralamalar { get; set; } = new List<Kiralama>();

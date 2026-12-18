@@ -55,7 +55,7 @@ namespace RentACar.Web.Pages
         [BindProperty] public TalepFormu Talep { get; set; } = new();
 
         public Arac Arac { get; private set; } = null!;
-        public IReadOnlyList<EkHizmet> EkHizmetler => _veri.EkHizmetler;
+        public IReadOnlyList<WebEkHizmet> EkHizmetler => _veri.EkHizmetler;
         public Sube? AlisSubesi => _veri.SubeBul(AlisSube);
         public Sube? DonusSubesi => _veri.SubeBul(string.IsNullOrEmpty(DonusSube) ? AlisSube : DonusSube);
 
@@ -141,7 +141,7 @@ namespace RentACar.Web.Pages
         }
 
         // Araç ücreti (IFiyatHesaplayici) + seçilen ek hizmetlerin günlük ücreti x gün sayısı
-        private (Business.FiyatHesaplama.FiyatOzeti Ozet, List<EkHizmet> Hizmetler, decimal GenelToplam, int GunSayisi) Hesapla(
+        private (Business.FiyatHesaplama.FiyatOzeti Ozet, List<WebEkHizmet> Hizmetler, decimal GenelToplam, int GunSayisi) Hesapla(
             int aracId, DateTime baslangic, DateTime bitis, string? hizmetKimlikleri)
         {
             var ozet = _kiralamaServisi.FiyatOzetiHesapla(aracId, baslangic, bitis);
