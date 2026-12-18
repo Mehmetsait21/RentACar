@@ -22,6 +22,7 @@ namespace RentACar.UI
 
         private AccordionControlElement _anaSayfaOgesi = null!;
         private AccordionControlElement _kiralamalarOgesi = null!;
+        private AccordionControlElement _araclarOgesi = null!;
 
         // Açılmış sayfalar: menü öğesi -> (çerçevedeki sayfa, içindeki form)
         private readonly Dictionary<AccordionControlElement, (NavigationPage Sayfa, XtraForm Form)> _sayfalar = new();
@@ -124,8 +125,8 @@ namespace RentACar.UI
             _menu.Elements.Add(_logo);
             LogoyuYaz();
 
-            _anaSayfaOgesi = MenuOgesiEkle("Ana Sayfa", Simgeler.AnaSayfa, () => new AnaSayfaForm());
-            MenuOgesiEkle("Araçlar", Simgeler.Arac, () => new AracForm());
+            _anaSayfaOgesi = MenuOgesiEkle("Ana Sayfa", Simgeler.AnaSayfa, AnaSayfaOlustur);
+            _araclarOgesi = MenuOgesiEkle("Araçlar", Simgeler.Arac, () => new AracForm());
             MenuOgesiEkle("Kirala", Simgeler.Kirala, () => new YakindaForm("Kirala"));
             _kiralamalarOgesi = MenuOgesiEkle("Kiralamalar", Simgeler.Kiralama, () => new KiralamaForm());
             MenuOgesiEkle("Müşteriler", Simgeler.Musteri, () => new MusteriForm());
@@ -231,6 +232,27 @@ namespace RentACar.UI
             {
                 FormYardimci.HataGoster("Sayfa açılırken bir hata oluştu:\n" + ex.Message);
                 return null;
+            }
+        }
+
+        private AnaSayfaForm AnaSayfaOlustur()
+        {
+            var anaSayfa = new AnaSayfaForm();
+            anaSayfa.MusaitAraclarIstendi += AnaSayfadanMusaitAraclar;
+            return anaSayfa;
+        }
+
+        // Ana Sayfa'daki Hızlı Kiralama: Araçlar sayfası seçilen tarih ve kategoriye göre filtrelenmiş açılır
+        private void AnaSayfadanMusaitAraclar(DateTime baslangic, DateTime bitis, string? kategori)
+        {
+            try
+            {
+                if (SayfaAc(_araclarOgesi) is AracForm araclar)
+                    araclar.TariheGoreFiltrele(baslangic, bitis, kategori);
+            }
+            catch (Exception ex)
+            {
+                FormYardimci.HataGoster("Müsait araçlar listelenirken bir hata oluştu:\n" + ex.Message);
             }
         }
 

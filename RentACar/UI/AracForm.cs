@@ -95,7 +95,7 @@ namespace RentACar.UI
             // Yeni kayıt modunda panelde yazılanlar silinmesin: sadece liste yenilenir
             try
             {
-                _grid.DataSource = _aracServisi.Listele();
+                _grid.DataSource = AraclariGetir();
                 GridYardimci.SutunlariSigdir(_gorunum);
                 _gorunum.FocusedRowHandle = GridControl.InvalidRowHandle;
             }
@@ -270,6 +270,29 @@ namespace RentACar.UI
             return dugme;
         }
 
+        // ---------------------------------------------------------------- Tarihe göre filtre (Ana Sayfa'daki Hızlı Kiralama)
+
+        // Doluysa liste, bu tarih aralığında kiralanabilir araçlarla sınırlıdır
+        private (DateTime Baslangic, DateTime Bitis, string? Kategori)? _tarihFiltresi;
+
+        /// <summary>
+        /// Listeyi, verilen tarihlerde kiralanabilen araçlarla (ve istenirse tek kategoriyle) sınırlar.
+        /// Kural (bakımda olmayan, çakışan kiralaması olmayan) AracServisi'nde; burada sadece sonuç gösterilir.
+        /// </summary>
+        public void TariheGoreFiltrele(DateTime baslangic, DateTime bitis, string? kategoriAdi)
+        {
+            _tarihFiltresi = (baslangic, bitis, kategoriAdi);
+            ListeyiYenile(null);
+        }
+
+        // Tarih filtresi varsa ona göre, yoksa tüm araçları getirir
+        private List<Arac> AraclariGetir()
+        {
+            if (_tarihFiltresi is { } f)
+                return _aracServisi.MusaitAraclariListele(f.Baslangic, f.Bitis, f.Kategori);
+            return _aracServisi.Listele();
+        }
+
         // ---------------------------------------------------------------- Veri yükleme
 
         private void KategorileriYukle()
@@ -291,7 +314,7 @@ namespace RentACar.UI
         {
             try
             {
-                _grid.DataSource = _aracServisi.Listele();
+                _grid.DataSource = AraclariGetir();
                 GridYardimci.SutunlariSigdir(_gorunum);   // sütun genişlikleri içeriğe göre ayarlanır
             }
             catch (Exception ex)
@@ -390,6 +413,11 @@ namespace RentACar.UI
         {
             _gorunum.ClearColumnsFilter();
             _gorunum.FindFilterText = string.Empty;
+            if (_tarihFiltresi != null)
+            {
+                _tarihFiltresi = null;   // tarih filtresi de kalkar, tüm araçlar listelenir
+                ListeyiYenile(null);
+            }
             YeniKayit();
         }
 

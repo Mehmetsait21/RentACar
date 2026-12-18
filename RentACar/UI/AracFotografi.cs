@@ -46,6 +46,14 @@ namespace RentACar.UI
             }
         }
 
+        /// <summary>Plakanın gerçek fotoğrafı var mı? (yer tutucu sayılmaz)</summary>
+        public static bool Var(string? plaka)
+        {
+            if (string.IsNullOrWhiteSpace(plaka)) return false;
+            string anahtar = plaka.Trim().Replace(' ', '-').ToUpperInvariant();
+            return File.Exists(Path.Combine(Klasor, anahtar + ".jpg"));
+        }
+
         private static Image YerTutucu => _yerTutucu ??= YerTutucuCiz();
 
         // Koyu zemin, ortada altın renkli araç simgesi ve kısa bir yazı
