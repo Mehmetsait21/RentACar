@@ -33,6 +33,8 @@ namespace RentACar
             bool yoneticiYok;
             try
             {
+                // Veritabanı kullanıcının veri klasöründedir; eskiden .exe'nin yanındaydı, varsa oradan kopyalanır
+                UygulamaYollari.VeritabaniniHazirla(System.IO.Path.Combine(AppContext.BaseDirectory, "rentacar.db"));
                 VeritabaniBaslatici.Baslat();
                 yoneticiYok = !new OturumServisi().YoneticiVarMi();
             }

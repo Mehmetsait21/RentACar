@@ -11,14 +11,12 @@ var tr = new CultureInfo("tr-TR");
 CultureInfo.DefaultThreadCurrentCulture = tr;
 CultureInfo.DefaultThreadCurrentUICulture = tr;
 
-// Veritabanı dosyası appsettings.json'dan okunur (masaüstü uygulamayla AYNI rentacar.db).
-// Göreli yol, projenin klasörüne göre çözülür.
-string yol = builder.Configuration["Veritabani:Yol"]
-    ?? throw new InvalidOperationException("appsettings.json içinde Veritabani:Yol tanımlı değil.");
-RentACarDbContext.VeritabaniYolu = Path.GetFullPath(yol, builder.Environment.ContentRootPath);
-
-// Dosya yoksa (ör. masaüstü uygulama hiç çalıştırılmadıysa) örnek verilerle oluşturulur
-Directory.CreateDirectory(Path.GetDirectoryName(RentACarDbContext.VeritabaniYolu)!);
+// Masaüstü uygulamayla AYNI veritabanı: %LocalAppData%\TaysiRentACar\rentacar.db
+// (Web önce açılırsa, masaüstünün eski konumundaki veritabanı buradan da kopyalanır; yoksa örnek verilerle oluşturulur.)
+string masaustuCikti = Path.Combine(builder.Environment.ContentRootPath, "..", "RentACar", "bin");
+UygulamaYollari.VeritabaniniHazirla(
+    Path.Combine(masaustuCikti, "Debug", "net9.0-windows", "rentacar.db"),
+    Path.Combine(masaustuCikti, "Release", "net9.0-windows", "rentacar.db"));
 VeritabaniBaslatici.Baslat();
 
 builder.Services.AddRazorPages();

@@ -10,10 +10,9 @@ namespace RentACar.DataAccess
     /// </summary>
     public class RentACarDbContext : DbContext
     {
-        // Veritabanı dosyası uygulamanın çalıştığı klasörde (bin\...) tutulur
-        // Varsayılan: uygulama klasörü. Web projesi gibi başka uygulamalar başlangıçta bunu değiştirebilir.
-        public static string VeritabaniYolu { get; set; } =
-            Path.Combine(AppContext.BaseDirectory, "rentacar.db");
+        // Varsayılan: %LocalAppData%\TaysiRentACar\rentacar.db (masaüstü ve web aynı dosyayı kullanır).
+        // Testler başlangıçta kendi geçici dosyalarını verir.
+        public static string VeritabaniYolu { get; set; } = UygulamaYollari.Veritabani;
 
         public DbSet<Kategori> Kategoriler => Set<Kategori>();
         public DbSet<Arac> Araclar => Set<Arac>();

@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using DevExpress.LookAndFeel;
 using DevExpress.Skins;
+using RentACar.DataAccess;
 
 namespace RentACar.UI
 {
@@ -14,12 +15,14 @@ namespace RentACar.UI
         private const string VarsayilanTema = Tema.SkinAdi;
         private const string VarsayilanPalet = Tema.PaletAdi;
 
-        // %LocalAppData%\RentACar\tema-v2.txt  (1. satır: tema, 2. satır: palet)
+        // %LocalAppData%\TaysiRentACar\tema-v2.txt  (1. satır: tema, 2. satır: palet)
         // Neden yeni ad? Eski sürümden kalan "tema.txt" açık tema içeriyordu ve koyu varsayılanı eziyordu.
         // Yeni dosya adıyla ilk açılış her zaman koyu + altın olur; kullanıcı Görünüm'den değiştirirse bu dosyaya yazılır.
-        private static readonly string DosyaYolu = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "RentACar", "tema-v2.txt");
+        private static readonly string DosyaYolu = UygulamaYollari.TemaDosyasi;
+
+        // Önceki sürümün ayar klasörü: seçim kaybolmasın diye ilk açılışta buradan kopyalanır
+        private static readonly string EskiDosyaYolu = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RentACar", "tema-v2.txt");
 
         /// <summary>Kayıtlı temayı uygular; dosya yoksa ya da bozuksa varsayılan koyu tema gelir.</summary>
         public static void Yukle()
@@ -27,6 +30,7 @@ namespace RentACar.UI
             string tema = VarsayilanTema, palet = VarsayilanPalet;
             try
             {
+                UygulamaYollari.AyariTasi(EskiDosyaYolu, DosyaYolu);
                 if (File.Exists(DosyaYolu))
                 {
                     var satirlar = File.ReadAllLines(DosyaYolu);
