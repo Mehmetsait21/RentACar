@@ -1,6 +1,6 @@
 # Fotoğraf Kaynakları
 
-Bu sitedeki araç ve hero fotoğrafları [Pexels](https://www.pexels.com) üzerinden, Pexels lisansı (ücretsiz kullanım) kapsamında alınmıştır:
+Bu sitedeki araç ve hero fotoğrafları [Pexels](https://www.pexels.com) üzerinden, Pexels lisansı (ücretsiz kullanım) kapsamında alınmıştır (Unsplash'ten alınanlar aşağıda ayrı tablodadır):
 <https://www.pexels.com/license/>
 
 Fotoğrafçı adları, ilgili Pexels sayfalarında yazdığı şekilde kaydedilmiştir. Kartlarda "veya benzeri" yazar; fotoğraflar kiralanan aracın kendisi olmayabilir (renk ve donanım farklı olabilir).
@@ -8,13 +8,9 @@ Dosya yoksa sitede otomatik olarak SVG araç simgesi gösterilir.
 
 | Dosya | Gösterilen araç (veritabanı) | Fotoğrafçı | Kaynak sayfa |
 |---|---|---|---|
-| `araclar/34-DEF-202.jpg` | Renault Clio | Mike Bird | <https://www.pexels.com/photo/renault-clio-on-road-8886307/> |
-| `araclar/23-GHI-303.jpg` | Toyota Corolla | Asim Raza Khan | <https://www.pexels.com/photo/sleek-black-toyota-corolla-in-tropical-setting-39353558/> |
 | `araclar/23-JKL-404.jpg` | Volkswagen Passat | Kadir Akman | <https://www.pexels.com/photo/front-view-of-a-white-2015-volkswagen-passat-11490480/> |
 | `araclar/06-MNO-505.jpg` | Hyundai Tucson | Hyundai Motor Group | <https://www.pexels.com/photo/gray-hyundai-tucson-19911371/> |
 | `araclar/06-PRS-606.jpg` | Dacia Duster | Matheus Bertelli | <https://www.pexels.com/photo/dacia-duster-car-on-road-19922980/> |
-| `araclar/35-TUV-707.jpg` | BMW 520i (5 Serisi) | Hebin Antony | <https://www.pexels.com/photo/white-bmw-5-series-19497218/> |
-| `araclar/35-YZA-808.jpg` | Tesla Model 3 | David Gari | <https://www.pexels.com/photo/white-tesla-model-3-car-on-road-9300916/> |
 | `hero.jpg` | Ana sayfa hero görseli | Mathias Reding | <https://www.pexels.com/photo/luxury-car-with-reflected-city-lights-at-night-30096223/> |
 
 Dosyalar Pexels CDN'inden yeniden boyutlandırılmış (genişlik 1600 px, hero 2400 px) sürümleriyle indirilmiştir.
@@ -25,14 +21,8 @@ Aşağıdaki fotoğraflar da [Pexels](https://www.pexels.com) üzerinden, Pexels
 
 | Dosya | Veritabanındaki araç | Fotoğrafta görünen | Fotoğrafçı | Kaynak sayfa |
 |---|---|---|---|---|
-| `araclar/34-HJK-111.jpg` | Hyundai i20 | beyaz hatchback (benzer) | — | <https://www.pexels.com/photo/14724241/> |
-| `araclar/06-LMN-212.jpg` | Dacia Sandero | yeşil hatchback, Opel Corsa (benzer) | Mike Bird | <https://www.pexels.com/photo/green-opel-corsa-18305913/> |
 | `araclar/16-PRS-313.jpg` | Peugeot 208 | Peugeot 208 | Gezer Amorim | <https://www.pexels.com/photo/white-peugeot-208-23156446/> |
-| `araclar/35-BCD-414.jpg` | Opel Corsa | Opel Corsa | Mike Bird | <https://www.pexels.com/photo/red-opel-corsa-18305912/> |
-| `araclar/16-LMN-717.jpg` | Ford Focus | Ford Focus | Mike Bird | <https://www.pexels.com/photo/side-view-of-a-silver-ford-focus-27138970/> |
 | `araclar/35-PRS-818.jpg` | Renault Megane | Renault Megane RS | Matúš Burian | <https://www.pexels.com/photo/yellow-car-parked-near-plantation-6747183/> |
-| `araclar/34-TUV-120.jpg` | Nissan Qashqai | Nissan Qashqai | Vitali Adutskevich | <https://www.pexels.com/photo/nissan-qashqai-on-the-cobblestone-road-in-minsk-16120530/> |
-| `araclar/35-DEF-322.jpg` | Toyota C-HR | beyaz Toyota SUV, Fortuner (benzer) | — | <https://www.pexels.com/photo/toyota-suv-in-front-of-unfinished-building-at-sunset-32340203/> |
 | `araclar/07-NPR-625.jpg` | Volvo XC90 | Volvo XC90 | — | <https://www.pexels.com/photo/photo-of-a-white-vehicle-14776587/> |
 | `araclar/35-STU-726.jpg` | BMW X5 | BMW X5 | Jon Gol | <https://www.pexels.com/photo/front-view-of-a-bmw-x5-12532746/> |
 
@@ -40,7 +30,7 @@ Aşağıdaki fotoğraflar da [Pexels](https://www.pexels.com) üzerinden, Pexels
 
 ## Yeni kasa fotoğrafları (Aralık 2026)
 
-Aşağıdaki 7 fotoğraf, modelle ya da kasayla uyuşmayan eskilerinin yerine Pexels'ten (Pexels lisansı) alınmıştır. 1600×1000 px'e kırpılmış, okunan plakalar piksellendirilmiştir. Fotoğrafçı adı kaynak sayfada görülebilir.
+Aşağıdaki 6 fotoğraf, modelle ya da kasayla uyuşmayan eskilerinin yerine Pexels'ten (Pexels lisansı) alınmıştır. 1600×1000 px'e kırpılmış, okunan plakalar piksellendirilmiştir. Fotoğrafçı adı kaynak sayfada görülebilir.
 
 | Dosya | Veritabanındaki araç | Fotoğrafta görünen | Kaynak sayfa |
 |---|---|---|---|
@@ -49,15 +39,29 @@ Aşağıdaki 7 fotoğraf, modelle ya da kasayla uyuşmayan eskilerinin yerine Pe
 | `araclar/06-YZA-221.jpg` | Kia Sportage | Kia Sportage (5. nesil) | <https://www.pexels.com/photo/kia-sportage-cars-offroad-20400581/> |
 | `araclar/07-ABC-919.jpg` | Peugeot 3008 | Peugeot 3008 (2021 makyajlı kasa) | <https://www.pexels.com/photo/black-car-on-road-while-raining-10561897/> |
 | `araclar/34-ABC-101.jpg` | Fiat Egea | Fiat Egea (Tipo) sedan | <https://www.pexels.com/photo/white-sedan-car-on-rural-road-at-sunset-28836717/> |
-| `araclar/34-EFG-515.jpg` | Honda Civic | Honda Civic (10. nesil; araç 2023, 11. nesil bulunamadı) | <https://www.pexels.com/photo/a-gray-honda-civic-parked-in-a-park-25637367/> |
 | `araclar/34-GHJ-423.jpg` | Mercedes-Benz E 200 | Mercedes-Benz E Serisi (W214) | <https://www.pexels.com/photo/a-mercedes-benz-e-class-parked-in-a-parking-garage-26690693/> |
 
-### Uygun fotoğrafı bulunamayanlar
+### Unsplash'ten alınan güncel kasa fotoğrafları
 
-Pexels'te doğrulanabilen uygun bir fotoğraf bulunamadığı için eski görsel duruyor.
+Aşağıdaki 11 fotoğraf [Unsplash](https://unsplash.com) üzerinden, ücretsiz Unsplash lisansı (<https://unsplash.com/license>) kapsamında alınmıştır; eski ya da modelle uyuşmayan görsellerin yerine konmuştur. 1600×1000 px'e kırpılmış, okunan plakalar piksellendirilmiştir.
 
-- **Model farklı:** Hyundai i20 (34 HJK 111), Dacia Sandero (06 LMN 212), Toyota C-HR (35 DEF 322).
-- **Model doğru, kasa eski:** Renault Clio (34 DEF 202), Toyota Corolla (23 GHI 303), Opel Corsa (35 BCD 414), Ford Focus (16 LMN 717), Nissan Qashqai (34 TUV 120), BMW 520i (35 TUV 707), Tesla Model 3 (35 YZA 808), Honda Civic (34 EFG 515; yenilendi ama bir önceki kasa).
+| Dosya | Veritabanındaki araç | Fotoğrafta görünen | Fotoğrafçı | Kaynak sayfa |
+|---|---|---|---|---|
+| `araclar/34-HJK-111.jpg` | Hyundai i20 | Hyundai i20 (3. nesil) | Vignesh Rajendran | <https://unsplash.com/photos/7vbMRkLTIuw> |
+| `araclar/34-DEF-202.jpg` | Renault Clio | Renault Clio (5. nesil) | Samy MOUNICHY | <https://unsplash.com/photos/eTuO9BNtcPA> |
+| `araclar/06-LMN-212.jpg` | Dacia Sandero | Dacia Sandero (3. nesil) | Thimo van Leeuwen | <https://unsplash.com/photos/5OokgmlvsaU> |
+| `araclar/35-DEF-322.jpg` | Toyota C-HR | Toyota C-HR (1. nesil) | Bornil Amin | <https://unsplash.com/photos/zWF4s53USyc> |
+| `araclar/23-GHI-303.jpg` | Toyota Corolla | Toyota Corolla sedan (12. nesil) | Bestami Sarıkaya | <https://unsplash.com/photos/73XAgT8DOpo> |
+| `araclar/35-BCD-414.jpg` | Opel Corsa | Opel Corsa (F) | Alberto Frías | <https://unsplash.com/photos/378ijO8mDK0> |
+| `araclar/16-LMN-717.jpg` | Ford Focus | Ford Focus (4. nesil, arkadan) | nader saremi | <https://unsplash.com/photos/WTrLW4ImuZE> |
+| `araclar/34-TUV-120.jpg` | Nissan Qashqai | Nissan Qashqai (3. nesil) | Jameel Ismail | <https://unsplash.com/photos/U2Xj4Xai8Gs> |
+| `araclar/34-EFG-515.jpg` | Honda Civic | Honda Civic (11. nesil) | I'M ZION | <https://unsplash.com/photos/3co0fhSLk6M> |
+| `araclar/35-YZA-808.jpg` | Tesla Model 3 | Tesla Model 3 (2024 makyajlı kasa) | Bram Van Oost | <https://unsplash.com/photos/W8IvFdsKsl8> |
+| `araclar/35-TUV-707.jpg` | BMW 520i | BMW 5 Serisi (G30, makyajlı; bir önceki kasa) | Maria Klichik | <https://unsplash.com/photos/U8bFa2p4uI0> |
+
+### Tam uygunu bulunamayan
+
+- **BMW 520i (35 TUV 707):** araç 2024 model, yani yeni kasa (G60). Ücretsiz lisanslı uygun fotoğraf bulunamadı; bir önceki kasanın makyajlı hâli kullanıldı.
 
 ## Kampanya görselleri (`kampanyalar/`)
 
