@@ -47,6 +47,44 @@ namespace RentACar.UI
             }
         }
 
+        /// <summary>Filtre düğmesini boyar: seçili olan altın zeminli ve kalın yazılı, diğerleri temanın varsayılanında.</summary>
+        public static void FiltreDugmesiniBoya(SimpleButton dugme, bool secili)
+        {
+            dugme.Appearance.Options.UseBackColor = secili;
+            dugme.Appearance.Options.UseForeColor = secili;
+            dugme.Appearance.Options.UseFont = secili;
+            if (!secili) return;
+            dugme.Appearance.BackColor = Tema.Altin;
+            dugme.Appearance.ForeColor = Tema.AltinUstuYazi;
+            dugme.Appearance.Font = Tema.Yazi(9.75F, FontStyle.Bold);
+        }
+
+        /// <summary>
+        /// Tek bilgi satırı: solda ad (uzunsa kelime kaydırır), sağda değer; ikisi hep aynı satırdadır.
+        /// Her satır kendi küçük tablosu olduğu için satır sayısı değişince düzen bozulmaz.
+        /// </summary>
+        public static Control BilgiSatiri(string ad, string deger, Color? degerRengi = null, Color? adRengi = null, bool kalin = false)
+        {
+            var satir = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2, RowCount = 1, Margin = Padding.Empty
+            };
+            satir.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            satir.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            satir.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            var sol = new LabelControl { Text = ad, Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, 3, 8, 3) };
+            sol.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+            sol.Appearance.ForeColor = adRengi ?? Tema.SolukYazi;
+            var sag = new LabelControl { Text = deger, AutoSizeMode = LabelAutoSizeMode.Horizontal, Anchor = AnchorStyles.Right | AnchorStyles.Top, Padding = new Padding(0, 3, 0, 3) };
+            sag.Appearance.ForeColor = degerRengi ?? Tema.AcikYazi;
+            sag.Appearance.Font = Tema.Yazi(9.5F, kalin ? FontStyle.Bold : FontStyle.Regular);
+            satir.Controls.Add(sol, 0, 0);
+            satir.Controls.Add(sag, 1, 0);
+            return satir;
+        }
+
         /// <summary>Gride sütun ekler (gorunur=false ise sadece alan olarak tanımlanır).</summary>
         public static GridColumn SutunEkle(GridView gorunum, string alan, string baslik, int genislik = 80, bool gorunur = true)
         {

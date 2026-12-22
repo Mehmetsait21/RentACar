@@ -164,6 +164,15 @@ namespace RentACar.UI
 
         public event EventHandler? Tiklandi;
 
+        /// <summary>false ise kart yalnızca bilgi gösterir: el imleci ve üzerine gelme parlaması olmaz.</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool Tiklanabilir
+        {
+            get => _tiklanabilir;
+            set { _tiklanabilir = value; Cursor = value ? Cursors.Hand : Cursors.Default; }
+        }
+        private bool _tiklanabilir = true;
+
         public IstatistikKarti(string etiket, string simgeAdi, Color vurgu)
         {
             _etiket = etiket;
@@ -187,7 +196,7 @@ namespace RentACar.UI
             Invalidate();
         }
 
-        protected override void OnMouseEnter(EventArgs e) { _ustunde = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseEnter(EventArgs e) { _ustunde = _tiklanabilir; Invalidate(); base.OnMouseEnter(e); }
         protected override void OnMouseLeave(EventArgs e) { _ustunde = false; Invalidate(); base.OnMouseLeave(e); }
         protected override void OnClick(EventArgs e) { base.OnClick(e); Tiklandi?.Invoke(this, e); }
 
