@@ -163,14 +163,13 @@ namespace RentACar.UI
             _aracUyari = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 26, AllowHtmlString = true };
 
             // Kategori düğmeleri (Tümü + kategoriler) ve sıralama
-            var ust = new Panel { Dock = DockStyle.Top, Height = 48 };
-            _siralama = new ComboBoxEdit { Dock = DockStyle.Right, Width = 230 };
+            _siralama = new ComboBoxEdit { Width = 200, Margin = new Padding(3) };
             _siralama.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
             _siralama.Properties.Items.AddRange(new[] { "Fiyat: önce düşük", "Fiyat: önce yüksek", "Marka ve model" });
             _siralama.SelectedIndex = 0;
             _siralama.SelectedIndexChanged += (s, e) => { if (!_yukleniyor) AraclariYukle(); };
 
-            var dugmeAkisi = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
+            var dugmeAkisi = new FlowLayoutPanel();
             var adlar = new List<string> { "" };
             adlar.AddRange(_kategoriServisi.Listele().Select(k => k.Ad).OrderBy(KategoriOzeti.Sira));
             foreach (string ad in adlar)
@@ -185,16 +184,30 @@ namespace RentACar.UI
                 _kategoriDugmeleri[ad] = d;
                 dugmeAkisi.Controls.Add(d);
             }
-            ust.Controls.Add(dugmeAkisi);
-            ust.Controls.Add(_siralama);
+            var ust = new IkiYanliSatir(dugmeAkisi, _siralama);
 
             _aracAkisi = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(0, 8, 0, 0) };
+            _aracAkisi.SizeChanged += (s, e) => KartlariSutunlaraYay(_aracAkisi, 270);
 
             panel.Controls.Add(_aracAkisi);
             panel.Controls.Add(_aracUyari);
             panel.Controls.Add(ust);
             panel.Controls.Add(Baslik("Araç Seçimi", "Seçtiğiniz tarihlerde müsait olan ve poliçeleri geçerli araçlar listelenir."));
             return panel;
+        }
+
+        /// <summary>Akıştaki kartları sütunlara böler; her kart en az verilen genişlikte olur ve satırı eşit doldurur.</summary>
+        private static void KartlariSutunlaraYay(FlowLayoutPanel akis, int enAzGenislik)
+        {
+            if (akis.Controls.Count == 0) return;
+            int alan = akis.Width - akis.Padding.Horizontal - (akis.AutoScroll ? SystemInformation.VerticalScrollBarWidth + 2 : 0);
+            int bosluk = akis.Controls[0].Margin.Horizontal;
+            int sutun = Math.Max(1, alan / (Olcek.Px(enAzGenislik) + bosluk));
+            int genislik = alan / sutun - bosluk;
+            if (genislik <= 0 || akis.Controls[0].Width == genislik) return;
+            akis.SuspendLayout();
+            foreach (Control kart in akis.Controls) kart.Width = genislik;
+            akis.ResumeLayout();
         }
 
         private void KategoriSec(string? kategori)
@@ -229,7 +242,10 @@ namespace RentACar.UI
 
                 // Kategori düğmelerindeki sayılar o tarihlere göre güncellenir
                 foreach (var (ad, d) in _kategoriDugmeleri)
+                {
                     d.Text = ad == "" ? $"Tümü ({tum.Count})" : $"{ad} ({tum.Count(a => a.Kategori.Ad == ad)})";
+                    FormYardimci.GenisligiYaziyaUydur(d);
+                }
 
                 IEnumerable<Arac> liste = tum.Where(a => _seciliKategori == "" || a.Kategori.Ad == _seciliKategori);
                 liste = _siralama.SelectedIndex switch
@@ -246,6 +262,7 @@ namespace RentACar.UI
                     _aracKartlari[a.Id] = kart;
                     _aracAkisi.Controls.Add(Olcek.Buyut(kart));
                 }
+                KartlariSutunlaraYay(_aracAkisi, 270);
                 if (_aracKartlari.Count == 0)
                     _aracUyari.Text = $"<color={ColorTranslator.ToHtml(Tema.Uyari)}>Bu seçimle uygun araç bulunamadı. Tarihleri ya da kategoriyi değiştirin.</color>";
             }
@@ -260,11 +277,13 @@ namespace RentACar.UI
             finally { _aracAkisi.ResumeLayout(); }
         }
 
+        private const AnchorStyles SolSag = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;   // kart genişleyince içi de genişler
+
         private SecimKarti AracKartiOlustur(Arac a, int gun, DateTime bas, DateTime bit)
         {
             var kart = new SecimKarti { Size = new Size(300, 300), Margin = new Padding(0, 0, 16, 16), Secili = _arac?.Id == a.Id };
 
-            var foto = new HeroPaneli { Location = new Point(10, 10), Size = new Size(280, 175), KoseYaricapi = 10, SolKaraltma = false, Foto = AracFotografi.Getir(a.Plaka) };
+            var foto = new HeroPaneli { Location = new Point(10, 10), Size = new Size(280, 175), KoseYaricapi = 10, SolKaraltma = false, Foto = AracFotografi.Getir(a.Plaka), Anchor = SolSag };
             var kategori = new Rozet { Location = new Point(10, 10) };
             kategori.Ayarla(a.Kategori.Ad, Color.FromArgb(200, 20, 20, 24), Tema.AcikYazi);
             foto.Controls.Add(kategori);
@@ -277,7 +296,7 @@ namespace RentACar.UI
 
             LabelControl Yazi(string metin, int y, Font font, Color renk)
             {
-                var l = new LabelControl { Text = metin, Location = new Point(14, y), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(272, 24), AllowHtmlString = true };
+                var l = new LabelControl { Text = metin, Location = new Point(14, y), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(272, 24), AllowHtmlString = true, Anchor = SolSag };
                 l.Appearance.Font = font; l.Appearance.ForeColor = renk; l.Appearance.BackColor = Color.Transparent;
                 return l;
             }

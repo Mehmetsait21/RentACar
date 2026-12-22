@@ -198,6 +198,16 @@ namespace RentACar.UI
         // Alt: mesaj kutusu + Gönder (beklerken Durdur)
         private Control MesajKutusuOlustur()
         {
+            Control kutu = MesajKutusunuKur();
+            int solBosluk = kutu.Padding.Left;
+            // Çok geniş ekranda mesaj kutusu en fazla 1400 px olur
+            kutu.Resize += (s, e) => kutu.Padding = new Padding(kutu.Padding.Left, kutu.Padding.Top,
+                Math.Max(Olcek.Px(solBosluk), kutu.Width - kutu.Padding.Left - Olcek.Px(1400)), kutu.Padding.Bottom);
+            return kutu;
+        }
+
+        private Control MesajKutusunuKur()
+        {
             var panel = new Panel { Dock = DockStyle.Bottom, Height = 104, Padding = new Padding(24, 8, 24, 10) };
 
             var ipucu = new LabelControl { Dock = DockStyle.Bottom, Height = 18, AutoSizeMode = LabelAutoSizeMode.None, Text = "Enter: gönder   ·   Shift+Enter: yeni satır" };

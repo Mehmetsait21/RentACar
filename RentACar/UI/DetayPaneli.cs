@@ -31,7 +31,7 @@ namespace RentACar.UI
             Dock = DockStyle.Right;
             Width = 400;
             Visible = false;
-            Padding = new Padding(20, 14, 16, 14);
+            Padding = new Padding(16, 14, 12, 14);
             BackColor = Tema.PanelZemin;
 
             _baslik = Etiket(Tema.Baslik(15F), Tema.AcikYazi, 32);

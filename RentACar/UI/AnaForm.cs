@@ -42,6 +42,7 @@ namespace RentACar.UI
 
             Text = "TAYŞİ Rent a Car";   // pencere başlığı
             Icon = UygulamaSimgesi.Al();   // pencere ve görev çubuğu simgesi
+            Size = new Size(1500, 900);   // 450 px'ten dar formda menü "tek düğme" kipiyle kurulurdu; geniş başlanır
             StartPosition = FormStartPosition.CenterScreen;
 
             ArayuzuOlustur();
@@ -117,6 +118,12 @@ namespace RentACar.UI
             ControlContainer = icerik;
             NavigationControl = _menu;
             FluentDesignFormControl = baslikCubugu;
+
+            // Dar pencerede (1400 px altı) menü simgelere küçülür; hamburger düğmesiyle açılınca sayfayı sıkıştırmaz,
+            // üzerine açılır. Eşikleri DevExpress ekran ölçeğine kendisi uyarlar.
+            OptionsAdaptiveLayout.AdaptiveLayout = true;
+            OptionsAdaptiveLayout.InlineModeThreshold = 1400;
+            OptionsAdaptiveLayout.OverlayModeThreshold = 300;   // "tek düğme" kipi hiç kullanılmaz
             Olcek.Uygula(this);
         }
 
@@ -179,7 +186,7 @@ namespace RentACar.UI
             var altBilgi = new PanelControl
             {
                 Dock = DockStyle.Bottom,
-                Height = 116,
+                Height = 120,
                 BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
             };
             altBilgi.Appearance.BackColor = Tema.KoyuZemin;
@@ -225,6 +232,9 @@ namespace RentACar.UI
             {
                 bool genis = _menu.Width > Olcek.Px(150);
                 yazilar.Visible = cikisKap.Visible = genis;
+                avatar.Dock = genis ? DockStyle.Left : DockStyle.Fill;   // simge şeridinde avatar şeride ortalanır
+                avatar.Width = Olcek.Px(60);
+                ust.Padding = genis ? new Padding(Olcek.Px(12), Olcek.Px(10), Olcek.Px(8), Olcek.Px(4)) : new Padding(Olcek.Px(4));
             };
         }
 

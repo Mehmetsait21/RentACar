@@ -15,43 +15,31 @@ namespace RentACar.UI
         public event Action<int>? AracDetayiIstendi;
 
         private Panel _yaklasanAlani = null!;
-        private TableLayoutPanel _onecikanAlani = null!;
+        private KartIzgarasi _onecikanAlani = null!;
 
         // Ekranda yukarıdan aşağıya: yaklaşan rezervasyon, öne çıkan araçlar, kampanyalar (Dock=Top olduğu için tersten eklenir)
         private void MusteriBolumleriniOlustur()
         {
             // Kampanyalar: 3 kart yan yana
-            var kampanyaBolumu = new Panel { Dock = DockStyle.Fill };
-            var kampanyaTablosu = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1 };
-            for (int i = 0; i < 3; i++) kampanyaTablosu.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 3));
+            var kampanyaTablosu = new KartIzgarasi(enAzGenislik: 290, satirYuksekligi: KampanyaKarti.Yukseklik, aralik: 14, enCokSutun: 3);
             try
             {
-                int sira = 0;
                 foreach (Kampanya k in new KampanyaServisi().TureGoreListele("Bireysel").Take(3))
-                {
-                    var kart = new KampanyaKarti(k) { Dock = DockStyle.Fill, Margin = new Padding(0, 0, sira < 2 ? 14 : 0, 0) };
-                    kampanyaTablosu.Controls.Add(kart, sira++, 0);
-                }
+                    kampanyaTablosu.Controls.Add(new KampanyaKarti(k));
             }
             catch (Exception ex)
             {
                 FormYardimci.HataGoster("Kampanyalar yüklenirken bir hata oluştu:\n" + ex.Message);
             }
-            kampanyaBolumu.Controls.Add(kampanyaTablosu);
-            kampanyaBolumu.Controls.Add(BolumBasligi("Size Özel Kampanyalar"));
-            _kaydirma.Controls.Add(Bolum(kampanyaBolumu, KampanyaKarti.Yukseklik + 70));
+            _kaydirma.Controls.Add(Bolum(kampanyaTablosu, BolumBasligi("Size Özel Kampanyalar")));
 
-            // Öne çıkan araçlar: 4 kart yan yana
-            _onecikanAlani = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1 };
-            for (int i = 0; i < 4; i++) _onecikanAlani.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
-            var onecikanBolumu = new Panel { Dock = DockStyle.Fill };
-            onecikanBolumu.Controls.Add(_onecikanAlani);
-            onecikanBolumu.Controls.Add(BolumBasligi("Öne Çıkan Araçlar"));
-            _kaydirma.Controls.Add(Bolum(onecikanBolumu, 290));
+            // Öne çıkan araçlar: 4 kart yan yana (dar pencerede 2 + 2)
+            _onecikanAlani = new KartIzgarasi(enAzGenislik: 205, satirYuksekligi: 220, aralik: 14, enCokSutun: 4);
+            _kaydirma.Controls.Add(Bolum(_onecikanAlani, BolumBasligi("Öne Çıkan Araçlar")));
 
             // Yaklaşan rezervasyon (ya da "İlk aracını kirala" kartı)
             _yaklasanAlani = new Panel { Dock = DockStyle.Fill };
-            _kaydirma.Controls.Add(Bolum(_yaklasanAlani, 280));
+            _kaydirma.Controls.Add(Bolum(_yaklasanAlani, 310));
         }
 
         private static LabelControl BolumBasligi(string metin)
@@ -76,10 +64,9 @@ namespace RentACar.UI
                 .ToList();
             for (int i = 0; i < secilenler.Count; i++)
             {
-                var kart = new MiniAracKarti(secilenler[i]) { Dock = DockStyle.Fill };
-                kart.Margin = new Padding(0, 0, i < 3 ? 14 : 0, 0);
+                var kart = new MiniAracKarti(secilenler[i]);
                 kart.Tiklandi += id => AracDetayiIstendi?.Invoke(id);
-                _onecikanAlani.Controls.Add(Olcek.Buyut(kart), i, 0);
+                _onecikanAlani.Controls.Add(Olcek.Buyut(kart));
             }
 
             // ---- Yaklaşan rezervasyon
@@ -114,7 +101,7 @@ namespace RentACar.UI
             ad.Appearance.BackColor = Color.Transparent;
             ad.Text = $"{k.Arac.Marka} {k.Arac.Model}";
 
-            var bilgi = new LabelControl { Location = new Point(36, 124), Size = new Size(640, 110), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true };
+            var bilgi = new LabelControl { Location = new Point(36, 124), Size = new Size(640, 98), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true };
             bilgi.Appearance.BackColor = Color.Transparent;
             bilgi.Appearance.TextOptions.VAlignment = VertAlignment.Top;
             bilgi.Text =

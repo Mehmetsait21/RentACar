@@ -90,7 +90,7 @@ namespace RentACar.UI
                 sonKutu.Controls.Add(liste);
                 _kaydirma.Controls.Add(Bolum(sonKutu, 420));
                 _kaydirma.Controls.Add(Bolum(_grafikler.Olustur(), 360));
-                _kaydirma.Controls.Add(Bolum(KartlariOlustur(), 112));
+                _kaydirma.Controls.Add(Bolum(KartlariOlustur()));
             }
             _kaydirma.Controls.Add(Bolum(HeroOlustur(), 340));
             Controls.Add(_kaydirma);
@@ -109,13 +109,8 @@ namespace RentACar.UI
         public void SayfaGosterildi() => Yenile();
 
         // Bir bölümü kenar boşluklarıyla sarar (Dock=Top: yüksekliği sabit, genişliği sayfa kadar)
-        private int _toplamYukseklik;
-
         private Panel Bolum(Control icerik, int yukseklik)
         {
-            // Dock=Top bölümler kaydırma alanına otomatik sayılmaz; toplam yükseklik elle bildirilir
-            _toplamYukseklik += yukseklik;
-            _kaydirma.AutoScrollMinSize = new Size(0, _toplamYukseklik);
             var kap = new Panel
             {
                 Dock = DockStyle.Top,
@@ -125,8 +120,23 @@ namespace RentACar.UI
             };
             icerik.Dock = DockStyle.Fill;
             kap.Controls.Add(icerik);
+            kap.SizeChanged += (s, e) => KaydirmaBoyunuYaz();
             return kap;
         }
+
+        // Kart ızgarası olan bölüm: kartlar alt satıra inince bölüm de uzar
+        private Panel Bolum(KartIzgarasi izgara, Control? baslik = null)
+        {
+            Panel kap = Bolum((Control)izgara, 100);
+            izgara.Dock = DockStyle.Top;
+            if (baslik != null) kap.Controls.Add(baslik);
+            izgara.SizeChanged += (s, e) => kap.Height = izgara.Height + (baslik?.Height ?? 0) + kap.Padding.Vertical;
+            return kap;
+        }
+
+        // Dock=Top bölümler kaydırma alanına otomatik sayılmaz; toplam yükseklik elle bildirilir
+        private void KaydirmaBoyunuYaz() =>
+            _kaydirma.AutoScrollMinSize = new Size(0, _kaydirma.Controls.OfType<Panel>().Sum(p => p.Height));
 
         // ---------------------------------------------------------------- Hero
 
@@ -156,6 +166,8 @@ namespace RentACar.UI
             yazilar.Controls.Add(_tarih);
             yazilar.Controls.Add(_selamlama);
             yazilar.Controls.Add(bosluk);
+            // Dar pencerede uzun adlar kesilmesin diye selamlama yazısı küçülür
+            yazilar.Resize += (s, e) => _selamlama.Appearance.Font = Tema.Baslik(yazilar.Width < Olcek.Px(560) ? 24F : 34F);
 
             // Fill olan önce, kenara yaslanan sonra eklenir
             _hero.Controls.Add(yazilar);
@@ -305,7 +317,7 @@ namespace RentACar.UI
         // ---------------------------------------------------------------- İstatistik kartları
 
         // 4 kart eşit genişlikte yan yana dizilir; kartlara tıklayınca ilgili sayfa açılır
-        private Control KartlariOlustur()
+        private KartIzgarasi KartlariOlustur()
         {
             _musaitKart = new IstatistikKarti("Müsait Araç", "svgimages/icon%20builder/actions_checkcircled.svg", Tema.Basarili);
             _kiradaKart = new IstatistikKarti("Kirada", Simgeler.Kirala, Tema.Uyari);
@@ -317,17 +329,9 @@ namespace RentACar.UI
             _aktifKart.Tiklandi += (s, e) => SayfaIstendi?.Invoke(HedefSayfa.Kiralamalar);
             _tahsilatKart.Tiklandi += (s, e) => SayfaIstendi?.Invoke(HedefSayfa.Kiralamalar);
 
-            var kartlar = new[] { _musaitKart, _kiradaKart, _aktifKart, _tahsilatKart };
-            var satir = new TableLayoutPanel { ColumnCount = kartlar.Length, RowCount = 1, BackColor = Color.Transparent };
-            satir.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            for (int i = 0; i < kartlar.Length; i++)
-            {
-                satir.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / kartlar.Length));
-                kartlar[i].Dock = DockStyle.Fill;
-                kartlar[i].Margin = new Padding(i == 0 ? 0 : 8, 0, i == kartlar.Length - 1 ? 0 : 8, 0);   // kartlar arası boşluk
-                satir.Controls.Add(kartlar[i], i, 0);
-            }
-            return satir;
+            var izgara = new KartIzgarasi(enAzGenislik: 205, satirYuksekligi: 92, aralik: 14, enCokSutun: 4) { BackColor = Color.Transparent };
+            izgara.Controls.AddRange(new Control[] { _musaitKart, _kiradaKart, _aktifKart, _tahsilatKart });
+            return izgara;
         }
 
         // ---------------------------------------------------------------- Veri

@@ -34,13 +34,13 @@ namespace RentACar.UI
         private Control FiltreCubuguOlustur()
         {
             // İki satır: üstte arama + Kart/Liste + Yeni Araç, altta kategori düğmeleri + açılır listeler.
-            // Her satır ayrı panel olduğu için hiçbir şey dar pencerede kesilmez.
-            var cubuk = new Panel { Dock = DockStyle.Top, Height = 104, Padding = new Padding(14, 8, 14, 6) };
+            // Pencere daralınca alt satır ikiye bölünür (IkiYanliSatir); hiçbir düğme kesilmez.
+            var cubuk = new Panel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(14, 8, 14, 6) };
 
             // ---- Üst satır
             var ust = new Panel { Dock = DockStyle.Top, Height = 44 };
 
-            _aramaEdit = new TextEdit { Dock = DockStyle.Fill };
+            _aramaEdit = new TextEdit { Dock = DockStyle.Fill, MaximumSize = new Size(800, 0) };   // geniş ekranda aşırı uzamasın
             _aramaEdit.Properties.NullValuePrompt = "Marka, model, plaka veya kategori ara...";
             _aramaEdit.Properties.NullValuePromptShowForEmptyValue = true;
             _aramaEdit.Properties.ShowNullValuePromptWhenFocused = true;
@@ -76,9 +76,7 @@ namespace RentACar.UI
             ust.Controls.Add(ustSag);
 
             // ---- Alt satır
-            var alt = new Panel { Dock = DockStyle.Top, Height = 44 };
-
-            _kategoriDugmeleri = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 4, 0, 0) };
+            _kategoriDugmeleri = new FlowLayoutPanel { Padding = new Padding(0, 4, 0, 4) };
 
             _vitesFiltre = FiltreKutusu(140, "Tüm Vitesler", "Manuel", "Otomatik");
             _yakitFiltre = FiltreKutusu(140, new[] { "Tüm Yakıtlar" }.Concat(Enum.GetValues<YakitTipi>().Select(EnumYardimci.Metin)).ToArray());
@@ -86,15 +84,14 @@ namespace RentACar.UI
 
             var altSag = new FlowLayoutPanel
             {
-                Dock = DockStyle.Right, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(0, 44),   // kutular yazı tipiyle büyür, alttan kesilmesin
                 WrapContents = false, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 4, 0, 0)
             };
             altSag.Controls.Add(_vitesFiltre);
             altSag.Controls.Add(_yakitFiltre);
             altSag.Controls.Add(_siralamaFiltre);
 
-            alt.Controls.Add(_kategoriDugmeleri);
-            alt.Controls.Add(altSag);
+            var alt = new IkiYanliSatir(_kategoriDugmeleri, altSag);
 
             // Top olanlar ters sırayla dizilir: alt satır önce eklenir
             cubuk.Controls.Add(alt);

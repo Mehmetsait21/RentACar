@@ -214,26 +214,38 @@ namespace RentACar.UI
             g.DrawPath(kenar, yol);
 
             // Simge: solda, yuvarlak ve hafif renkli bir zeminde
-            int daire = Olcek.Px(56);
-            var daireAlan = new Rectangle(Olcek.Px(18), (Height - daire) / 2, daire, daire);
+            bool dar = Width < Olcek.Px(260);   // dar kartta daire küçülür, yazıya yer kalır
+            int daire = Olcek.Px(dar ? 42 : 56), kenarBosluk = Olcek.Px(dar ? 12 : 18), simge = Olcek.Px(dar ? 26 : 34);
+            var daireAlan = new Rectangle(kenarBosluk, (Height - daire) / 2, daire, daire);
             using (var zemin = new SolidBrush(Color.FromArgb(40, _vurgu)))
                 g.FillEllipse(zemin, daireAlan);
             if (_simge != null)
-                g.DrawImage(_simge, daireAlan.X + (daire - _simge.Width) / 2, daireAlan.Y + (daire - _simge.Height) / 2);
+                g.DrawImage(_simge, daireAlan.X + (daire - simge) / 2, daireAlan.Y + (daire - simge) / 2, simge, simge);
 
             // Büyük rakam ve küçük etiket
-            int x = daireAlan.Right + Olcek.Px(16);
-            using var rakamYazisi = Tema.Baslik(24F);
-            using var etiketYazisi = Tema.Yazi(10F);
+            int x = daireAlan.Right + Olcek.Px(dar ? 10 : 16);
+            float genislik = Width - x - Olcek.Px(6);
+            using var rakamYazisi = SiganYazi(g, _deger, Tema.Baslik(24F), genislik);
+            using var etiketYazisi = SiganYazi(g, _etiket, Tema.Yazi(10F), genislik);
             using var rakamFirca = new SolidBrush(Tema.AcikYazi);
             using var etiketFirca = new SolidBrush(Tema.SolukYazi);
             var bicim = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
             float rakamYuksek = g.MeasureString(_deger, rakamYazisi).Height;
             float etiketYuksek = g.MeasureString(_etiket, etiketYazisi).Height;
             float ust = (Height - rakamYuksek - etiketYuksek + 4) / 2;
-            float genislik = Width - x - Olcek.Px(6);
             g.DrawString(_deger, rakamYazisi, rakamFirca, new RectangleF(x, ust, genislik, rakamYuksek), bicim);
             g.DrawString(_etiket, etiketYazisi, etiketFirca, new RectangleF(x, ust + rakamYuksek - 4, genislik, etiketYuksek), bicim);
+        }
+
+        // Yazı kart genişliğine sığmıyorsa puntosu sığacak kadar küçültülür (en az 7,5 punto)
+        private static Font SiganYazi(Graphics g, string metin, Font yazi, float genislik)
+        {
+            float gereken = g.MeasureString(metin, yazi).Width;
+            if (gereken <= genislik) return yazi;
+            float punto = Math.Max(7.5F, yazi.SizeInPoints * genislik / gereken * 0.98F);
+            var kucuk = new Font(yazi.FontFamily, punto, yazi.Style, GraphicsUnit.Point);
+            yazi.Dispose();
+            return kucuk;
         }
 
         protected override void Dispose(bool disposing)

@@ -200,7 +200,7 @@ namespace RentACar.UI
 
         private Panel BasariOlustur()
         {
-            var panel = new Panel { Padding = new Padding(24) };
+            var panel = new Panel { Padding = new Padding(24), AutoScroll = true };
 
             var icon = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 130 };
             if (Simgeler.Al(Simgeler.Baslat) is { } svg)

@@ -78,13 +78,13 @@ namespace RentACar.UI
             }
         }
 
-        // Pencereye göre 1-3 sütun; kartlar genişliği eşit paylaşır
+        // Pencereye göre 1-5 sütun; kartlar genişliği eşit paylaşır
         private void GenisliklerAyarla()
         {
             int kullanilabilir = _kartlar.ClientSize.Width - _kartlar.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth;
             if (kullanilabilir < 300) return;
             int bosluk = Olcek.Px(18);
-            int sutun = Math.Clamp((kullanilabilir + bosluk) / (Olcek.Px(420) + bosluk), 1, 3);
+            int sutun = Math.Clamp((kullanilabilir + bosluk) / (Olcek.Px(390) + bosluk), 1, 5);
             // Her kartın sağında 18 px boşluk (Margin) olduğundan o kadar düşülür
             int genislik = kullanilabilir / sutun - bosluk;
             foreach (Control kart in _kartlar.Controls)

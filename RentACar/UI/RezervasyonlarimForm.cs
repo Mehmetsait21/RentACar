@@ -241,7 +241,7 @@ namespace RentACar.UI
         {
             int kullanilabilir = Olcek.Mantiksal(_grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) - 48;   // 96 DPI ölçüsü
             if (kullanilabilir < 300) return;
-            int sutun = kullanilabilir >= 1500 ? 2 : 1;
+            int sutun = kullanilabilir >= 1820 ? 2 : 1;
             int genislik = (kullanilabilir - Bosluk * (sutun - 1)) / sutun;
             if (genislik == _kartGenisligi) return;
             _kartGenisligi = genislik;

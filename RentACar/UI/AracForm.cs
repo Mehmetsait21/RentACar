@@ -160,7 +160,7 @@ namespace RentACar.UI
 
         private int _kartGenisligi;
 
-        // Kullanılabilir genişliğe göre 3-5 sütun seçilir; kartlar bu genişliği eşit paylaşır, sağda boşluk kalmaz
+        // Kullanılabilir genişliğe göre 1-6 sütun seçilir; kartlar bu genişliği eşit paylaşır, sağda boşluk kalmaz
         private void KartGenisliginiAyarla()
         {
             int bosluk = AracKartiSablonu.Bosluk;
@@ -168,7 +168,7 @@ namespace RentACar.UI
             int kullanilabilir = Olcek.Mantiksal(_grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) - 2 * bosluk;
             if (kullanilabilir <= 0) return;
 
-            int sutun = Math.Clamp((kullanilabilir + bosluk) / (AracKartiSablonu.EnAzGenislik + bosluk), 3, 5);
+            int sutun = Math.Clamp((kullanilabilir + bosluk) / (AracKartiSablonu.EnAzGenislik + bosluk), 1, 6);
             int genislik = (kullanilabilir - bosluk * (sutun - 1)) / sutun;
             if (genislik == _kartGenisligi) return;
 

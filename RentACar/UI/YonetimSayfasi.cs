@@ -109,6 +109,22 @@ namespace RentACar.UI
             Controls.Add(KartlariKur());
             Controls.Add(BaslikCubugu(baslik));
             Olcek.Uygula(this);
+            Resize += (s, e) => DetayiYerlestir();
+        }
+
+        // Geniş pencerede detay sağa yaslanır ve liste daralır; dar pencerede listenin üzerine açılır panel olur
+        private void DetayiYerlestir()
+        {
+            bool acilir = ClientSize.Width < Olcek.Px(1100);
+            int genislik = Math.Clamp(ClientSize.Width / 3, Olcek.Px(360), Olcek.Px(430));
+            Detay.Dock = acilir ? DockStyle.None : DockStyle.Right;
+            Controls.SetChildIndex(Detay, acilir ? 0 : 1);
+            if (acilir)
+            {
+                int ust = _grid.Parent!.Top;
+                Detay.SetBounds(ClientSize.Width - genislik, ust, genislik, ClientSize.Height - ust);
+            }
+            else Detay.Width = genislik;
         }
 
         private Control BaslikCubugu(string baslik)
@@ -148,18 +164,10 @@ namespace RentACar.UI
 
         private Control KartlariKur()
         {
-            var tablo = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top, Height = 106, RowCount = 1, ColumnCount = OzetKartlari.Count, Padding = new Padding(Kenar - 6, 4, Kenar - 6, 8)
-            };
-            tablo.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            var tablo = new KartIzgarasi(enAzGenislik: 205, satirYuksekligi: 92, aralik: 12, enCokSutun: 4) { Padding = new Padding(Kenar, 4, Kenar, 8) };
             foreach (OzetKarti tanim in OzetKartlari)
             {
-                tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / OzetKartlari.Count));
-                var kart = new IstatistikKarti(tanim.Etiket, tanim.Simge, tanim.Renk)
-                {
-                    Dock = DockStyle.Fill, Margin = new Padding(6, 0, 6, 0), Tiklanabilir = false
-                };
+                var kart = new IstatistikKarti(tanim.Etiket, tanim.Simge, tanim.Renk) { Tiklanabilir = false };
                 tablo.Controls.Add(kart);
                 _kartlar.Add((kart, tanim));
             }
@@ -169,25 +177,25 @@ namespace RentACar.UI
         // Üst satırda arama, alt satırda sayılı filtre düğmeleri (Araçlar sayfasındaki düzen)
         private Control AracCubugu()
         {
-            var cubuk = new Panel { Dock = DockStyle.Top, Height = 92, Padding = new Padding(Kenar, 4, Kenar, 4) };
+            var cubuk = new Panel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(Kenar, 4, Kenar, 4) };
 
-            _arama = new TextEdit { Dock = DockStyle.Top };
+            _arama = new TextEdit { Dock = DockStyle.Top, MaximumSize = new Size(800, 0) };   // geniş ekranda aşırı uzamasın
             _arama.Properties.NullValuePrompt = AramaIpucu;
             _arama.Properties.NullValuePromptShowForEmptyValue = true;
             _arama.Properties.ShowNullValuePromptWhenFocused = true;
             _arama.Properties.Appearance.Font = Tema.Yazi(10.5F);
             _arama.EditValueChanged += (s, e) => Suz();
 
-            var dugmeler = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40, WrapContents = false, Padding = new Padding(0, 3, 0, 0) };
+            var dugmeler = new FlowLayoutPanel { Padding = new Padding(0, 8, 0, 0) };
             foreach (Filtre f in Filtreler)
             {
-                var dugme = new SimpleButton { Height = 34, Margin = new Padding(0, 0, 6, 0) };
+                var dugme = new SimpleButton { Height = 34, Margin = new Padding(0, 0, 6, 4) };
                 dugme.Click += (s, e) => { _seciliFiltre = f; Suz(); };
                 dugmeler.Controls.Add(dugme);
                 _filtreDugmeleri.Add((dugme, f));
             }
 
-            cubuk.Controls.Add(dugmeler);
+            cubuk.Controls.Add(new IkiYanliSatir(dugmeler));   // dar pencerede düğmeler alt satıra geçer
             cubuk.Controls.Add(_arama);
             return cubuk;
         }
@@ -294,7 +302,7 @@ namespace RentACar.UI
             {
                 if (!DetayiDoldur(satir)) return;
                 _seciliId = IdAl(satir);
-                Detay.Width = Math.Clamp(ClientSize.Width / 3, Olcek.Px(340), Olcek.Px(430));
+                DetayiYerlestir();
                 Detay.Goster();
                 _liste.RefreshData();   // seçili satırın altın çerçevesi yenilensin
             }

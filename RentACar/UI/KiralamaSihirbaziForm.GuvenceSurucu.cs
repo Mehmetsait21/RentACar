@@ -39,7 +39,8 @@ namespace RentACar.UI
 
             foreach (GuvencePaketi p in paketler)
             {
-                var kart = new SecimKarti { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 14, 0) };
+                // Boyut, etiketler eklenmeden verilir: sağa yaslanan yazılar kart genişliğiyle birlikte uzar
+                var kart = new SecimKarti { Size = new Size(276, 440), Dock = DockStyle.Fill, Margin = new Padding(0, 0, 14, 0) };
 
                 LabelControl Etiket(string metin, int y, Font font, Color renk, int yukseklik)
                 {
@@ -77,7 +78,7 @@ namespace RentACar.UI
 
                 if (p.Ad.Contains("Standart", StringComparison.OrdinalIgnoreCase))
                 {
-                    var onerilen = new Rozet { Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(150, 20) };
+                    var onerilen = new Rozet { Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(180, 60) };   // ücret satırının sağında: dar kartta paket adının üstüne binmez
                     onerilen.Ayarla("Önerilen", Tema.Altin, Tema.AltinUstuYazi);
                     kart.Controls.Add(onerilen);
                     onerilen.BringToFront();
@@ -91,7 +92,7 @@ namespace RentACar.UI
 
             var muafiyetNotu = new LabelControl
             {
-                Location = new Point(24, 544), Size = new Size(1000, 46), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true,
+                Location = new Point(24, 544), Size = new Size(1000, 56), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 Text = "<b>Muafiyet nedir?</b> Kaza ya da hasar durumunda sizin ödemeniz gereken en yüksek tutardır; gerisini sigorta karşılar. " +
                        Soluk("Lüks kategoride güvence ücreti ve muafiyet tutarı iki katıdır.")
@@ -106,17 +107,17 @@ namespace RentACar.UI
             var ekAkis = new FlowLayoutPanel { Location = new Point(24, 640), Size = new Size(1000, 124), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             foreach (EkHizmet h in _guvenceServisi.EkHizmetleriListele())
             {
-                var kart = new SecimKarti { Size = new Size(240, 116), Margin = new Padding(0, 0, 14, 0) };
+                var kart = new SecimKarti { Size = new Size(240, 116), Margin = new Padding(0, 0, 14, 12) };
                 LabelControl Etiket(string metin, int y, Font font, Color renk, int yukseklik)
                 {
-                    var l = new LabelControl { Text = metin, Location = new Point(14, y), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(212, yukseklik), AllowHtmlString = true };
+                    var l = new LabelControl { Text = metin, Location = new Point(14, y), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(212, yukseklik), AllowHtmlString = true, Anchor = SolSag };
                     l.Appearance.Font = font; l.Appearance.ForeColor = renk; l.Appearance.BackColor = Color.Transparent;
                     return l;
                 }
                 kart.Controls.Add(Etiket(h.Ad, 12, Tema.Baslik(11.5F), Tema.AcikYazi, 24));
                 kart.Controls.Add(Etiket(h.Aciklama, 38, Tema.Yazi(9F), Tema.SolukYazi, 36));
                 kart.Controls.Add(Etiket($"{Para(h.GunlukUcret)} / gün", 82, Tema.Baslik(10.5F), Tema.Altin, 24));
-                var durum = new Rozet { Location = new Point(160, 82) };
+                var durum = new Rozet { Location = new Point(160, 82), Anchor = AnchorStyles.Top | AnchorStyles.Right };
                 durum.Ayarla("Ekle", Color.FromArgb(70, 70, 76), Tema.AcikYazi);
                 kart.Controls.Add(durum);
                 durum.BringToFront();
@@ -136,8 +137,11 @@ namespace RentACar.UI
             // Genişlik pencereyle birlikte uzar (Anchor, kaydırmalı panelde güvenilir olmadığı için elle)
             panel.Resize += (s, e) =>
             {
-                int w = Math.Max(600, panel.ClientSize.Width - 48);
+                int w = Math.Max(Olcek.Px(560), panel.ClientSize.Width - Olcek.Px(48));
                 tablo.Width = w; muafiyetNotu.Width = w; ekAkis.Width = w;
+                if (IsHandleCreated) KartlariSutunlaraYay(ekAkis, 200);   // kurulum sırasındaki ilk boyutlarda değil, ekrandayken
+                ekAkis.Height = ekAkis.GetPreferredSize(new Size(w, 0)).Height;   // kartlar alt satıra inerse alan da uzar
+                panel.AutoScrollMinSize = new Size(0, ekAkis.Bottom - panel.AutoScrollPosition.Y + Olcek.Px(16));
             };
             return panel;
         }

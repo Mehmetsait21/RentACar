@@ -81,7 +81,7 @@ namespace RentACar.UI
   <div class='saat'>${CalismaSaatleri}</div>
   <div class='tel'>${Telefon}</div>
 </div>";
-            _liste.TileHtmlTemplate.Styles = ListeStili();
+            _liste.TileHtmlTemplate.Styles = ListeStili(ListeGenisligi - 40);
             _liste.OptionsHtmlTemplate.ItemAutoHeight = false;
             _liste.ItemCustomize += (s, e) =>
             {
@@ -96,16 +96,28 @@ namespace RentACar.UI
             _grid.MainView = _liste;
 
             var sol = new Panel { Dock = DockStyle.Left, Width = ListeGenisligi, Padding = new Padding(24, 0, 0, 12) };
+            // Liste pencerenin %40'ı kadardır (sınırlar içinde); kart genişliği de ona uyar
+            Resize += (s, e) => sol.Width = Math.Clamp(ClientSize.Width * 2 / 5, Olcek.Px(350), Olcek.Px(600));
+            _grid.SizeChanged += (s, e) =>
+            {
+                int w = Olcek.Mantiksal(_grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth);
+                if (w < 200 || w == _liste.OptionsTiles.ItemSize.Width) return;
+                _liste.OptionsTiles.ItemSize = new Size(w, 150);
+                _liste.TileHtmlTemplate.Styles = ListeStili(w);
+            };
             sol.Controls.Add(_grid);
             sol.Controls.Add(aramaKap);
 
             // ---- Sağ: detay kartı
             var sag = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24, 50, 24, 24) };
+            // Çok geniş ekranda detay kartı en fazla 900 px olur; satırlar aşırı uzamaz
+            sag.Resize += (s, e) => sag.Padding = new Padding(sag.Padding.Left, sag.Padding.Top,
+                Math.Max(Olcek.Px(24), sag.Width - sag.Padding.Left - Olcek.Px(900)), sag.Padding.Bottom);
             var kartPanel = new PanelControl { Dock = DockStyle.Fill, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder };
             kartPanel.Appearance.BackColor = Color.FromArgb(38, 38, 42);
             kartPanel.Appearance.Options.UseBackColor = true;
 
-            _detayIcerik = new Panel { Dock = DockStyle.Fill, Padding = new Padding(32, 28, 32, 24), BackColor = Color.FromArgb(38, 38, 42) };
+            _detayIcerik = new Panel { Dock = DockStyle.Fill, Padding = new Padding(32, 28, 32, 24), AutoScroll = true, BackColor = Color.FromArgb(38, 38, 42) };
             _detayAd = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 48 };
             _detayAd.Appearance.Font = Tema.Baslik(22F);
             _detayAd.Appearance.TextOptions.VAlignment = VertAlignment.Center;
@@ -121,14 +133,14 @@ namespace RentACar.UI
 
             _adresKopyala = FormYardimci.Dugme("Adresi Kopyala", Simgeler.Sube, () => Kopyala(_secili?.Adres, "Adres"));
             _telefonKopyala = FormYardimci.Dugme("Telefonu Kopyala", Simgeler.Kullanici, () => Kopyala(_secili?.Telefon, "Telefon"));
-            var dugmeler = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48, BackColor = Color.FromArgb(38, 38, 42) };
+            var dugmeler = new FlowLayoutPanel { BackColor = Color.FromArgb(38, 38, 42) };
             _adresKopyala.Size = new Size(170, 40);
             _telefonKopyala.Size = new Size(190, 40);
             dugmeler.Controls.Add(_adresKopyala);
             dugmeler.Controls.Add(_telefonKopyala);
 
             // Top olanlar ters sırayla dizilir: en altta görünecek önce eklenir
-            _detayIcerik.Controls.Add(dugmeler);
+            _detayIcerik.Controls.Add(new IkiYanliSatir(dugmeler));   // sığmazsa ikinci düğme alt satıra iner
             _detayIcerik.Controls.Add(_detayBilgi);
             _detayIcerik.Controls.Add(turKap);
             _detayIcerik.Controls.Add(_detayAd);
@@ -149,8 +161,8 @@ namespace RentACar.UI
             Controls.Add(baslik);
         }
 
-        private static string ListeStili() => @"
-.kart { width: " + (ListeGenisligi - 44) + @"px; height: 146px; border-radius: 12px; background-color: #26262a; border: 2px solid #3c3c42; padding: 12px 16px; }
+        private static string ListeStili(int genislik) => @"
+.kart { width: " + (genislik - 4) + @"px; height: 146px; border-radius: 12px; background-color: #26262a; border: 2px solid #3c3c42; padding: 12px 16px; }
 .kart.secili { border: 2px solid #c9a45c; background-color: #2e2c28; }
 .ad { font-size: 12pt; font-weight: bold; color: #ffffff; }
 .tur { margin-top: 4px; padding: 2px 10px; border-radius: 10px; background-color: #3a3a40; color: #dddddd; font-size: 8.5pt; font-weight: bold; }

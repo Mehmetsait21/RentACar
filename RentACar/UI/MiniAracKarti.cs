@@ -31,6 +31,14 @@ namespace RentACar.UI
             fiyat.Text = arac.GunlukUcret.ToString("N0", new System.Globalization.CultureInfo("tr-TR")) + " ₺ / gün";
             ad.Location = new Point(14, 0);
             fiyat.Location = new Point(14, 0);
+            // Uzun adlar dar kartta kesilmesin: sığmazsa punto küçülür
+            var adYazisi = ad.Appearance.Font;
+            Resize += (s, e) =>
+            {
+                int gereken = TextRenderer.MeasureText(ad.Text, adYazisi).Width + Olcek.Px(8);
+                float oran = Math.Min(1F, Math.Max(1, Width - Olcek.Px(28)) / (float)gereken);
+                ad.Appearance.Font = Tema.Baslik(Math.Max(9F, 13F * oran));
+            };
 
             // Alt yazılar kartın altına hizalanır
             Resize += (s, e) =>

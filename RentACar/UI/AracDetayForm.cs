@@ -84,6 +84,7 @@ namespace RentACar.UI
             var ozellikler = new TableLayoutPanel { Size = new Size(ic, 150), ColumnCount = 2, RowCount = 3 };
             ozellikler.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             ozellikler.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            for (int i = 0; i < 3; i++) ozellikler.RowStyles.Add(new RowStyle(SizeType.Percent, 100f / 3));   // satırlar eşit: yazılar kesilmez
             var ogeler = new[]
             {
                 ("Yakıt", EnumYardimci.Metin(_arac.YakitTipi)), ("Vites", EnumYardimci.Metin(_arac.VitesTipi)),
@@ -149,6 +150,20 @@ namespace RentACar.UI
             Controls.Add(fotoKap);
             Controls.Add(bilgi);
             Controls.Add(ust);
+
+            // Dar pencerede fotoğraf üste geçer, bilgiler altına iner ve kaydırılır
+            bool darDuzen = false;
+            Resize += (s, e) =>
+            {
+                bool dar = ClientSize.Width < Olcek.Px(880);
+                if (dar) fotoKap.Height = Math.Min(Olcek.Px(300), ClientSize.Height * 2 / 5);
+                if (dar == darDuzen) return;
+                darDuzen = dar;
+                fotoKap.Dock = dar ? DockStyle.Top : DockStyle.Fill;
+                bilgi.Dock = dar ? DockStyle.Fill : DockStyle.Right;
+                if (!dar) bilgi.Width = Olcek.Px(500);
+                Controls.SetChildIndex(dar ? bilgi : fotoKap, 0);   // kalan alanı dolduran en önde olmalı
+            };
         }
 
         private static DateEdit TarihEditoru(DateTime deger)

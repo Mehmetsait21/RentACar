@@ -95,6 +95,13 @@ namespace RentACar.UI
             _devamDugme.Width = 230;
             FormYardimci.DugmeyiOneCikar(_devamDugme);
             _altPanel = new Panel { Dock = DockStyle.Bottom, Height = 64, Padding = new Padding(24, 10, 24, 12) };
+            // Dar pencerede sağdaki özet gizlenir; bu düğme onu açılır panel olarak gösterir
+            _ozetDugme = FormYardimci.Dugme("Özet", Simgeler.Kiralama, () => OzetiAcKapat(!_ozetPaneli.Visible));
+            _ozetDugme.Dock = DockStyle.Right;
+            _ozetDugme.Width = 220;
+            _ozetDugme.Visible = false;
+            _altPanel.Controls.Add(_ozetDugme);
+            _altPanel.Controls.Add(new Panel { Dock = DockStyle.Right, Width = 10 });
             _altPanel.Controls.Add(_devamDugme);
             _altPanel.Controls.Add(_geriDugme);
 
@@ -119,8 +126,39 @@ namespace RentACar.UI
 
             // Form: önce Fill, sonra kenarlar (WinForms yerleşim sırası)
             Controls.Add(orta);
-            Controls.Add(OzetPaneliOlustur());
+            _ozetPaneli = OzetPaneliOlustur();
+            Controls.Add(_ozetPaneli);
             Controls.Add(_cubuk);
+            Resize += (s, e) => OzetiYerlestir();
+        }
+
+        private Panel _ozetPaneli = null!;
+        private SimpleButton _ozetDugme = null!;
+        private bool _ozetAcilir;
+
+        // Geniş pencerede özet sağda sabit durur; darda adımlara yer açmak için açılır panele dönüşür
+        private void OzetiYerlestir()
+        {
+            bool acilir = ClientSize.Width < Olcek.Px(1150);
+            if (acilir != _ozetAcilir)
+            {
+                _ozetAcilir = acilir;
+                _ozetDugme.Visible = acilir;
+                _ozetPaneli.Name = acilir ? "acilirPanel" : "";
+                _ozetPaneli.Dock = acilir ? DockStyle.None : DockStyle.Right;
+                _ozetPaneli.BackColor = acilir ? Tema.PanelZemin : Color.Empty;
+                _ozetPaneli.Width = Olcek.Px(360);
+                Controls.SetChildIndex(_ozetPaneli, acilir ? 0 : 1);
+                _ozetPaneli.Visible = !acilir;
+            }
+            if (acilir)
+                _ozetPaneli.SetBounds(ClientSize.Width - Olcek.Px(360), _cubuk.Height, Olcek.Px(360), ClientSize.Height - _cubuk.Height - _altPanel.Height);
+            _ozetFoto.Height = Olcek.Px(_ozetPaneli.Height < Olcek.Px(640) ? 120 : 190);   // kısa ekranda satırlara yer kalsın
+        }
+
+        private void OzetiAcKapat(bool ac)
+        {
+            if (_ozetAcilir) _ozetPaneli.Visible = ac;
         }
 
         /// <summary>Adım başlığı: üstte büyük başlık, hemen altında ayrı bir satırda soluk açıklama (ayrı etiketler, bitişik görünmez).</summary>
@@ -144,7 +182,7 @@ namespace RentACar.UI
         private LabelControl _ozetAracAdi = null!, _ozetToplam = null!;
         private Panel _ozetSatirlari = null!;
 
-        private Control OzetPaneliOlustur()
+        private Panel OzetPaneliOlustur()
         {
             var panel = new Panel { Dock = DockStyle.Right, Width = 360, Padding = new Padding(16, 8, 20, 16) };
 
@@ -223,6 +261,7 @@ namespace RentACar.UI
             for (int i = satirlar.Count - 1; i >= 0; i--) _ozetSatirlari.Controls.Add(Olcek.Buyut(satirlar[i]));
             _ozetSatirlari.ResumeLayout(true);
 
+            _ozetDugme.Text = dokum == null ? "Özet" : $"Özet: {Para(dokum.Toplam)}";
             _ozetToplam.Text = dokum == null
                 ? Soluk("Toplam tutar için araç seçin")
                 : $"<size=10>{Soluk("TOPLAM")}</size><br><size=22><b><color={ColorTranslator.ToHtml(Tema.Altin)}>{Para(dokum.Toplam)}</color></b></size>";
@@ -267,6 +306,7 @@ namespace RentACar.UI
         private void AdimaGit(int adim)
         {
             _adim = adim;
+            OzetiAcKapat(false);
             for (int i = 0; i < _adimPaneli.Length; i++)
                 _adimPaneli[i].Visible = i == adim;
 

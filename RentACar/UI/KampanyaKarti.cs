@@ -18,7 +18,7 @@ namespace RentACar.UI
 
         public KampanyaKarti(Kampanya kampanya)
         {
-            Height = Yukseklik;
+            Size = new Size(336, Yukseklik);   // yazıların sağ boşluğu bu genişliğe göre sabitlenir, kart büyüyünce yazı da uzar
             KoseYaricapi = 16;
             SolKaraltma = false;
             AltKaraltma = true;
@@ -37,11 +37,11 @@ namespace RentACar.UI
 
             var baslik = Yazi(Tema.Baslik(17F), Tema.AcikYazi, 150, 32);
             baslik.Text = kampanya.Baslik;
-            var ozet = Yazi(Tema.Yazi(12F), Color.FromArgb(235, 235, 240), 180, 58);
+            var ozet = Yazi(Tema.Yazi(12F), Color.FromArgb(235, 235, 240), 180, 66);
             ozet.Text = kampanya.Ozet;
             ozet.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
             ozet.Appearance.TextOptions.VAlignment = VertAlignment.Top;
-            var gecerlilik = Yazi(Tema.Yazi(9.5F), Color.FromArgb(190, 190, 196), 240, 22);
+            var gecerlilik = Yazi(Tema.Yazi(9.5F), Color.FromArgb(190, 190, 196), 247, 22);
             gecerlilik.Text = "Geçerlilik: " + kampanya.Gecerlilik;
 
             var parcalar = new List<Control> { tur, oran, baslik, ozet, gecerlilik };
@@ -68,6 +68,7 @@ namespace RentACar.UI
                 FormYardimci.DugmeyiOneCikar(_kopyala);
                 _kopyala.Location = new Point(Width - _kopyala.Width - 16, Yukseklik - 48);
                 _kopyala.Click += (s, e) => KoduKopyala(kampanya.Kod);
+                Resize += (s, e) => kod.Width = Math.Max(0, _kopyala.Left - kod.Left - Olcek.Px(8));   // kod yazısı düğmenin altına girmez
                 parcalar.Add(kod);
                 parcalar.Add(_kopyala);
             }
