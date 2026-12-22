@@ -8,7 +8,6 @@ Dosya yoksa sitede otomatik olarak SVG araç simgesi gösterilir.
 
 | Dosya | Gösterilen araç (veritabanı) | Fotoğrafçı | Kaynak sayfa |
 |---|---|---|---|
-| `araclar/34-ABC-101.jpg` | Fiat Egea (benzer beyaz sedan) | Malen Almonacid Trossi | <https://www.pexels.com/photo/white-car-on-the-roadside-9544521/> |
 | `araclar/34-DEF-202.jpg` | Renault Clio | Mike Bird | <https://www.pexels.com/photo/renault-clio-on-road-8886307/> |
 | `araclar/23-GHI-303.jpg` | Toyota Corolla | Asim Raza Khan | <https://www.pexels.com/photo/sleek-black-toyota-corolla-in-tropical-setting-39353558/> |
 | `araclar/23-JKL-404.jpg` | Volkswagen Passat | Kadir Akman | <https://www.pexels.com/photo/front-view-of-a-white-2015-volkswagen-passat-11490480/> |
@@ -22,7 +21,7 @@ Dosyalar Pexels CDN'inden yeniden boyutlandırılmış (genişlik 1600 px, hero 
 
 ## Filo genişletmesi (24 araç) — yeni fotoğraflar
 
-Aşağıdaki 16 fotoğraf da [Pexels](https://www.pexels.com) üzerinden, Pexels lisansı kapsamında alınmıştır. Pexels'te her model için birebir uygun, temiz arka planlı bir fotoğraf bulunamadığı durumlarda **en yakın benzer araç** kullanılmıştır (kartlarda "veya benzeri" yazar). Fotoğrafçı adı sayfada doğrulandıysa yazılmıştır; "—" olanlar için ad, kaynak sayfada görülebilir.
+Aşağıdaki fotoğraflar da [Pexels](https://www.pexels.com) üzerinden, Pexels lisansı kapsamında alınmıştır. Pexels'te her model için birebir uygun, temiz arka planlı bir fotoğraf bulunamadığı durumlarda **en yakın benzer araç** kullanılmıştır (kartlarda "veya benzeri" yazar). Fotoğrafçı adı sayfada doğrulandıysa yazılmıştır; "—" olanlar için ad, kaynak sayfada görülebilir.
 
 | Dosya | Veritabanındaki araç | Fotoğrafta görünen | Fotoğrafçı | Kaynak sayfa |
 |---|---|---|---|---|
@@ -30,20 +29,35 @@ Aşağıdaki 16 fotoğraf da [Pexels](https://www.pexels.com) üzerinden, Pexels
 | `araclar/06-LMN-212.jpg` | Dacia Sandero | yeşil hatchback, Opel Corsa (benzer) | Mike Bird | <https://www.pexels.com/photo/green-opel-corsa-18305913/> |
 | `araclar/16-PRS-313.jpg` | Peugeot 208 | Peugeot 208 | Gezer Amorim | <https://www.pexels.com/photo/white-peugeot-208-23156446/> |
 | `araclar/35-BCD-414.jpg` | Opel Corsa | Opel Corsa | Mike Bird | <https://www.pexels.com/photo/red-opel-corsa-18305912/> |
-| `araclar/34-EFG-515.jpg` | Honda Civic | Honda Civic | — | <https://www.pexels.com/photo/a-black-honda-civic-car-6143989/> |
-| `araclar/06-HJK-616.jpg` | Skoda Octavia | Skoda Superb (benzer) | — | <https://www.pexels.com/photo/skoda-on-sea-shore-15194846/> |
 | `araclar/16-LMN-717.jpg` | Ford Focus | Ford Focus | Mike Bird | <https://www.pexels.com/photo/side-view-of-a-silver-ford-focus-27138970/> |
 | `araclar/35-PRS-818.jpg` | Renault Megane | Renault Megane RS | Matúš Burian | <https://www.pexels.com/photo/yellow-car-parked-near-plantation-6747183/> |
-| `araclar/07-ABC-919.jpg` | Peugeot 3008 | Peugeot 3008 (arkadan) | Nuhyil Ahammed | <https://www.pexels.com/photo/rear-of-peugeot-3008-in-traffic-20667627/> |
 | `araclar/34-TUV-120.jpg` | Nissan Qashqai | Nissan Qashqai | Vitali Adutskevich | <https://www.pexels.com/photo/nissan-qashqai-on-the-cobblestone-road-in-minsk-16120530/> |
-| `araclar/06-YZA-221.jpg` | Kia Sportage | Kia Sportage | Mike Bird | <https://www.pexels.com/photo/kia-sportage-27286179/> |
 | `araclar/35-DEF-322.jpg` | Toyota C-HR | beyaz Toyota SUV, Fortuner (benzer) | — | <https://www.pexels.com/photo/toyota-suv-in-front-of-unfinished-building-at-sunset-32340203/> |
-| `araclar/34-GHJ-423.jpg` | Mercedes-Benz E 200 | Mercedes-Benz E Serisi | Muhammet Raşit Kaplan | <https://www.pexels.com/photo/white-mercedes-e-class-17233277/> |
-| `araclar/06-KLM-524.jpg` | Audi A6 | Audi A6 | FBO Media | <https://www.pexels.com/photo/audi-a6-on-parking-lot-in-city-20809168/> |
 | `araclar/07-NPR-625.jpg` | Volvo XC90 | Volvo XC90 | — | <https://www.pexels.com/photo/photo-of-a-white-vehicle-14776587/> |
 | `araclar/35-STU-726.jpg` | BMW X5 | BMW X5 | Jon Gol | <https://www.pexels.com/photo/front-view-of-a-bmw-x5-12532746/> |
 
 **Boyut:** Tüm araç fotoğrafları (eski 8 dahil) merkezden 16:10 oranında kırpılıp 1600×1000 px'e getirilmiştir (Duster ve BMW 520i'de araç görünsün diye kırpma aşağı kaydırılmıştır). Orijinaller Pexels CDN'inden 2400 px genişlikte indirilmiştir.
+
+## Yeni kasa fotoğrafları (Aralık 2026)
+
+Aşağıdaki 7 fotoğraf, modelle ya da kasayla uyuşmayan eskilerinin yerine Pexels'ten (Pexels lisansı) alınmıştır. 1600×1000 px'e kırpılmış, okunan plakalar piksellendirilmiştir. Fotoğrafçı adı kaynak sayfada görülebilir.
+
+| Dosya | Veritabanındaki araç | Fotoğrafta görünen | Kaynak sayfa |
+|---|---|---|---|
+| `araclar/06-HJK-616.jpg` | Skoda Octavia | Skoda Octavia (4. nesil, arkadan) | <https://www.pexels.com/photo/vibrant-green-skoda-octavia-parked-outdoors-29862274/> |
+| `araclar/06-KLM-524.jpg` | Audi A6 | Audi A6 (C8) | <https://www.pexels.com/photo/gray-audi-a6-17217561/> |
+| `araclar/06-YZA-221.jpg` | Kia Sportage | Kia Sportage (5. nesil) | <https://www.pexels.com/photo/kia-sportage-cars-offroad-20400581/> |
+| `araclar/07-ABC-919.jpg` | Peugeot 3008 | Peugeot 3008 (2021 makyajlı kasa) | <https://www.pexels.com/photo/black-car-on-road-while-raining-10561897/> |
+| `araclar/34-ABC-101.jpg` | Fiat Egea | Fiat Egea (Tipo) sedan | <https://www.pexels.com/photo/white-sedan-car-on-rural-road-at-sunset-28836717/> |
+| `araclar/34-EFG-515.jpg` | Honda Civic | Honda Civic (10. nesil; araç 2023, 11. nesil bulunamadı) | <https://www.pexels.com/photo/a-gray-honda-civic-parked-in-a-park-25637367/> |
+| `araclar/34-GHJ-423.jpg` | Mercedes-Benz E 200 | Mercedes-Benz E Serisi (W214) | <https://www.pexels.com/photo/a-mercedes-benz-e-class-parked-in-a-parking-garage-26690693/> |
+
+### Uygun fotoğrafı bulunamayanlar
+
+Pexels'te doğrulanabilen uygun bir fotoğraf bulunamadığı için eski görsel duruyor.
+
+- **Model farklı:** Hyundai i20 (34 HJK 111), Dacia Sandero (06 LMN 212), Toyota C-HR (35 DEF 322).
+- **Model doğru, kasa eski:** Renault Clio (34 DEF 202), Toyota Corolla (23 GHI 303), Opel Corsa (35 BCD 414), Ford Focus (16 LMN 717), Nissan Qashqai (34 TUV 120), BMW 520i (35 TUV 707), Tesla Model 3 (35 YZA 808), Honda Civic (34 EFG 515; yenilendi ama bir önceki kasa).
 
 ## Kampanya görselleri (`kampanyalar/`)
 
