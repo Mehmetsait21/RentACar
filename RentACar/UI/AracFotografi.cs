@@ -46,6 +46,20 @@ namespace RentACar.UI
             }
         }
 
+        /// <summary>Liste satırları için küçültülmüş fotoğraf (240x150): her satırda büyük resim çizilmesin diye bir kez küçültülür.</summary>
+        public static Image Kucuk(string? plaka)
+        {
+            string anahtar = "kucuk:" + plaka;
+            if (Onbellek.TryGetValue(anahtar, out var resim)) return resim;
+            var kucuk = new Bitmap(240, 150);
+            using (var g = Graphics.FromImage(kucuk))
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(Getir(plaka), 0, 0, kucuk.Width, kucuk.Height);
+            }
+            return Onbellek[anahtar] = kucuk;
+        }
+
         /// <summary>Kampanya görselini (Fotograflar\Kampanyalar altında) getirir; yoksa yer tutucu döner.</summary>
         public static Image KampanyaGorseli(string? dosyaAdi)
         {

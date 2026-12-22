@@ -107,6 +107,7 @@ namespace RentACar.UI
 
         public void Ekle(Control kontrol)
         {
+            kontrol.Dock = DockStyle.None;   // sırayı ve yeri Yerlestir belirler; Dock kalırsa satırlar ters dizilir
             _satirlar.Add(kontrol);
             _icerik.Controls.Add(kontrol);
         }

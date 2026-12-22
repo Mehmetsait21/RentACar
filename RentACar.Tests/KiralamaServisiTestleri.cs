@@ -101,5 +101,40 @@ namespace RentACar.Tests
             Assert.Equal(2, k.EkHizmetler.Count);
             Assert.Equal("istanbul-kadikoy", k.IadeSubesi);   // iade şubesi verilmezse alış şubesi
         }
+
+        [Fact]
+        public void Dokum_kampanya_ve_gecikmeyi_ayri_kalem_gosterir_toplam_tutar()
+        {
+            using var ctx = new RentACarDbContext();
+            var arac = ctx.Araclar.First(a => a.Plaka == "06 HJK 616");   // Orta Sınıf, 2.100 ₺
+            var k = new Kiralama
+            {
+                AracId = arac.Id, MusteriId = _musteriId, BaslangicTarihi = DateTime.Today.AddDays(-10), BitisTarihi = DateTime.Today.AddDays(-7),
+                KampanyaKodu = "HAFTAICI10", IndirimTutari = 630, ToplamUcret = 5670
+            };
+            ctx.Kiralamalar.Add(k);
+            ctx.SaveChanges();
+
+            var servis = new KiralamaServisi(ctx);
+            Assert.Equal(1, KiralamaYonetimOzeti.Hesapla(new[] { k }, DateTime.Today).Geciken);
+            decimal gecikme = servis.TeslimAl(k.Id, DateTime.Today.AddDays(-5), arac.Kilometre + 100);
+            Assert.Equal(2 * 2100 * 1.5m, gecikme);
+
+            var dokum = servis.KiralamaDokumuGetir(k.Id);
+            Assert.Equal(630, dokum.KampanyaIndirimi);
+            Assert.Equal(gecikme, dokum.TurToplami(RentACar.Business.FiyatHesaplama.KalemTuru.GecikmeUcreti));
+            Assert.Equal(k.ToplamUcret, dokum.Toplam);
+        }
+
+        [Fact]
+        public void Yonetim_ozeti_gorunur_duruma_gore_sayar()
+        {
+            DateTime bugun = new(2026, 12, 22);
+            Kiralama K(int bas, int bit, KiralamaDurumu d = KiralamaDurumu.Aktif) =>
+                new() { BaslangicTarihi = bugun.AddDays(bas), BitisTarihi = bugun.AddDays(bit), ToplamUcret = 1000, Durum = d };
+
+            var ozet = KiralamaYonetimOzeti.Hesapla(new[] { K(2, 4), K(-2, 0), K(-5, -1), K(-9, -7, KiralamaDurumu.Tamamlandi), K(1, 2, KiralamaDurumu.Iptal) }, bugun);
+            Assert.Equal(new KiralamaYonetimOzeti(Aktif: 3, BugunDonecek: 1, Geciken: 1, TahsilEdilecek: 4000), ozet);
+        }
     }
 }

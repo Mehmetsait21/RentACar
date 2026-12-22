@@ -8,7 +8,9 @@ namespace RentACar.Business.FiyatHesaplama
         UzunDonemIndirimi,
         KampanyaIndirimi,
         Guvence,
-        EkHizmet
+        EkHizmet,
+        GecikmeUcreti,   // yalnızca geç teslim edilmiş kayıtlı kiralamalarda
+        FiyatFarki       // araç ücreti kiralamadan sonra değiştiyse, kayıtlı toplamla farkı
     }
 
     /// <summary>Fiyat dökümünün tek satırı. İndirimler negatif tutarlıdır.</summary>

@@ -154,7 +154,7 @@ namespace RentACar.UI
             MenuOgesiEkle("GENEL", MenuOgesi.Kampanyalar, "Kampanyalar", Simgeler.Kampanya, () => new KampanyalarForm());
             MenuOgesiEkle("GENEL", MenuOgesi.Subelerimiz, "Şubelerimiz", Simgeler.Sube, () => new SubelerimizForm());
             MenuOgesiEkle("GENEL", MenuOgesi.Kirala, "Kirala", Simgeler.Kirala, SihirbazOlustur);
-            MenuOgesiEkle("YÖNETİM", MenuOgesi.Kiralamalar, "Kiralamalar", Simgeler.Kiralama, () => new KiralamaForm());
+            MenuOgesiEkle("YÖNETİM", MenuOgesi.Kiralamalar, "Kiralamalar", Simgeler.Kiralama, KiralamalarOlustur);
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Musteriler, "Müşteriler", Simgeler.Musteri, () => new MusteriForm());
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Kategoriler, "Kategoriler", Simgeler.Kategori, () => new KategoriForm());
             MenuOgesiEkle("HESABIM", MenuOgesi.Rezervasyonlarim, "Rezervasyonlarım", Simgeler.Kiralama, RezervasyonlarimOlustur);
@@ -328,6 +328,14 @@ namespace RentACar.UI
             sihirbaz.SayfaIstendi += tur => SayfaAc(tur);
             sihirbaz.TarihlerDegisti += (bas, bit) => _sonTarihler = (bas, bit);
             return sihirbaz;
+        }
+
+        // Kiralamalar: "Yeni Kiralama" eski form yerine sihirbazı baştan açar
+        private KiralamaForm KiralamalarOlustur()
+        {
+            var sayfa = new KiralamaForm();
+            sayfa.YeniKiralamaIstendi += () => { if (SayfaAc(MenuOgesi.Kirala) is KiralamaSihirbaziForm sihirbaz) sihirbaz.Baslat(); };
+            return sayfa;
         }
 
         private AnaSayfaForm AnaSayfaOlustur()

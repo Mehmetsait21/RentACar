@@ -55,7 +55,7 @@ namespace RentACar.Business
 
         /// <summary>
         /// Kayıtlı bir kiralamanın fiyat dökümünü, kiralama anındaki bilgilerle (güvence, saklı ek hizmet fiyatları) yeniden kurar.
-        /// Kampanya indirimi, kayıtlı toplamla aradaki farktan satır olarak eklenir. Tüm tutarlar uygulamadaki hesaptan gelir.
+        /// Kampanya indirimi ve (varsa) gecikme ücreti kayıtlı tutarlardan satır olarak eklenir. Tüm tutarlar uygulamadaki hesaptan gelir.
         /// </summary>
         public FiyatDokumu KiralamaDokumuGetir(int kiralamaId)
         {
@@ -76,9 +76,20 @@ namespace RentACar.Business
                 EkHizmetler = ekler
             });
 
-            decimal fark = dokum.Toplam - k.ToplamUcret;
-            if (!string.IsNullOrWhiteSpace(k.KampanyaKodu) && fark > 0)
-                dokum = dokum.Ekle(new FiyatKalemi(KalemTuru.KampanyaIndirimi, $"Kampanya ({k.KampanyaKodu})", -fark));
+            // Kampanya indirimi: kayıtlı indirim toplamından uzun dönem indirimi çıkarılır
+            decimal kampanya = k.IndirimTutari - dokum.UzunDonemIndirimi;
+            if (!string.IsNullOrWhiteSpace(k.KampanyaKodu) && kampanya > 0)
+                dokum = dokum.Ekle(new FiyatKalemi(KalemTuru.KampanyaIndirimi, $"Kampanya ({k.KampanyaKodu})", -kampanya));
+
+            // Kalemlerin toplamı her zaman kayıtlı tutarı versin: geç teslimde aradaki fark gecikme ücretidir
+            decimal fark = k.ToplamUcret - dokum.Toplam;
+            bool gecTeslim = k.TeslimTarihi is DateTime t && t.Date > k.BitisTarihi.Date;
+            if (fark != 0)
+                dokum = dokum.Ekle(gecTeslim && fark > 0
+                    ? new FiyatKalemi(KalemTuru.GecikmeUcreti, "Gecikme ücreti", fark)
+                    : fark < 0 && !string.IsNullOrWhiteSpace(k.KampanyaKodu)   // ör. LUKS3GUN: ücretsiz navigasyon
+                    ? new FiyatKalemi(KalemTuru.KampanyaIndirimi, $"Kampanya ({k.KampanyaKodu})", fark)
+                    : new FiyatKalemi(KalemTuru.FiyatFarki, "Kiralama anındaki fiyat farkı", fark));
             return dokum;
         }
 

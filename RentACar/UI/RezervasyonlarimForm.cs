@@ -28,14 +28,8 @@ namespace RentACar.UI
 
             // Görünür durum tarihlerden hesaplanır (şema değişmedi)
             Durum = KiralamaServisi.GorunurDurumuHesapla(k, DateTime.Today);
-            (DurumMetni, DurumSinifi) = Durum switch
-            {
-                GorunurDurum.TeslimBekliyor => ("Onaylandı – teslim bekleniyor", "durum bekliyor"),
-                GorunurDurum.Kullanimda => ("Kullanımda", "durum kullanimda"),
-                GorunurDurum.Gecikmis => ("Gecikmiş", "durum iptal"),
-                GorunurDurum.Tamamlandi => ("Tamamlandı", "durum tamam"),
-                _ => ("İptal edildi", "durum iptal")
-            };
+            DurumMetni = DurumGorunumu.Metin(Durum);
+            DurumSinifi = DurumGorunumu.CssSinifi(Durum);
 
             RezNoMetni = string.IsNullOrWhiteSpace(k.RezervasyonNo) ? "Rezervasyon no: —" : $"Rezervasyon no: {k.RezervasyonNo}";
             string alis = k.AlisSubesi ?? "—", iade = k.IadeSubesi ?? alis;
@@ -263,12 +257,7 @@ namespace RentACar.UI
 .bilgi { width: " + bilgiGenislik + @"px; padding: 12px 20px; }
 .ust { display: flex; justify-content: space-between; }
 .baslik { font-size: 15pt; font-weight: bold; color: #ffffff; }
-.durum { padding: 3px 12px; border-radius: 10px; font-size: 9pt; font-weight: bold; color: #ffffff; }
-.durum.bekliyor { background-color: #4a7cc4; }
-.durum.kullanimda { background-color: #4cb078; }
-.durum.tamam { background-color: #6b6b72; }
-.durum.iptal { background-color: #e06060; }
-.kategori { font-size: 9pt; color: #c9a45c; margin-top: 2px; }
+" + DurumGorunumu.Css + @".kategori { font-size: 9pt; color: #c9a45c; margin-top: 2px; }
 .rezno { font-size: 9pt; color: #a0a0a5; margin-top: 2px; }
 .tarih { font-size: 10pt; color: #d0d0d5; margin-top: 4px; }
 .satir { font-size: 9pt; color: #a0a0a5; margin-top: 2px; }
