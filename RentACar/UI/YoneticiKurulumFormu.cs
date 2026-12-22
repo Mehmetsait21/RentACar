@@ -91,6 +91,7 @@ namespace RentACar.UI
             Controls.Add(alt);
             AcceptButton = olustur;
             Olcek.Uygula(this);
+            PencereYerlesimi.EkranaSigdir(this);
         }
 
         private void Olustur()

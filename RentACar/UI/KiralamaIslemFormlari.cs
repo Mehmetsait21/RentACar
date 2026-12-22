@@ -72,6 +72,7 @@ namespace RentACar.UI
             AcceptButton = AnaDugme;
             Olcek.Uygula(this);   // önce ölçek: aşağıdaki yükseklikler artık gerçek pikseldir
             ClientSize = new Size(Olcek.Px(genislik), Bilgi.Height + duzen.Root.MinSize.Height + alt.Height + Olcek.Px(12));
+            PencereYerlesimi.EkranaSigdir(this);   // sığmazsa küçülür, alanlar LayoutControl içinde kaydırılır
         }
 
         /// <summary>İşlemi yapar. false dönerse pencere açık kalır (alan hatası gösterilmiştir).</summary>

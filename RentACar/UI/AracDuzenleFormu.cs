@@ -56,6 +56,7 @@ namespace RentACar.UI
 
             ArayuzuOlustur();
             Olcek.Uygula(this);
+            PencereYerlesimi.EkranaSigdir(this);
             KategorileriYukle();
 
             if (aracId == null)

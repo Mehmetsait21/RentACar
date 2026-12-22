@@ -56,6 +56,7 @@ namespace RentACar.UI
             Controls.Add(kapat);
             Controls.Add(ust);
             Olcek.Uygula(this);
+            PencereYerlesimi.EkranaSigdir(this);
         }
     }
 }

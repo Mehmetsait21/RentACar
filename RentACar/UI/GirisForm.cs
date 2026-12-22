@@ -32,11 +32,10 @@ namespace RentACar.UI
             Text = "TAYŞİ Rent a Car - Giriş";
             Icon = UygulamaSimgesi.Al();   // pencere ve görev çubuğu simgesi
             StartPosition = FormStartPosition.CenterScreen;
-            WindowState = FormWindowState.Maximized;
-            MinimumSize = new Size(1000, 680);
 
             ArayuzuOlustur();
             Olcek.Uygula(this);
+            PencereYerlesimi.EkraniKapla(this, enKucuk: new Size(480, 480), normal: new Size(1200, 760));
             SekmeyiSec(musteri: true);
         }
 
@@ -59,24 +58,42 @@ namespace RentACar.UI
             var slogan = new LabelControl
             {
                 AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(620, 96),
+                Size = new Size(620, 150),
                 AllowHtmlString = true,
                 Anchor = AnchorStyles.Left | AnchorStyles.Bottom,
                 Text = $"<size=30><b>Premium Araç Kiralama</b></size><br>" +
                        "<size=13><color=#D0D0D5>Size en uygun aracı birkaç adımda kiralayın.</color></size>"
             };
             slogan.Appearance.BackColor = Color.Transparent;
-            foto.Resize += (s, e) => slogan.Location = new Point(Olcek.Px(48), foto.Height - slogan.Height - Olcek.Px(48));
+            slogan.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;   // dar fotoğrafta alt satıra iner, kesilmez
+            slogan.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Bottom;
+            foto.Resize += (s, e) =>
+            {
+                int kenar = Olcek.Px(48), genislik = Math.Max(1, foto.Width - 2 * kenar);
+                logo.Width = Math.Min(Olcek.Px(500), genislik);
+                slogan.SetBounds(kenar, foto.Height - slogan.Height - kenar, Math.Min(Olcek.Px(620), genislik), slogan.Height);
+            };
             slogan.Location = new Point(48, 600);
 
             foto.Controls.Add(logo);
             foto.Controls.Add(slogan);
 
             // ---- Sağ: giriş kartı (dikeyde ortalanır)
-            _sag = new Panel { Dock = DockStyle.Right, Width = 540, BackColor = Tema.KoyuZemin };
+            // Ekran kısaysa kart kaydırılır; pencere darsa fotoğraf gizlenir ve kart tüm genişliği alır
+            _sag = new Panel { Dock = DockStyle.Right, Width = 540, BackColor = Tema.KoyuZemin, AutoScroll = true };
             _kart = new Panel { Size = new Size(420, 560), BackColor = Tema.KoyuZemin };
             _sag.Controls.Add(_kart);
-            _sag.Resize += (s, e) => _kart.Location = new Point((_sag.Width - _kart.Width) / 2, Math.Max(Olcek.Px(10), (_sag.Height - _kart.Height) / 2));
+            _sag.Resize += (s, e) => _kart.Location = new Point(
+                Math.Max(0, (_sag.ClientSize.Width - _kart.Width) / 2),
+                Math.Max(Olcek.Px(10), (_sag.ClientSize.Height - _kart.Height) / 2) + _sag.AutoScrollPosition.Y);
+            Resize += (s, e) =>
+            {
+                bool dar = ClientSize.Width < Olcek.Px(900);
+                if (dar == (_sag.Dock == DockStyle.Fill)) return;
+                foto.Visible = !dar;
+                _sag.Dock = dar ? DockStyle.Fill : DockStyle.Right;
+                if (!dar) _sag.Width = Olcek.Px(540);
+            };
 
             KartiDoldur();
 
