@@ -16,6 +16,7 @@ namespace RentACar
         [STAThread]
         static void Main()
         {
+            HataYakalayici.Baslat();   // en başta: açılıştaki hatalar da yakalansın
             ApplicationConfiguration.Initialize();
 
             // Kayıtlı tema yüklenir; yoksa WXI koyu tema tüm formlara uygulanır
@@ -40,6 +41,7 @@ namespace RentACar
             }
             catch (Exception ex)
             {
+                Gunluk.HataYaz("Açılış", ex);
                 SplashScreenManager.CloseForm(false);
                 XtraMessageBox.Show(
                     "Veritabanı hazırlanırken bir hata oluştu:\n" + ex.Message,
