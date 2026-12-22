@@ -152,7 +152,7 @@ namespace RentACar.Business
                 _kiralamaRepo.Update(kiralama);
 
                 arac.Kilometre = teslimKilometresi;
-                arac.Durum = AracDurumu.Musait;
+                arac.Durum = AracDurumuHesapla(arac);
                 _aracRepo.Update(arac);
 
                 islem.Commit();
@@ -199,7 +199,7 @@ namespace RentACar.Business
                 kiralama.Durum = KiralamaDurumu.Iptal;
                 _kiralamaRepo.Update(kiralama);
 
-                kiralama.Arac.Durum = AracDurumu.Musait;
+                kiralama.Arac.Durum = AracDurumuHesapla(kiralama.Arac);
                 _aracRepo.Update(kiralama.Arac);
 
                 islem.Commit();
@@ -214,6 +214,27 @@ namespace RentACar.Business
         }
 
         // ---------------- Yardımcılar ----------------
+
+        /// <summary>
+        /// Bir kiralama kapandıktan (iptal/teslim) sonra aracın durumunu hesaplar; iki işlem de bunu kullanır.
+        /// Kapanan kiralama önce kaydedilmelidir: burada yalnızca hâlâ aktif olan kiralamalara bakılır.
+        /// </summary>
+        private AracDurumu AracDurumuHesapla(Arac arac)
+        {
+            // Bakıma yönetici alır, bakımdan da yönetici çıkarır; iptal ya da teslim bunu değiştirmez
+            if (arac.Durum == AracDurumu.Bakimda)
+                return AracDurumu.Bakimda;
+
+            // Başlamış ve henüz teslim alınmamış (gecikmiş olan dahil) kiralama varsa araç dışarıdadır.
+            // İleri tarihli rezervasyon ise aracı bugünden "Kirada" yapmaz.
+            DateTime bugun = DateTime.Today;
+            bool disarida = _kiralamaRepo.Find(k =>
+                    k.AracId == arac.Id &&
+                    k.Durum == KiralamaDurumu.Aktif &&
+                    k.BaslangicTarihi <= bugun)
+                .Any();
+            return disarida ? AracDurumu.Kirada : AracDurumu.Musait;
+        }
 
         private static void TarihleriKontrolEt(DateTime baslangic, DateTime bitis)
         {

@@ -25,6 +25,7 @@ namespace RentACar.Tests
     }
 
     /// <summary>Tarih çakışması, poliçe, rezervasyon numarası ve ek hizmet kaydı (gerçek SQLite ile).</summary>
+    [Collection("Veritabanı")]   // veritabanı yolu ortaktır: bu gruptaki sınıflar paralel değil sırayla çalışır
     public class KiralamaServisiTestleri : IClassFixture<GeciciVeritabani>
     {
         private readonly KiralamaServisi _servis;
