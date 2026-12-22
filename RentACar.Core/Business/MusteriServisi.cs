@@ -9,7 +9,10 @@ namespace RentACar.Business
         private readonly IRepository<Musteri> _musteriRepo;
         private readonly IRepository<Kiralama> _kiralamaRepo;
 
-        public MusteriServisi()
+        public MusteriServisi() : this(PaylasilanBaglam) { }
+
+        /// <summary>Verilen bağlamla çalışır (ör. testler).</summary>
+        public MusteriServisi(RentACarDbContext context) : base(context)
         {
             _musteriRepo = new Repository<Musteri>(_context);
             _kiralamaRepo = new Repository<Kiralama>(_context);
@@ -22,6 +25,21 @@ namespace RentACar.Business
                 .OrderBy(m => m.Ad)
                 .ThenBy(m => m.Soyad)
                 .ToList();
+        }
+
+        /// <summary>Tüm müşteriler, kiralama sayısı ve harcama özetiyle (ada göre sıralı).</summary>
+        public List<MusteriOzeti> OzetListele()
+        {
+            // Ödemeler de yüklenir: kalan borç bunlardan hesaplanır
+            var kiralamalar = _kiralamaRepo.GetAll(k => k.Odemeler).ToLookup(k => k.MusteriId);
+            return Listele().Select(m => new MusteriOzeti(m, kiralamalar[m.Id])).ToList();
+        }
+
+        /// <summary>Tek müşterinin özeti (Profilim sayfası ve müşteri detayı).</summary>
+        public MusteriOzeti OzetGetir(int id)
+        {
+            Musteri musteri = KayitGetir(_musteriRepo, id, "Müşteri");
+            return new MusteriOzeti(musteri, _kiralamaRepo.Find(k => k.MusteriId == id, k => k.Odemeler));
         }
 
         public Musteri? Getir(int id)

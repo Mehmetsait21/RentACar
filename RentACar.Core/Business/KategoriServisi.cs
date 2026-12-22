@@ -10,7 +10,10 @@ namespace RentACar.Business
         private readonly IRepository<Kategori> _kategoriRepo;
         private readonly IRepository<Arac> _aracRepo;
 
-        public KategoriServisi()
+        public KategoriServisi() : this(PaylasilanBaglam) { }
+
+        /// <summary>Verilen bağlamla çalışır (ör. testler).</summary>
+        public KategoriServisi(RentACarDbContext context) : base(context)
         {
             _kategoriRepo = new Repository<Kategori>(_context);
             _aracRepo = new Repository<Arac>(_context);
