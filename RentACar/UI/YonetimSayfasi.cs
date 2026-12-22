@@ -108,6 +108,7 @@ namespace RentACar.UI
             if (Filtreler.Count > 0) Controls.Add(AracCubugu());
             Controls.Add(KartlariKur());
             Controls.Add(BaslikCubugu(baslik));
+            Olcek.Uygula(this);
         }
 
         private Control BaslikCubugu(string baslik)
@@ -230,7 +231,8 @@ namespace RentACar.UI
         // Öğeler kullanılabilir genişliği eşit paylaşır; bu yüzden hiçbir alan kesilmez, yatay kaydırma çıkmaz
         private void GenisligiAyarla()
         {
-            int genislik = _grid.ClientSize.Width - 2 * Kenar - SystemInformation.VerticalScrollBarWidth;
+            // Öğe boyutu 96 DPI ölçüsüyle verilir; DevExpress ekran ölçeğine kendisi büyütür
+            int genislik = Olcek.Mantiksal(_grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) - 2 * Kenar;
             if (genislik < 280) return;
             int sutun = Math.Max(1, SutunSayisi(genislik));
             int w = (genislik - Bosluk * (sutun - 1)) / sutun;
@@ -276,7 +278,7 @@ namespace RentACar.UI
             {
                 dugme.Text = $"{filtre.Ad} ({_tumu.Count(filtre.Kosul)})";
                 FormYardimci.FiltreDugmesiniBoya(dugme, filtre == _seciliFiltre);
-                dugme.Width = TextRenderer.MeasureText(dugme.Text, Tema.Yazi(9.75F, FontStyle.Bold)).Width + 24;   // sayı değişince yazı kesilmesin
+                FormYardimci.GenisligiYaziyaUydur(dugme);   // sayı değişince yazı kesilmesin
             }
 
             _grid.DataSource = _gorunen;
@@ -292,7 +294,7 @@ namespace RentACar.UI
             {
                 if (!DetayiDoldur(satir)) return;
                 _seciliId = IdAl(satir);
-                Detay.Width = Math.Clamp(ClientSize.Width / 3, 340, 430);
+                Detay.Width = Math.Clamp(ClientSize.Width / 3, Olcek.Px(340), Olcek.Px(430));
                 Detay.Goster();
                 _liste.RefreshData();   // seçili satırın altın çerçevesi yenilensin
             }

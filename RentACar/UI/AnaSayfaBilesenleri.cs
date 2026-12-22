@@ -76,7 +76,7 @@ namespace RentACar.UI
             var alan = ClientRectangle;
             if (alan.Width < 2 || alan.Height < 2) return;
 
-            using var yol = CizimYardimci.YuvarlakDikdortgen(new RectangleF(0.5f, 0.5f, alan.Width - 2, alan.Height - 2), Math.Max(0.1f, KoseYaricapi));
+            using var yol = CizimYardimci.YuvarlakDikdortgen(new RectangleF(0.5f, 0.5f, alan.Width - 2, alan.Height - 2), Math.Max(0.1f, Olcek.Px(KoseYaricapi)));
             g.SetClip(yol);
 
             g.Clear(Tema.KoyuZemin);
@@ -131,7 +131,7 @@ namespace RentACar.UI
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var alan = new RectangleF(0.5f, 0.5f, Width - 2, Height - 2);
-            using var yol = CizimYardimci.YuvarlakDikdortgen(alan, 14);
+            using var yol = CizimYardimci.YuvarlakDikdortgen(alan, Olcek.Px(14));
             using var dolgu = new SolidBrush(Color.FromArgb(185, 20, 20, 24));   // yarı saydam koyu zemin
             using var kenar = new Pen(Color.FromArgb(110, Tema.Altin), 1.2f);
             g.FillPath(dolgu, yol);
@@ -181,7 +181,7 @@ namespace RentACar.UI
             // Simge vurgu renginde boyanıp bir kez resme çevrilir
             var svg = Simgeler.Al(simgeAdi);
             if (svg != null)
-                _simge = DevExpress.Utils.Svg.SvgBitmap.Create(Simgeler.Boya(svg, vurgu)).Render(new Size(34, 34), null);
+                _simge = DevExpress.Utils.Svg.SvgBitmap.Create(Simgeler.Boya(svg, vurgu)).Render(new Size(Olcek.Px(34), Olcek.Px(34)), null);
 
             SetStyle(ControlStyles.SupportsTransparentBackColor | ControlStyles.UserPaint |
                      ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
@@ -207,22 +207,22 @@ namespace RentACar.UI
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
             var alan = new RectangleF(0.5f, 0.5f, Width - 2, Height - 2);
-            using var yol = CizimYardimci.YuvarlakDikdortgen(alan, 14);
+            using var yol = CizimYardimci.YuvarlakDikdortgen(alan, Olcek.Px(14));
             using var dolgu = new SolidBrush(_ustunde ? Color.FromArgb(52, 52, 58) : Tema.PanelZemin);
             using var kenar = new Pen(_ustunde ? Tema.Altin : Color.FromArgb(70, 70, 76), 1.2f);
             g.FillPath(dolgu, yol);
             g.DrawPath(kenar, yol);
 
             // Simge: solda, yuvarlak ve hafif renkli bir zeminde
-            int daire = 56;
-            var daireAlan = new Rectangle(18, (Height - daire) / 2, daire, daire);
+            int daire = Olcek.Px(56);
+            var daireAlan = new Rectangle(Olcek.Px(18), (Height - daire) / 2, daire, daire);
             using (var zemin = new SolidBrush(Color.FromArgb(40, _vurgu)))
                 g.FillEllipse(zemin, daireAlan);
             if (_simge != null)
                 g.DrawImage(_simge, daireAlan.X + (daire - _simge.Width) / 2, daireAlan.Y + (daire - _simge.Height) / 2);
 
             // Büyük rakam ve küçük etiket
-            int x = daireAlan.Right + 16;
+            int x = daireAlan.Right + Olcek.Px(16);
             using var rakamYazisi = Tema.Baslik(24F);
             using var etiketYazisi = Tema.Yazi(10F);
             using var rakamFirca = new SolidBrush(Tema.AcikYazi);
@@ -231,7 +231,7 @@ namespace RentACar.UI
             float rakamYuksek = g.MeasureString(_deger, rakamYazisi).Height;
             float etiketYuksek = g.MeasureString(_etiket, etiketYazisi).Height;
             float ust = (Height - rakamYuksek - etiketYuksek + 4) / 2;
-            float genislik = Width - x - 10;
+            float genislik = Width - x - Olcek.Px(6);
             g.DrawString(_deger, rakamYazisi, rakamFirca, new RectangleF(x, ust, genislik, rakamYuksek), bicim);
             g.DrawString(_etiket, etiketYazisi, etiketFirca, new RectangleF(x, ust + rakamYuksek - 4, genislik, etiketYuksek), bicim);
         }

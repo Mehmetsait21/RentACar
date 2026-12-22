@@ -32,6 +32,7 @@ namespace RentACar.UI
                 panel.EndUpdate();
             }
             Controls.Add(panel);
+            Olcek.Uygula(this);
         }
 
         // Galeriyi başlığı üstte olacak şekilde panele ekler

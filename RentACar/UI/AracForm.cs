@@ -54,6 +54,7 @@ namespace RentACar.UI
             Size = new Size(1280, 720);
 
             ArayuzuOlustur();
+            Olcek.Uygula(this);
             KategorileriYukle();
             ListeyiYenile(null);
         }
@@ -163,7 +164,8 @@ namespace RentACar.UI
         private void KartGenisliginiAyarla()
         {
             int bosluk = AracKartiSablonu.Bosluk;
-            int kullanilabilir = _grid.ClientSize.Width - 2 * bosluk - SystemInformation.VerticalScrollBarWidth;
+            // Kart boyutları 96 DPI ölçüsüyle verilir; DevExpress ekran ölçeğine kendisi büyütür
+            int kullanilabilir = Olcek.Mantiksal(_grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) - 2 * bosluk;
             if (kullanilabilir <= 0) return;
 
             int sutun = Math.Clamp((kullanilabilir + bosluk) / (AracKartiSablonu.EnAzGenislik + bosluk), 3, 5);

@@ -55,6 +55,7 @@ namespace RentACar.UI
             ShowInTaskbar = false;
 
             ArayuzuOlustur();
+            Olcek.Uygula(this);
             KategorileriYukle();
 
             if (aracId == null)

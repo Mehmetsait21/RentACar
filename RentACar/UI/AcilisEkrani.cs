@@ -64,6 +64,7 @@ namespace RentACar.UI
 
             Controls.Add(fotograf);
             Controls.Add(altPanel);
+            Olcek.Uygula(this);
         }
 
         private static LabelControl Yazi(string metin, Font font, Color renk, int yukseklik)

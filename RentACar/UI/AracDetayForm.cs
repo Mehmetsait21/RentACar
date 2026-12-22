@@ -34,6 +34,7 @@ namespace RentACar.UI
             _arac = arac;
             Text = $"{arac.Marka} {arac.Model}";
             ArayuzuOlustur();
+            Olcek.Uygula(this);
             OzetiGuncelle();
         }
 
@@ -65,10 +66,10 @@ namespace RentACar.UI
             baslik.Appearance.TextOptions.VAlignment = VertAlignment.Top;
 
             // Kategori ve durum rozetleri
-            var rozetler = new Panel { Size = new Size(ic, 38) };
-            var kategori = new Rozet { Location = new Point(0, 4) };
+            var rozetler = new FlowLayoutPanel { Size = new Size(ic, 38), WrapContents = false };
+            var kategori = new Rozet { Margin = new Padding(0, 4, 10, 0) };
             kategori.Ayarla(_arac.Kategori.Ad, Tema.Altin, Tema.AltinUstuYazi);
-            var durum = new Rozet { Location = new Point(kategori.Width + 10, 4) };
+            var durum = new Rozet { Margin = new Padding(0, 4, 0, 0) };
             durum.Ayarla(EnumYardimci.Metin(_arac.Durum), _arac.Durum switch
             {
                 AracDurumu.Musait => Tema.Basarili,

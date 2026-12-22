@@ -33,6 +33,7 @@ namespace RentACar.UI
         {
             Text = "Şubelerimiz";
             ArayuzuOlustur();
+            Olcek.Uygula(this);
             Ara();
         }
 

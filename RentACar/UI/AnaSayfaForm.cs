@@ -65,6 +65,7 @@ namespace RentACar.UI
             Size = new Size(1100, 700);
 
             ArayuzuOlustur();
+            Olcek.Uygula(this);
             Yenile();
         }
 

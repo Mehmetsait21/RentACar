@@ -16,8 +16,8 @@ namespace RentACar.UI
     public class ProfilimForm : XtraForm, ISayfa
     {
         private static readonly CultureInfo Tr = new("tr-TR");
-        private const int Kenar = 24;
-        private const int Aralik = 18;
+        private static int Kenar => Olcek.Px(24);
+        private static int Aralik => Olcek.Px(18);
 
         private readonly MusteriServisi _servis = new();
         private readonly OturumServisi _oturumServisi = new();
@@ -45,7 +45,7 @@ namespace RentACar.UI
             var baslik = new LabelControl
             {
                 Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 64,
-                Padding = new Padding(Kenar, 0, 0, 0), Text = "Profilim"
+                Padding = new Padding(24, 0, 0, 0), Text = "Profilim"
             };
             baslik.Appearance.Font = Tema.Baslik(20F);
             baslik.Appearance.TextOptions.VAlignment = VertAlignment.Center;
@@ -62,6 +62,7 @@ namespace RentACar.UI
 
             Controls.Add(_kaydirma);
             Controls.Add(baslik);
+            Olcek.Uygula(this);
         }
 
         // Sayfa her gösterildiğinde (ilk açılış dahil) bilgiler yeniden okunur
@@ -72,18 +73,18 @@ namespace RentACar.UI
         // Geniş pencerede kişisel bilgiler solda, ehliyet ve parola sağda; dar pencerede hepsi alt alta
         private void Yerlestir()
         {
-            int genislik = Math.Min(_kaydirma.ClientSize.Width, 1240);
+            int genislik = Math.Min(_kaydirma.ClientSize.Width, Olcek.Px(1240));   // çok geniş ekranda alanlar aşırı uzamaz
             if (genislik < 300) return;
             int w = genislik - 2 * Kenar;
-            bool ikiSutun = w >= 860;
+            bool ikiSutun = w >= Olcek.Px(860);
             int kart = ikiSutun ? (w - Aralik) / 2 : w;
 
             _icerik.SuspendLayout();
-            _ozet.SetBounds(Kenar, 4, w, _ozet.Height);
-            int sagX = _ozet.Width - 200;
-            _harcamaYazisi.SetBounds(sagX, 36, 184, 78);
-            _kiralamaYazisi.SetBounds(sagX - 190, 36, 184, 78);
-            _adYazisi.Width = _uyelikYazisi.Width = Math.Max(120, _kiralamaYazisi.Left - _adYazisi.Left - 8);
+            _ozet.SetBounds(Kenar, Olcek.Px(4), w, _ozet.Height);
+            int sagX = _ozet.Width - Olcek.Px(200), ustY = Olcek.Px(36), sayiW = Olcek.Px(184), sayiH = Olcek.Px(78);
+            _harcamaYazisi.SetBounds(sagX, ustY, sayiW, sayiH);
+            _kiralamaYazisi.SetBounds(sagX - Olcek.Px(190), ustY, sayiW, sayiH);
+            _adYazisi.Width = _uyelikYazisi.Width = Math.Max(Olcek.Px(120), _kiralamaYazisi.Left - _adYazisi.Left - Olcek.Px(8));
 
             int y = _ozet.Bottom + Aralik;
             _kisisel.SetBounds(Kenar, y, kart, KartYuksekligi(_kisisel, kart));
@@ -100,7 +101,7 @@ namespace RentACar.UI
         private static int KartYuksekligi(GroupControl kart, int genislik)
         {
             var duzen = (LayoutControl)kart.Controls[0];
-            return duzen.Root.MinSize.Height + (kart.Height - kart.DisplayRectangle.Height) + 8;
+            return duzen.Root.MinSize.Height + (kart.Height - kart.DisplayRectangle.Height) + Olcek.Px(8);
         }
 
         // ---------------------------------------------------------------- Üst özet

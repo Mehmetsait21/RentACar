@@ -59,6 +59,13 @@ namespace RentACar.UI
             dugme.Appearance.Font = Tema.Yazi(9.75F, FontStyle.Bold);
         }
 
+        /// <summary>Filtre düğmesinin genişliğini yazısına göre ayarlar (seçilince kalınlaşan yazıya göre ölçülür).</summary>
+        public static void GenisligiYaziyaUydur(SimpleButton dugme)
+        {
+            using Font kalin = Tema.Yazi(9.75F, FontStyle.Bold);
+            dugme.Width = Math.Max(Olcek.Px(84), TextRenderer.MeasureText(dugme.Text, kalin).Width + Olcek.Px(26));
+        }
+
         /// <summary>
         /// Tek bilgi satırı: solda ad (uzunsa kelime kaydırır), sağda değer; ikisi hep aynı satırdadır.
         /// Her satır kendi küçük tablosu olduğu için satır sayısı değişince düzen bozulmaz.

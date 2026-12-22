@@ -244,7 +244,7 @@ namespace RentACar.UI
                 {
                     SecimKarti kart = AracKartiOlustur(a, gun, bas, bit);
                     _aracKartlari[a.Id] = kart;
-                    _aracAkisi.Controls.Add(kart);
+                    _aracAkisi.Controls.Add(Olcek.Buyut(kart));
                 }
                 if (_aracKartlari.Count == 0)
                     _aracUyari.Text = $"<color={ColorTranslator.ToHtml(Tema.Uyari)}>Bu seçimle uygun araç bulunamadı. Tarihleri ya da kategoriyi değiştirin.</color>";

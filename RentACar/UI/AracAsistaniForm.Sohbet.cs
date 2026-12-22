@@ -46,9 +46,10 @@ namespace RentACar.UI
 
             public override int Yerlestir(int genislik, int y, Color zemin)
             {
-                Size boyut = _balon.BoyutHesapla(Math.Min(640, (int)(genislik * 0.78)));
-                _balon.SetBounds(_tur == BalonTuru.Kullanici ? genislik - boyut.Width - 24 : 24, y, boyut.Width, boyut.Height);
-                return boyut.Height + 10;
+                int kenar = Olcek.Px(24);
+                Size boyut = _balon.BoyutHesapla(Math.Min(Olcek.Px(640), (int)(genislik * 0.78)));
+                _balon.SetBounds(_tur == BalonTuru.Kullanici ? genislik - boyut.Width - kenar : kenar, y, boyut.Width, boyut.Height);
+                return boyut.Height + Olcek.Px(10);
             }
         }
 
@@ -59,15 +60,16 @@ namespace RentACar.UI
 
             public override int Yerlestir(int genislik, int y, Color zemin)
             {
-                int x = 24, satirY = y;
+                int kenar = Olcek.Px(24), yukseklik = Olcek.Px(34), aralik = Olcek.Px(10);
+                int x = kenar, satirY = y;
                 foreach (SohbetBalonu cip in Cipler)
                 {
                     int w = cip.BoyutHesapla(int.MaxValue).Width;
-                    if (x + w > genislik - 24 && x > 24) { x = 24; satirY += 42; }   // sığmazsa alt satıra
-                    cip.SetBounds(x, satirY, w, 34);
-                    x += w + 10;
+                    if (x + w > genislik - kenar && x > kenar) { x = kenar; satirY += yukseklik + Olcek.Px(8); }   // sığmazsa alt satıra
+                    cip.SetBounds(x, satirY, w, yukseklik);
+                    x += w + aralik;
                 }
-                return satirY + 34 - y + 10;
+                return satirY + yukseklik - y + aralik;
             }
         }
 
@@ -107,9 +109,9 @@ namespace RentACar.UI
             int genislik = _akis.ClientSize.Width;
             Color zemin = _akis.BackColor;
             _icerik.SuspendLayout();
-            int y = 14;
+            int y = Olcek.Px(14);
             foreach (var oge in _ogeler) y += oge.Yerlestir(genislik, y, zemin);
-            y += 8;
+            y += Olcek.Px(8);
             _icerik.BackColor = zemin;
             _icerik.Size = new Size(genislik, Math.Max(y, _akis.ClientSize.Height));
             _icerik.ResumeLayout(true);

@@ -22,7 +22,8 @@ namespace RentACar.UI
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             Font = Tema.Yazi(punto);
             Text = metin;
-            (_zemin, _kenar, _yazi, _icBosluk, _ustundeZemin) = (zemin, kenar, yazi, icBosluk, ustundeZemin);
+            (_zemin, _kenar, _yazi, _ustundeZemin) = (zemin, kenar, yazi, ustundeZemin);
+            _icBosluk = new Size(Olcek.Px(icBosluk.Width), Olcek.Px(icBosluk.Height));
             if (ustundeZemin != null) Cursor = Cursors.Hand;
         }
 
@@ -41,7 +42,7 @@ namespace RentACar.UI
         {
             e.Graphics.Clear(Parent?.BackColor ?? Tema.KoyuZemin);
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            float yaricap = Math.Min(18, (Height - 1) / 2f);
+            float yaricap = Math.Min(Olcek.Px(18), (Height - 1) / 2f);
             // 1 px içeriden çizilir: kenarlığın sağ ve alt çizgisi denetimin dışında kalmaz
             using GraphicsPath yol = CizimYardimci.YuvarlakDikdortgen(new RectangleF(0.5f, 0.5f, Width - 2, Height - 2), yaricap);
             using (var f = new SolidBrush(_ustunde && _ustundeZemin is { } u ? u : _zemin)) e.Graphics.FillPath(f, yol);

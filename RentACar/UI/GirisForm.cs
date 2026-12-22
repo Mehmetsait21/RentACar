@@ -36,6 +36,7 @@ namespace RentACar.UI
             MinimumSize = new Size(1000, 680);
 
             ArayuzuOlustur();
+            Olcek.Uygula(this);
             SekmeyiSec(musteri: true);
         }
 
@@ -65,7 +66,7 @@ namespace RentACar.UI
                        "<size=13><color=#D0D0D5>Size en uygun aracı birkaç adımda kiralayın.</color></size>"
             };
             slogan.Appearance.BackColor = Color.Transparent;
-            foto.Resize += (s, e) => slogan.Location = new Point(48, foto.Height - slogan.Height - 48);
+            foto.Resize += (s, e) => slogan.Location = new Point(Olcek.Px(48), foto.Height - slogan.Height - Olcek.Px(48));
             slogan.Location = new Point(48, 600);
 
             foto.Controls.Add(logo);
@@ -75,7 +76,7 @@ namespace RentACar.UI
             _sag = new Panel { Dock = DockStyle.Right, Width = 540, BackColor = Tema.KoyuZemin };
             _kart = new Panel { Size = new Size(420, 560), BackColor = Tema.KoyuZemin };
             _sag.Controls.Add(_kart);
-            _sag.Resize += (s, e) => _kart.Location = new Point((_sag.Width - _kart.Width) / 2, Math.Max(10, (_sag.Height - _kart.Height) / 2));
+            _sag.Resize += (s, e) => _kart.Location = new Point((_sag.Width - _kart.Width) / 2, Math.Max(Olcek.Px(10), (_sag.Height - _kart.Height) / 2));
 
             KartiDoldur();
 

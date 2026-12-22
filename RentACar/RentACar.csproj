@@ -8,6 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- .exe dosyasının ve görev çubuğunun simgesi -->
     <ApplicationIcon>uygulama.ico</ApplicationIcon>
+    <!-- Her ekranın kendi ölçeğinde (%100, %125, %150...) net çizim; ApplicationConfiguration.Initialize bunu uygular -->
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
 
   <ItemGroup>

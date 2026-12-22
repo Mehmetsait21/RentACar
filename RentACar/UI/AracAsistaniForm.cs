@@ -55,6 +55,7 @@ namespace RentACar.UI
             Size = new Size(1100, 760);
 
             ArayuzuOlustur();
+            Olcek.Uygula(this);
             FormClosed += (s, e) => { _iptal?.Cancel(); _dusunmeZamani?.Dispose(); };
             Karsila();
         }

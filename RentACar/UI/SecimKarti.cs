@@ -43,7 +43,7 @@ namespace RentACar.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Parent?.BackColor ?? Tema.KoyuZemin);
 
-            using var yol = CizimYardimci.YuvarlakDikdortgen(new RectangleF(1.5f, 1.5f, Width - 3, Height - 3), 14);
+            using var yol = CizimYardimci.YuvarlakDikdortgen(new RectangleF(1.5f, 1.5f, Width - 3, Height - 3), Olcek.Px(14));
             using (var zemin = new SolidBrush(_secili ? Color.FromArgb(46, 44, 40) : Color.FromArgb(38, 38, 42)))
                 g.FillPath(zemin, yol);
             using var kalem = new Pen(_secili ? Tema.Altin : Color.FromArgb(60, 60, 66), _secili ? 2.5f : 1.5f);

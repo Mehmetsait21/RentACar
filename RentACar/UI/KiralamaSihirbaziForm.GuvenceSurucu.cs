@@ -200,7 +200,7 @@ namespace RentACar.UI
             _musteriSec.Properties.NullText = "Müşteri arayın...";
             _musteriSec.Properties.DisplayMember = "AdSoyad";
             _musteriSec.Properties.ValueMember = "Id";
-            _musteriSec.Properties.PopupFormSize = new Size(480, 300);
+            _musteriSec.Properties.PopupFormSize = new Size(Olcek.Px(480), Olcek.Px(300));
             _musteriSec.Properties.View.OptionsView.ShowAutoFilterRow = true;
             _musteriSec.Properties.View.Columns.AddVisible("AdSoyad", "Ad Soyad");
             _musteriSec.Properties.View.Columns.AddVisible("TCKimlikNo", "TC Kimlik No");

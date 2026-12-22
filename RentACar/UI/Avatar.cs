@@ -44,7 +44,7 @@ namespace RentACar.UI
             using (var fircha = new SolidBrush(Tema.Altin))
                 e.Graphics.FillEllipse(fircha, alan);
 
-            using var font = Tema.Baslik(cap * 0.34F);
+            using var font = Tema.Baslik(Math.Max(1, Olcek.Mantiksal(cap)) * 0.34F);   // punto zaten ekran ölçeğiyle büyür
             using var yazi = new SolidBrush(Tema.AltinUstuYazi);
             var bicim = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
             e.Graphics.DrawString(_harfler, font, yazi, alan, bicim);

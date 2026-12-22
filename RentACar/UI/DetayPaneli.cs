@@ -10,7 +10,8 @@ namespace RentACar.UI
     /// </summary>
     public class DetayPaneli : Panel
     {
-        private const int DugmeYuksekligi = 40;
+        private static int DugmeYuksekligi => Olcek.Px(40);
+        private static int DugmeAraligi => Olcek.Px(8);
 
         private readonly LabelControl _baslik;
         private readonly LabelControl _altBaslik;
@@ -130,7 +131,7 @@ namespace RentACar.UI
         {
             kontrol.Dock = DockStyle.None;   // sırayı ve yeri Yerlestir belirler; Dock kalırsa satırlar ters dizilir
             _satirlar.Add(kontrol);
-            _icerik.Controls.Add(kontrol);
+            _icerik.Controls.Add(Olcek.Buyut(kontrol));
         }
 
         /// <summary>
@@ -142,7 +143,7 @@ namespace RentACar.UI
             var dugme = FormYardimci.Dugme(yazi, simge, tikla);
             dugme.Dock = DockStyle.Fill;
             if (oneCikan) FormYardimci.DugmeyiOneCikar(dugme);
-            var kap = new Panel { Height = DugmeYuksekligi };
+            var kap = new Panel();
             kap.Controls.Add(dugme);
             if (pasifNedeni != null)
             {
@@ -156,7 +157,7 @@ namespace RentACar.UI
         /// <summary>Eklenenleri yerleştirir ve paneli açar.</summary>
         public void Goster()
         {
-            _dugmeler.Height = _altDugmeler.Count == 0 ? 0 : 8 + (DugmeYuksekligi + 8) * ((_altDugmeler.Count + 1) / 2);
+            _dugmeler.Height = _altDugmeler.Count == 0 ? 0 : DugmeAraligi + (DugmeYuksekligi + DugmeAraligi) * ((_altDugmeler.Count + 1) / 2);
             Visible = true;
             _govde.AutoScrollPosition = Point.Empty;
             Yerlestir();
@@ -177,14 +178,15 @@ namespace RentACar.UI
                     c.Height = c.GetPreferredSize(new Size(w, 0)).Height;   // kaydırılan metnin gerçek yüksekliği
                 y += c.Height;
             }
-            _icerik.Size = new Size(w, y + 8);
+            _icerik.Size = new Size(w, y + DugmeAraligi);
             _icerik.ResumeLayout(true);
 
-            int dw = (_dugmeler.ClientSize.Width - 8) / 2;
+            int dw = (_dugmeler.ClientSize.Width - DugmeAraligi) / 2;
             for (int i = 0; i < _altDugmeler.Count; i++)
             {
                 bool tekKalan = i == _altDugmeler.Count - 1 && i % 2 == 0;
-                _altDugmeler[i].SetBounds(i % 2 * (dw + 8), 8 + i / 2 * (DugmeYuksekligi + 8), tekKalan ? _dugmeler.ClientSize.Width : dw, DugmeYuksekligi);
+                _altDugmeler[i].SetBounds(i % 2 * (dw + DugmeAraligi), DugmeAraligi + i / 2 * (DugmeYuksekligi + DugmeAraligi),
+                    tekKalan ? _dugmeler.ClientSize.Width : dw, DugmeYuksekligi);
             }
         }
 

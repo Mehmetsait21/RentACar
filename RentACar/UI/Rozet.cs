@@ -24,9 +24,24 @@ namespace RentACar.UI
             Text = metin;
             _zemin = zemin;
             _yazi = yazi;
-            Size boyut = TextRenderer.MeasureText(metin, Font);
-            Size = new Size(boyut.Width + 22, boyut.Height + 8);
+            YaziyaUydur();
             Invalidate();
+        }
+
+        private void YaziyaUydur()
+        {
+            Size boyut = TextRenderer.MeasureText(Text, Font);
+            int sag = Right;
+            Size = new Size(boyut.Width + Olcek.Px(22), boyut.Height + Olcek.Px(8));
+            // Sağa yaslı rozet uzayınca sola doğru büyür, kartın dışına taşmaz
+            if (IsHandleCreated && Anchor.HasFlag(AnchorStyles.Right) && !Anchor.HasFlag(AnchorStyles.Left)) Left = sag - Width;
+        }
+
+        // Boyut yazıdan geldiği için form ölçeklenince ikinci kez büyütülmez, yeniden hesaplanır
+        protected override void ScaleControl(SizeF oran, BoundsSpecified alan)
+        {
+            base.ScaleControl(oran, alan);
+            if (Text.Length > 0) YaziyaUydur();
         }
 
         protected override void OnPaint(PaintEventArgs e)

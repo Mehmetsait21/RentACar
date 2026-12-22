@@ -95,6 +95,7 @@ namespace RentACar.UI
             _oturum = oturum;
             Text = "Rezervasyonlarım";
             ArayuzuOlustur();
+            Olcek.Uygula(this);
 
             // Yeni kiralama yapılınca / durum değişince liste yenilenir
             FormBildirici.KiralamaDegisti += Yenile;
@@ -238,7 +239,7 @@ namespace RentACar.UI
         // Pencere genişse iki sütun, dar ise tek sütun; kartlar genişliği paylaşır
         private void GenisligiAyarla()
         {
-            int kullanilabilir = _grid.ClientSize.Width - 48 - SystemInformation.VerticalScrollBarWidth;
+            int kullanilabilir = Olcek.Mantiksal(_grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) - 48;   // 96 DPI ölçüsü
             if (kullanilabilir < 300) return;
             int sutun = kullanilabilir >= 1500 ? 2 : 1;
             int genislik = (kullanilabilir - Bosluk * (sutun - 1)) / sutun;

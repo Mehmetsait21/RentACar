@@ -49,6 +49,7 @@ namespace RentACar.UI
             Controls.Add(_kartlar);
             Controls.Add(sekmeler);
             Controls.Add(baslik);
+            Olcek.Uygula(this);
 
             Yukle();
         }
@@ -64,7 +65,7 @@ namespace RentACar.UI
                     eski.Dispose();
                 }
                 foreach (Kampanya k in _servis.TureGoreListele(_tur))
-                    _kartlar.Controls.Add(new KampanyaKarti(k));
+                    _kartlar.Controls.Add(Olcek.Buyut(new KampanyaKarti(k)));
                 GenisliklerAyarla();
             }
             catch (Exception ex)
@@ -82,9 +83,10 @@ namespace RentACar.UI
         {
             int kullanilabilir = _kartlar.ClientSize.Width - _kartlar.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth;
             if (kullanilabilir < 300) return;
-            int sutun = Math.Clamp((kullanilabilir + 18) / (420 + 18), 1, 3);
+            int bosluk = Olcek.Px(18);
+            int sutun = Math.Clamp((kullanilabilir + bosluk) / (Olcek.Px(420) + bosluk), 1, 3);
             // Her kartın sağında 18 px boşluk (Margin) olduğundan o kadar düşülür
-            int genislik = kullanilabilir / sutun - 18;
+            int genislik = kullanilabilir / sutun - bosluk;
             foreach (Control kart in _kartlar.Controls)
                 kart.Width = genislik;
         }

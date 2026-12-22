@@ -34,11 +34,12 @@ namespace RentACar.UI
             var gorunum = new GridView(grid) { OptionsView = { ShowGroupPanel = false, ShowIndicator = false }, OptionsBehavior = { Editable = false } };
             grid.MainView = gorunum;
             var satirlar = dokum.Kalemler.Select(x => new { Kalem = x.Ad, Tutar = Para(x.Tutar) }).ToList();
+            // Sütunlar açıkça tanımlanır: grid henüz forma eklenmediği için otomatik sütun oluşmaz (PopulateColumns boş kalırdı)
+            gorunum.OptionsBehavior.AutoPopulateColumns = false;
+            FormYardimci.SutunEkle(gorunum, "Kalem", "Kalem", 340);
+            var tutar = FormYardimci.SutunEkle(gorunum, "Tutar", "Tutar", 140);
+            tutar.AppearanceCell.TextOptions.HAlignment = HorzAlignment.Far;
             grid.DataSource = satirlar;
-            gorunum.PopulateColumns();
-            gorunum.Columns["Kalem"].Width = 340;
-            gorunum.Columns["Tutar"].AppearanceCell.TextOptions.HAlignment = HorzAlignment.Far;
-            gorunum.Columns["Tutar"].AppearanceHeader.TextOptions.HAlignment = HorzAlignment.Far;
             gorunum.OptionsView.ShowColumnHeaders = false;
 
             var alt = new LabelControl
@@ -54,6 +55,7 @@ namespace RentACar.UI
             Controls.Add(alt);
             Controls.Add(kapat);
             Controls.Add(ust);
+            Olcek.Uygula(this);
         }
     }
 }

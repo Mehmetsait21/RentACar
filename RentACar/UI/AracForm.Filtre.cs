@@ -159,7 +159,7 @@ namespace RentACar.UI
 
                 foreach (string ad in adlar)
                 {
-                    var dugme = new SimpleButton { Text = ad, Tag = ad, Size = new Size(Math.Max(84, (ad.Length + 5) * 9 + 24), 34), Margin = new Padding(0, 0, 6, 0) };
+                    var dugme = new SimpleButton { Text = ad, Tag = ad, Height = 34, Margin = new Padding(0, 0, 6, 0) };
                     bool secili = (ad == "Tümü" && _seciliKategori == null) || ad == _seciliKategori;
                     FormYardimci.FiltreDugmesiniBoya(dugme, secili);
                     dugme.Click += (s, e) =>
@@ -169,7 +169,7 @@ namespace RentACar.UI
                             FormYardimci.FiltreDugmesiniBoya(d, d == dugme);
                         FiltreUygula();
                     };
-                    _kategoriDugmeleri.Controls.Add(dugme);
+                    _kategoriDugmeleri.Controls.Add(Olcek.Buyut(dugme));
                 }
                 _kategoriDugmeleri.ResumeLayout();
                 KategoriSayilariniYaz();
@@ -189,6 +189,7 @@ namespace RentACar.UI
                 string ad = (string)d.Tag!;
                 int adet = ad == "Tümü" ? _tumAraclar.Count : (sayilar.TryGetValue(ad, out int n) ? n : 0);
                 d.Text = $"{ad} ({adet})";
+                FormYardimci.GenisligiYaziyaUydur(d);
             }
         }
 

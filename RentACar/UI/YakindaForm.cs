@@ -26,6 +26,7 @@ namespace RentACar.UI
             yazi.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
             Controls.Add(yazi);
+            Olcek.Uygula(this);
         }
     }
 }

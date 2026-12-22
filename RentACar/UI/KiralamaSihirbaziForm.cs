@@ -58,6 +58,7 @@ namespace RentACar.UI
             _hata.ContainerControl = this;
 
             ArayuzuOlustur();
+            Olcek.Uygula(this);
             _yukleniyor = false;   // kurulum bitti; artık seçim değişiklikleri özeti günceller
             Sifirla();
         }
@@ -219,7 +220,7 @@ namespace RentACar.UI
 
             _ozetSatirlari.SuspendLayout();
             foreach (Control c in _ozetSatirlari.Controls.Cast<Control>().ToList()) { _ozetSatirlari.Controls.Remove(c); c.Dispose(); }
-            for (int i = satirlar.Count - 1; i >= 0; i--) _ozetSatirlari.Controls.Add(satirlar[i]);
+            for (int i = satirlar.Count - 1; i >= 0; i--) _ozetSatirlari.Controls.Add(Olcek.Buyut(satirlar[i]));
             _ozetSatirlari.ResumeLayout(true);
 
             _ozetToplam.Text = dokum == null

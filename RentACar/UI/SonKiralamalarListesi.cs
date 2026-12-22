@@ -112,9 +112,9 @@ namespace RentACar.UI
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             using var yazi = Tema.Yazi(9.5F, FontStyle.Bold);
             SizeF olcu = g.MeasureString(metin, yazi);
-            int genislik = (int)olcu.Width + 26, yukseklik = 26;
+            int genislik = (int)olcu.Width + Olcek.Px(26), yukseklik = Olcek.Px(26);
             var rozet = new RectangleF(
-                e.Bounds.Left + 8, e.Bounds.Top + (e.Bounds.Height - yukseklik) / 2f, genislik, yukseklik);
+                e.Bounds.Left + Olcek.Px(8), e.Bounds.Top + (e.Bounds.Height - yukseklik) / 2f, genislik, yukseklik);
 
             using var yol = CizimYardimci.YuvarlakDikdortgen(rozet, yukseklik / 2f);
             using var zemin = new SolidBrush(Color.FromArgb(48, renk));
@@ -122,7 +122,7 @@ namespace RentACar.UI
             using var firca = new SolidBrush(renk);
             g.FillPath(zemin, yol);
             g.DrawPath(kenar, yol);
-            g.DrawString(metin, yazi, firca, rozet.Left + 13, rozet.Top + (yukseklik - olcu.Height) / 2f);
+            g.DrawString(metin, yazi, firca, rozet.Left + Olcek.Px(13), rozet.Top + (yukseklik - olcu.Height) / 2f);
         }
     }
 }

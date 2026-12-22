@@ -35,9 +35,9 @@ namespace RentACar.UI
             // Alt yazılar kartın altına hizalanır
             Resize += (s, e) =>
             {
-                fiyat.Location = new Point(14, Height - fiyat.Height - 10);
-                ad.Location = new Point(14, fiyat.Top - ad.Height);
-                ad.Width = fiyat.Width = Width - 28;
+                fiyat.Location = new Point(Olcek.Px(14), Height - fiyat.Height - Olcek.Px(10));
+                ad.Location = new Point(Olcek.Px(14), fiyat.Top - ad.Height);
+                ad.Width = fiyat.Width = Width - Olcek.Px(28);
             };
 
             Click += (s, e) => Tiklandi?.Invoke(arac.Id);

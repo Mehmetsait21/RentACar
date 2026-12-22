@@ -45,16 +45,17 @@ namespace RentACar.UI
 
             public override int Yerlestir(int genislik, int y, Color zemin)
             {
-                int sutun = Math.Max(1, (genislik - 48 + KartAraligi) / (KartGenisligi + KartAraligi));
-                int yukseklik = KartYuksekligi + KartAltBosluk;
+                int kartW = Olcek.Px(KartGenisligi), aralik = Olcek.Px(KartAraligi), kenar = Olcek.Px(24);
+                int sutun = Math.Max(1, (genislik - 2 * kenar + aralik) / (kartW + aralik));
+                int yukseklik = Olcek.Px(KartYuksekligi) + Olcek.Px(KartAltBosluk);
                 for (int i = 0; i < Kartlar.Count; i++)
                 {
                     var kart = Kartlar[i];
                     kart.BackColor = zemin;
-                    kart.SetBounds(24 + i % sutun * (KartGenisligi + KartAraligi), y + i / sutun * (yukseklik + KartAraligi), KartGenisligi, yukseklik);
+                    kart.SetBounds(kenar + i % sutun * (kartW + aralik), y + i / sutun * (yukseklik + aralik), kartW, yukseklik);
                 }
                 int satir = (Kartlar.Count + sutun - 1) / sutun;
-                return satir * (yukseklik + KartAraligi);
+                return satir * (yukseklik + aralik);
             }
         }
 
@@ -90,7 +91,7 @@ namespace RentACar.UI
         {
             var html = HtmlKontrol(KartHtml(o), KartCss(o.UyumPuani, 320), new KartVerisi(AracFotografi.Getir(o.Arac.Plaka)), KartSimgeleri);
             html.Dock = DockStyle.Top;
-            html.Height = KartYuksekligi;
+            html.Height = Olcek.Px(KartYuksekligi);
             html.ElementMouseClick += (s, e) =>
             {
                 switch (e.ElementId)
@@ -106,9 +107,9 @@ namespace RentACar.UI
             };
 
             // DevExpress CSS'inde width kenarlığı içermez; genişlik elle düşülmezse sağ kenar kırpılır
-            html.Resize += (s, e) => { if (html.Width > 50) html.HtmlTemplate.Styles = KartCss(o.UyumPuani, html.Width); };
+            html.Resize += (s, e) => { if (html.Width > 50) html.HtmlTemplate.Styles = KartCss(o.UyumPuani, Olcek.Mantiksal(html.Width)); };
 
-            var kutu = new CheckEdit { Dock = DockStyle.Bottom, Height = KartAltBosluk, Text = "Karşılaştır" };
+            var kutu = new CheckEdit { Dock = DockStyle.Bottom, Height = Olcek.Px(KartAltBosluk), Text = "Karşılaştır" };
             kutu.Properties.Appearance.Font = Tema.Yazi(9.5F);
             kutu.CheckedChanged += (s, e) => KarsilastirmaSecimi(o, kutu);
             _karsilastirmaKutulari.Add((o, kutu));
@@ -207,8 +208,8 @@ namespace RentACar.UI
         }
 
         // 26 = iki yandaki iç boşluk (12+12) ve kenarlık (1+1)
-        private static string TabloCss(int genislik) => @"
-.tablo { width: " + Math.Max(100, genislik - 26) + @"px; border-radius: 12px; background-color: #26262a; border: 1px solid #3c3c42; padding: 6px 12px; }
+        private static string TabloCss(int piksel) => @"
+.tablo { width: " + Math.Max(100, Olcek.Mantiksal(piksel) - 26) + @"px; border-radius: 12px; background-color: #26262a; border: 1px solid #3c3c42; padding: 6px 12px; }
 .sat { display: flex; height: 30px; align-items: center; border-bottom: 1px solid #34343a; }
 .ust { height: 36px; }
 .et { width: 130px; font-size: 9.5pt; color: #a0a0a5; }

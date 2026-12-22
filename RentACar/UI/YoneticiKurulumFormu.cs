@@ -90,6 +90,7 @@ namespace RentACar.UI
             Controls.Add(baslik);
             Controls.Add(alt);
             AcceptButton = olustur;
+            Olcek.Uygula(this);
         }
 
         private void Olustur()

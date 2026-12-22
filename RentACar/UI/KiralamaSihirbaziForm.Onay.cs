@@ -115,7 +115,7 @@ namespace RentACar.UI
         /// <summary>Kartta bir bölüm ekler: başlık + "Düzenle" bağlantısı (verilen adıma götürür) ve hizalı etiket/değer satırları.</summary>
         private void OnayBolumuEkle(string baslik, int duzenlenecekAdim, (string Etiket, string Deger)[] satirlar, bool ilk = false)
         {
-            if (!ilk) _onayKarti.Controls.Add(new SeparatorControl { Dock = DockStyle.Fill, Height = 12 });
+            if (!ilk) _onayKarti.Controls.Add(Olcek.Buyut(new SeparatorControl { Dock = DockStyle.Fill, Height = 12 }));
 
             var bolum = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Margin = Padding.Empty };
             bolum.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140));   // etiket sütunu sabit: değerler hizalı durur
@@ -144,7 +144,7 @@ namespace RentACar.UI
                 bolum.Controls.Add(e);
                 bolum.Controls.Add(d);
             }
-            _onayKarti.Controls.Add(bolum);
+            _onayKarti.Controls.Add(Olcek.Buyut(bolum));
         }
 
         private void KodSonucunuYaz(string mesaj, bool basarili) =>

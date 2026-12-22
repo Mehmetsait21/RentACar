@@ -70,7 +70,8 @@ namespace RentACar.UI
             Controls.Add(Bilgi);
             Controls.Add(alt);
             AcceptButton = AnaDugme;
-            ClientSize = new Size(genislik, Bilgi.Height + duzen.Root.MinSize.Height + alt.Height + 12);
+            Olcek.Uygula(this);   // önce ölçek: aşağıdaki yükseklikler artık gerçek pikseldir
+            ClientSize = new Size(Olcek.Px(genislik), Bilgi.Height + duzen.Root.MinSize.Height + alt.Height + Olcek.Px(12));
         }
 
         /// <summary>İşlemi yapar. false dönerse pencere açık kalır (alan hatası gösterilmiştir).</summary>

@@ -79,7 +79,7 @@ namespace RentACar.UI
                 var kart = new MiniAracKarti(secilenler[i]) { Dock = DockStyle.Fill };
                 kart.Margin = new Padding(0, 0, i < 3 ? 14 : 0, 0);
                 kart.Tiklandi += id => AracDetayiIstendi?.Invoke(id);
-                _onecikanAlani.Controls.Add(kart, i, 0);
+                _onecikanAlani.Controls.Add(Olcek.Buyut(kart), i, 0);
             }
 
             // ---- Yaklaşan rezervasyon
@@ -91,7 +91,7 @@ namespace RentACar.UI
                     .OrderBy(k => k.BaslangicTarihi)
                     .FirstOrDefault();
 
-            _yaklasanAlani.Controls.Add(siradaki != null ? YaklasanKarti(siradaki) : IlkKiralamaKarti());
+            _yaklasanAlani.Controls.Add(Olcek.Buyut(siradaki != null ? YaklasanKarti(siradaki) : IlkKiralamaKarti()));
         }
 
         private Control YaklasanKarti(Kiralama k)

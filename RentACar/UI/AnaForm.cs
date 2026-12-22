@@ -118,6 +118,14 @@ namespace RentACar.UI
             ControlContainer = icerik;
             NavigationControl = _menu;
             FluentDesignFormControl = baslikCubugu;
+            Olcek.Uygula(this);
+        }
+
+        // Pencere farklı ölçekli bir ekrana taşınınca: sonradan açılan sayfalar yeni ölçekle kurulur
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            Olcek.DpiDegisti(e.DeviceDpiNew);
+            base.OnDpiChanged(e);
         }
 
         private void MenuyuOlustur()
@@ -216,7 +224,7 @@ namespace RentACar.UI
             // Menü daraltılınca yazı ve düğme sığmaz: sadece avatar kalır
             _menu.SizeChanged += (s, e) =>
             {
-                bool genis = _menu.Width > 150;
+                bool genis = _menu.Width > Olcek.Px(150);
                 yazilar.Visible = cikisKap.Visible = genis;
             };
         }
