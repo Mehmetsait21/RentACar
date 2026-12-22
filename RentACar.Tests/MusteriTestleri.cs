@@ -37,7 +37,6 @@ namespace RentACar.Tests
             Assert.Equal(4000, ozet.ToplamHarcama);
             Assert.Equal(2500, ozet.KalanBorc);
             Assert.True(ozet.AktifKiralamaVar);
-            Assert.True(ozet.KayitVar);
             Assert.True(ozet.BuAyYeni(DateTime.Today));
         }
     }

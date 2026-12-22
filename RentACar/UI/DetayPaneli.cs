@@ -96,6 +96,27 @@ namespace RentACar.UI
         public void Satir(string ad, string deger, Color? renk = null, bool kalin = false) =>
             Ekle(FormYardimci.BilgiSatiri(ad, deger, renk, null, kalin));
 
+        /// <summary>Kişisel bilgi satırı: değer maskeli gelir, "Göster" düğmesiyle açılıp kapanır (ör. TC Kimlik No).</summary>
+        public void MaskeliSatir(string ad, string maskeli, string acik)
+        {
+            var satir = new Panel { Height = 32 };
+            var adYazi = new LabelControl { Dock = DockStyle.Left, AutoSizeMode = LabelAutoSizeMode.None, Width = 110, Text = ad, Padding = new Padding(3, 0, 0, 0) };
+            adYazi.Appearance.ForeColor = Tema.SolukYazi;
+            var deger = new LabelControl { Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None, Text = maskeli, Padding = new Padding(0, 0, 8, 0) };
+            deger.Appearance.TextOptions.HAlignment = HorzAlignment.Far;
+            var goster = new SimpleButton { Text = "Göster", Dock = DockStyle.Right, Width = 70 };
+            goster.Click += (s, e) =>
+            {
+                bool ac = deger.Text == maskeli;
+                deger.Text = ac ? acik : maskeli;
+                goster.Text = ac ? "Gizle" : "Göster";
+            };
+            satir.Controls.Add(deger);
+            satir.Controls.Add(goster);
+            satir.Controls.Add(adYazi);
+            Ekle(satir);
+        }
+
         /// <summary>Kelime kaydırmalı açıklama satırı.</summary>
         public void Not(string metin, Color? renk = null)
         {

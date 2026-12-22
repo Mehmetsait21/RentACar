@@ -136,5 +136,23 @@ namespace RentACar.Tests
             var ozet = KiralamaYonetimOzeti.Hesapla(new[] { K(2, 4), K(-2, 0), K(-5, -1), K(-9, -7, KiralamaDurumu.Tamamlandi), K(1, 2, KiralamaDurumu.Iptal) }, bugun);
             Assert.Equal(new KiralamaYonetimOzeti(Aktif: 3, BugunDonecek: 1, Geciken: 1, TahsilEdilecek: 4000), ozet);
         }
+
+        [Fact]
+        public void Silme_engeli_kiralama_ve_hesap_varsa_nedenini_soyler()
+        {
+            using var ctx = new RentACarDbContext();
+            var servis = new MusteriServisi(ctx);
+            Musteri Yeni(string tc) => new() { Ad = "Sil", Soyad = "Deneme", TCKimlikNo = tc, Telefon = "05051234567", EhliyetNo = "E1", EhliyetTarihi = new DateTime(2015, 1, 1) };
+            var bos = Yeni("41111111111"); servis.Ekle(bos);
+            var dolu = Yeni("42222222222"); servis.Ekle(dolu);
+            ctx.Kiralamalar.Add(new Kiralama { AracId = ctx.Araclar.First().Id, MusteriId = dolu.Id, BaslangicTarihi = DateTime.Today.AddDays(-9), BitisTarihi = DateTime.Today.AddDays(-8), Durum = KiralamaDurumu.Tamamlandi });
+            ctx.SaveChanges();
+
+            Assert.Null(servis.SilmeEngeli(bos.Id));
+            Assert.Contains("kiralama geçmişi", servis.SilmeEngeli(dolu.Id));
+            Assert.Throws<IsKuraliException>(() => servis.Sil(dolu.Id));
+            servis.Sil(bos.Id);
+            Assert.Null(servis.Getir(bos.Id));
+        }
     }
 }

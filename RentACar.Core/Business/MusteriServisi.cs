@@ -72,17 +72,26 @@ namespace RentACar.Business
         public void Sil(int id)
         {
             KayitGetir(_musteriRepo, id, "Müşteri");
+            if (SilmeEngeli(id) is string neden) throw new IsKuraliException(neden);
+            _musteriRepo.Delete(id);
+        }
 
+        /// <summary>
+        /// Müşteri silinemiyorsa nedenini, silinebiliyorsa null döndürür. Hem Sil işlemi hem de ekrandaki pasif düğmenin
+        /// ipucu bu metodu kullanır; kural tek yerdedir.
+        /// </summary>
+        public string? SilmeEngeli(int id)
+        {
             // LINQ ile müşterinin kiralamaları
             List<Kiralama> kiralamalar = _kiralamaRepo.Find(k => k.MusteriId == id);
 
             if (kiralamalar.Any(k => k.Durum == KiralamaDurumu.Aktif))
-                throw new IsKuraliException("Aktif kiralaması olan müşteri silinemez.");
-
+                return "Aktif kiralaması olan müşteri silinemez.";
             if (kiralamalar.Count > 0)
-                throw new IsKuraliException("Bu müşterinin kiralama geçmişi olduğu için silinemez.");
-
-            _musteriRepo.Delete(id);
+                return "Bu müşterinin kiralama geçmişi olduğu için silinemez.";
+            if (_context.Set<Kullanici>().Any(k => k.MusteriId == id))
+                return "Bu müşterinin giriş hesabı olduğu için silinemez.";
+            return null;
         }
 
         // Kural: aynı TC Kimlik No ile iki müşteri olamaz

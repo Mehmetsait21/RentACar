@@ -259,7 +259,7 @@ namespace RentACar.UI
 
         private void YeniMusteriEkle()
         {
-            using var form = new MusteriHizliForm();
+            using var form = new MusteriDuzenleForm();
             if (form.ShowDialog(this) != DialogResult.OK || form.Musteri == null) return;
             MusteriListesiniYukle();
             _musteriSec.EditValue = form.Musteri.Id;   // EditValueChanged müşteriyi yükler

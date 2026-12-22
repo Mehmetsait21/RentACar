@@ -358,9 +358,14 @@ namespace RentACar.UI
         /// yalnızca tarih/kategori biliniyorsa Araç adımından, hiçbiri yoksa baştan başlar.
         /// </summary>
         public void Baslat(int? aracId = null, DateTime? baslangic = null, DateTime? bitis = null, string? kategori = null,
-            int? guvenceId = null, IEnumerable<int>? ekHizmetIdleri = null)
+            int? guvenceId = null, IEnumerable<int>? ekHizmetIdleri = null, int? musteriId = null)
         {
             Sifirla();
+            if (musteriId is int mid && YoneticiMi)   // "Bu Müşteriye Kirala": sürücü adımında müşteri hazır gelir
+            {
+                MusteriListesiniYukle();
+                _musteriSec.EditValue = mid;
+            }
             if (baslangic == null && aracId == null && kategori == null)
             {
                 AdimaGit(0);

@@ -11,10 +11,8 @@ namespace RentACar.Business
         public MusteriOzeti(Musteri musteri, IEnumerable<Kiralama> kiralamalar)
         {
             Musteri = musteri;
-            var tumu = kiralamalar.ToList();
-            var gecerli = tumu.Where(k => k.Durum != KiralamaDurumu.Iptal).ToList();
+            var gecerli = kiralamalar.Where(k => k.Durum != KiralamaDurumu.Iptal).ToList();
 
-            KayitVar = tumu.Count > 0;
             KiralamaSayisi = gecerli.Count;
             ToplamHarcama = gecerli.Sum(k => k.ToplamUcret);
             KalanBorc = gecerli.Sum(k => k.KalanBorc);
@@ -26,9 +24,6 @@ namespace RentACar.Business
         public decimal ToplamHarcama { get; }
         public decimal KalanBorc { get; }
         public bool AktifKiralamaVar { get; }
-
-        /// <summary>İptal edilenler dahil herhangi bir kiralama kaydı var mı? (varsa müşteri silinemez)</summary>
-        public bool KayitVar { get; }
 
         /// <summary>Kayıt tarihi verilen günle aynı ay içinde mi? ("Bu Ay Yeni" kartı)</summary>
         public bool BuAyYeni(DateTime bugun) =>

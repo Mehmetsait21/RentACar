@@ -48,7 +48,13 @@ namespace RentACar.UI
             duzen.BeginUpdate();
             try { foreach (var (etiket, alan) in alanlar) duzen.AddItem(etiket, alan); }
             finally { duzen.EndUpdate(); }
+            Kur(anaDugmeYazisi, duzen, 460);
+        }
 
+        /// <summary>Bölümleri kendisi kuran pencereler (ör. müşteri kartı) hazır düzenini verir.</summary>
+        protected void Kur(string anaDugmeYazisi, LayoutControl duzen, int genislik)
+        {
+            duzen.Dock = DockStyle.Fill;
             AnaDugme = FormYardimci.Dugme(anaDugmeYazisi, Simgeler.Baslat, Tamam);
             AnaDugme.Dock = DockStyle.Fill;
             FormYardimci.DugmeyiOneCikar(AnaDugme);
@@ -64,7 +70,7 @@ namespace RentACar.UI
             Controls.Add(Bilgi);
             Controls.Add(alt);
             AcceptButton = AnaDugme;
-            ClientSize = new Size(460, Bilgi.Height + duzen.Root.MinSize.Height + alt.Height + 12);
+            ClientSize = new Size(genislik, Bilgi.Height + duzen.Root.MinSize.Height + alt.Height + 12);
         }
 
         /// <summary>İşlemi yapar. false dönerse pencere açık kalır (alan hatası gösterilmiştir).</summary>
@@ -102,6 +108,7 @@ namespace RentACar.UI
 
             _tutar.Properties.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             _tutar.Properties.DisplayFormat.FormatString = "#,##0.00 ₺";
+            _tutar.Properties.Mask.EditMask = "N2";
             _tutar.Properties.MinValue = 0.01m;
             _tutar.Properties.MaxValue = Math.Max(kalan, 0.01m);   // kalan borçtan fazlası yazılamaz
             _tutar.Value = Math.Max(kalan, 0.01m);

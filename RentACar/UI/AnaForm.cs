@@ -155,7 +155,7 @@ namespace RentACar.UI
             MenuOgesiEkle("GENEL", MenuOgesi.Subelerimiz, "Şubelerimiz", Simgeler.Sube, () => new SubelerimizForm());
             MenuOgesiEkle("GENEL", MenuOgesi.Kirala, "Kirala", Simgeler.Kirala, SihirbazOlustur);
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Kiralamalar, "Kiralamalar", Simgeler.Kiralama, KiralamalarOlustur);
-            MenuOgesiEkle("YÖNETİM", MenuOgesi.Musteriler, "Müşteriler", Simgeler.Musteri, () => new MusteriForm());
+            MenuOgesiEkle("YÖNETİM", MenuOgesi.Musteriler, "Müşteriler", Simgeler.Musteri, MusterilerOlustur);
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Kategoriler, "Kategoriler", Simgeler.Kategori, () => new KategoriForm());
             MenuOgesiEkle("HESABIM", MenuOgesi.Rezervasyonlarim, "Rezervasyonlarım", Simgeler.Kiralama, RezervasyonlarimOlustur);
             MenuOgesiEkle("HESABIM", MenuOgesi.Profilim, "Profilim", Simgeler.Kullanici, () => new ProfilimForm(_oturum));
@@ -335,6 +335,14 @@ namespace RentACar.UI
         {
             var sayfa = new KiralamaForm();
             sayfa.YeniKiralamaIstendi += () => { if (SayfaAc(MenuOgesi.Kirala) is KiralamaSihirbaziForm sihirbaz) sihirbaz.Baslat(); };
+            return sayfa;
+        }
+
+        // Müşteriler: "Bu Müşteriye Kirala" sihirbazı müşteri seçili olarak açar
+        private MusteriForm MusterilerOlustur()
+        {
+            var sayfa = new MusteriForm();
+            sayfa.KiralaIstendi += id => { if (SayfaAc(MenuOgesi.Kirala) is KiralamaSihirbaziForm sihirbaz) sihirbaz.Baslat(musteriId: id); };
             return sayfa;
         }
 
