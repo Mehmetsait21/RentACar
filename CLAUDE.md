@@ -18,6 +18,10 @@ Aşağıdaki kurallar bu repoda yapılan her değişiklik için geçerlidir.
 - Kullanıcı mesajları için `XtraMessageBox` kullanılır (`MessageBox` değil).
 - Standart WinForms kontrolleri (TextBox, Button, DataGridView vb.) tek başına kullanılmaz; DevExpress karşılıkları tercih edilir (`TextEdit`, `SimpleButton`, `LookUpEdit`, `DateEdit` vb.).
 
+### Yönetim sayfaları
+- Kiralamalar, Müşteriler ve Kategoriler `YonetimSayfasi<TSatir>` temelinden türer (`RentACar/UI/YonetimSayfasi.cs`); yeni yönetim sayfası da ondan türetilir. Detay `DetayPaneli`, küçük pencereler `KucukIslemFormu`, Excel `ExcelAktarici` ile yapılır.
+- DevExpress HTML/CSS şablonlarında `width`/`height` padding ve border'ı içermez (`box-sizing` desteklenmez); bunlar elle düşülür.
+
 ## Veritabanı
 - SQLite + Entity Framework Core.
 - **Microsoft Access kullanmak yasaktır.**
@@ -46,6 +50,7 @@ Proje aşağıdaki klasörlere ayrılır:
 - API anahtarı yalnızca `GEMINI_API_KEY` **ortam değişkeninden** okunur; koda, ayar dosyasına veya repoya yazılmaz.
   - Windows'ta: `setx GEMINI_API_KEY "anahtar"` (ardından Visual Studio / terminal yeniden açılır).
   - Model `GEMINI_MODEL` ile değiştirilebilir (varsayılan `gemini-3.8-flash`).
+  - Son çalışan model 10 dakika hatırlanır ve ilk o denenir; her denemenin süresi 5 sn ile sınırlıdır, Gemini 3 modellerinde düşünme düzeyi `low` gönderilir. Denemelerin süresi ve kodu `SonDenemeler`de tutulur (anahtar asla yazılmaz).
   - Model bulunamazsa (404) ya da meşgulse (429/500/503/504, zaman aşımı) sırayla yedek modeller denenir (varsayılan liste: `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`; `GEMINI_MODEL` verilirse o başa eklenir). Hepsi başarısızsa kural tabanlı motora geçilir; ekranda "Motor: Gemini (model adı)" yazar.
 - Anahtar yoksa ya da API hata verirse **kural tabanlı yedek motor** otomatik devreye girer; ekranda hangi motorun kullanıldığı yazar.
 - Gemini'ye müşteri kişisel verisi gönderilmez; toplam fiyat `IFiyatHesaplayici` ile uygulamada hesaplanır.

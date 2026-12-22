@@ -127,6 +127,62 @@ namespace RentACar.Tests
             Assert.DoesNotContain("mesaj3", isleyici.SonGovde);
         }
 
+        // Model adına göre davranan sahte sunucu: hangi modellerin denendiğini de kaydeder
+        private sealed class ModelliIstemci : HttpMessageHandler
+        {
+            public readonly List<string> Denenen = new();
+            public Func<string, CancellationToken, Task<HttpStatusCode>> Davranis = (_, _) => Task.FromResult(HttpStatusCode.OK);
+            public string? SonGovde;
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken c)
+            {
+                string model = r.RequestUri!.Segments[^1].Split(':')[0];
+                Denenen.Add(model);
+                SonGovde = await r.Content!.ReadAsStringAsync(c);
+                var kod = await Davranis(model, c);
+                string icerik = "{\"aciklama\":\"a\",\"oneriler\":[],\"devamOnerileri\":[]}";
+                return new HttpResponseMessage(kod) { Content = new StringContent(kod == HttpStatusCode.OK ? GeminiYaniti(icerik) : "{}", Encoding.UTF8, "application/json") };
+            }
+        }
+
+        [Fact]
+        public async Task Gemini_calisan_modeli_hatirlar_yavas_modeli_beklemez()
+        {
+            var sunucu = new ModelliIstemci
+            {
+                Davranis = async (m, c) =>
+                {
+                    if (m == "yavas") await Task.Delay(TimeSpan.FromSeconds(30), c);
+                    return m == "mesgul" ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK;
+                }
+            };
+            var gemini = new GeminiOneriServisi("gizli-anahtar", "yavas", new HttpClient(sunucu), new[] { "mesgul", "calisan" }, TimeSpan.FromMilliseconds(150));
+            var istek = new OneriIstegi("SUV", Bas, Bit);
+            sunucu.Denenen.Clear();
+
+            // Varsayılan ana model her zaman listede kalır; bu testte o da meşgul sayılır
+            var eski = sunucu.Davranis;
+            sunucu.Davranis = (m, c) => m == GeminiOneriServisi.VarsayilanModel ? Task.FromResult(HttpStatusCode.ServiceUnavailable) : eski(m, c);
+
+            await gemini.OnerAsync(istek, Araclar);
+            Assert.Equal(new[] { "yavas", GeminiOneriServisi.VarsayilanModel, "mesgul", "calisan" }, sunucu.Denenen);
+            Assert.Equal(new[] { "zaman aşımı", "503", "503", "200" }, gemini.SonDenemeler.Select(d => d.Sonuc));
+            Assert.DoesNotContain("gizli-anahtar", string.Join(" ", gemini.SonDenemeler));
+
+            sunucu.Denenen.Clear();
+            await gemini.OnerAsync(istek, Araclar);
+            Assert.Equal(new[] { "calisan" }, sunucu.Denenen);   // ikinci istek doğrudan çalışan modele gider
+        }
+
+        [Fact]
+        public async Task Gemini_dusunme_duzeyi_yalnizca_destekleyen_modele_gonderilir()
+        {
+            var sunucu = new ModelliIstemci();
+            await new GeminiOneriServisi("a", "gemini-3.8-flash", new HttpClient(sunucu)).OnerAsync(new OneriIstegi("SUV", Bas, Bit), Araclar);
+            Assert.Contains("\"thinkingLevel\":\"low\"", sunucu.SonGovde);
+            await new GeminiOneriServisi("a", "gemini-2.5-flash", new HttpClient(sunucu)).OnerAsync(new OneriIstegi("SUV", Bas, Bit), Araclar);
+            Assert.DoesNotContain("thinkingConfig", sunucu.SonGovde);
+        }
+
         // ---- Seçici: zaman aşımı / hata → kural tabanlı motor
         private sealed class YavasMotor : IAracOneriServisi
         {

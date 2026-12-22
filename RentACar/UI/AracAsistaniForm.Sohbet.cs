@@ -1,5 +1,4 @@
 using System.Drawing;
-using System.Net;
 using DevExpress.Utils.Html;
 using DevExpress.XtraEditors;
 using RentACar.Business.Oneri;
@@ -20,81 +19,61 @@ namespace RentACar.UI
         private abstract class SohbetOgesi
         {
             public abstract IEnumerable<Control> Kontroller { get; }
-            /// <summary>Verilen y konumuna yerleşir, kapladığı yüksekliği (boşluk dahil) döner.</summary>
+            /// <summary>Verilen y konumuna yerleşir, kapladığı yüksekliği (bosluk dahil) döner.</summary>
             public abstract int Yerlestir(int genislik, int y, Color zemin);
         }
 
         private sealed class BalonOgesi : SohbetOgesi
         {
-            public HtmlContentControl Kontrol { get; }
-            public BalonTuru Tur { get; }
-            public string Metin { get; private set; }
+            private readonly SohbetBalonu _balon;
+            private readonly BalonTuru _tur;
 
-            public BalonOgesi(string metin, BalonTuru tur, HtmlContentControl kontrol)
+            public BalonOgesi(string metin, BalonTuru tur)
             {
-                Metin = metin; Tur = tur; Kontrol = kontrol;
+                _tur = tur;
+                var bosluk = new Size(18, 11);
+                _balon = tur switch
+                {
+                    BalonTuru.Kullanici => new SohbetBalonu(metin, 10.5F, Tema.Altin, Tema.Altin, Tema.AltinUstuYazi, bosluk),
+                    BalonTuru.Not => new SohbetBalonu(metin, 9.5F, Renk("#3a3426"), Renk("#6a5a34"), Renk("#e8c27a"), bosluk),
+                    _ => new SohbetBalonu(metin, 10.5F, Renk("#2c2c31"), Renk("#3c3c42"), Color.White, bosluk)
+                };
             }
 
-            public override IEnumerable<Control> Kontroller => new Control[] { Kontrol };
+            public override IEnumerable<Control> Kontroller => new Control[] { _balon };
 
-            public void MetniDegistir(string metin)
-            {
-                Metin = metin;
-                Kontrol.HtmlTemplate.Template = BalonHtml(metin, Tur);
-            }
+            public void MetniDegistir(string metin) => _balon.Text = metin;
 
             public override int Yerlestir(int genislik, int y, Color zemin)
             {
-                int enFazla = Math.Min(640, (int)(genislik * 0.78));
-                var yazi = Tema.Yazi(10.5F);
-                // Metnin kapladığı alan ölçülür; balon yazıya göre daralır, uzunsa satır kaydırır
-                Size olcu = TextRenderer.MeasureText(Metin, yazi, new Size(enFazla - 36, int.MaxValue),
-                    TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
-                int w = Math.Min(enFazla, olcu.Width + 40);
-                int h = olcu.Height + 34;
-                Kontrol.Appearance.BackColor = zemin;
-                Kontrol.SetBounds(Tur == BalonTuru.Kullanici ? genislik - w - 24 : 24, y, w, h);
-                return h + 10;
+                Size boyut = _balon.BoyutHesapla(Math.Min(640, (int)(genislik * 0.78)));
+                _balon.SetBounds(_tur == BalonTuru.Kullanici ? genislik - boyut.Width - 24 : 24, y, boyut.Width, boyut.Height);
+                return boyut.Height + 10;
             }
         }
 
         private sealed class CipOgesi : SohbetOgesi
         {
-            public List<(HtmlContentControl Kontrol, string Metin)> Cipler { get; } = new();
-            public override IEnumerable<Control> Kontroller => Cipler.Select(c => (Control)c.Kontrol);
+            public List<SohbetBalonu> Cipler { get; } = new();
+            public override IEnumerable<Control> Kontroller => Cipler;
 
             public override int Yerlestir(int genislik, int y, Color zemin)
             {
                 int x = 24, satirY = y;
-                foreach (var (kontrol, metin) in Cipler)
+                foreach (SohbetBalonu cip in Cipler)
                 {
-                    int w = TextRenderer.MeasureText(metin, Tema.Yazi(9.5F), new Size(int.MaxValue, 0), TextFormatFlags.NoPadding).Width + 38;
+                    int w = cip.BoyutHesapla(int.MaxValue).Width;
                     if (x + w > genislik - 24 && x > 24) { x = 24; satirY += 42; }   // sığmazsa alt satıra
-                    kontrol.Appearance.BackColor = zemin;
-                    kontrol.SetBounds(x, satirY, w, 34);
+                    cip.SetBounds(x, satirY, w, 34);
                     x += w + 10;
                 }
                 return satirY + 34 - y + 10;
             }
         }
 
-        // ---- HTML / CSS şablonları (araç kartlarındaki yöntemle aynı: DevExpress HTML şablonu)
-        private const string BalonCss = @"
-.b { width: 100%; height: 100%; padding: 12px 18px; border-radius: 18px; font-size: 10.5pt; color: #ffffff; background-color: #2c2c31; border: 1px solid #3c3c42; }
-.k { background-color: #c9a45c; border: 1px solid #c9a45c; color: #1c160a; }
-.n { background-color: #3a3426; border: 1px solid #6a5a34; color: #e8c27a; font-size: 9.5pt; }
-";
+        private static Color Renk(string html) => ColorTranslator.FromHtml(html);
 
-        private static string BalonHtml(string metin, BalonTuru tur) =>
-            $"<div class='b {(tur == BalonTuru.Kullanici ? "k" : tur == BalonTuru.Not ? "n" : "a")}'>{Kacis(metin)}</div>";
-
-        private const string CipCss = @"
-.cip { width: 100%; height: 100%; padding: 7px 0; text-align: center; border-radius: 17px; border: 1px solid #c9a45c; color: #c9a45c; font-size: 9.5pt; background-color: #26262a; }
-.cip:hover { background-color: #3a3426; }
-";
-
-        private static string Kacis(string metin) => WebUtility.HtmlEncode(metin).Replace("\n", "<br>");
-
+        // Araç kartları ve karşılaştırma tablosu DevExpress HTML şablonuyla çizilir
         private static HtmlContentControl HtmlKontrol(string sablon, string css, object? veri = null, object? simgeler = null)
         {
             var c = new HtmlContentControl
@@ -160,8 +139,7 @@ namespace RentACar.UI
 
         private BalonOgesi BalonEkle(string metin, BalonTuru tur)
         {
-            var kontrol = HtmlKontrol(BalonHtml(metin, tur), BalonCss);
-            return Ekle(new BalonOgesi(metin, tur, kontrol));
+            return Ekle(new BalonOgesi(metin, tur));
         }
 
         private CipOgesi CipleriEkle(IEnumerable<string> metinler)
@@ -170,10 +148,9 @@ namespace RentACar.UI
             foreach (string metin in metinler)
             {
                 string m = metin;
-                var kontrol = HtmlKontrol($"<div class='cip'>{Kacis(m)}</div>", CipCss);
-                kontrol.Cursor = Cursors.Hand;
-                kontrol.ElementMouseClick += (s, e) => { if (!_bekliyor) _ = GonderAsync(m); };   // çip, sohbetin devamı olarak gönderilir
-                oge.Cipler.Add((kontrol, m));
+                var cip = new SohbetBalonu(m, 9.5F, Tema.PanelZemin, Tema.Altin, Tema.Altin, new Size(19, 8), Renk("#3a3426"));
+                cip.Click += (s, e) => { if (!_bekliyor) _ = GonderAsync(m); };   // çip, sohbetin devamı olarak gönderilir
+                oge.Cipler.Add(cip);
             }
             return Ekle(oge);
         }
@@ -221,6 +198,7 @@ namespace RentACar.UI
             if (_dusunuyor == null) return;
             _nokta = _nokta % 3 + 1;   // 1, 2, 3 nokta
             _dusunuyor.MetniDegistir("Asistan düşünüyor" + new string('.', _nokta));
+            Yerlestir();
         }
 
         private void DusunuyorKaldir()

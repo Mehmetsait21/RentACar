@@ -88,7 +88,7 @@ namespace RentACar.UI
 
         private Panel KartOlustur(AsistanOnerisi o, DateTime bas, DateTime bit)
         {
-            var html = HtmlKontrol(KartHtml(o), KartCss(o.UyumPuani), new KartVerisi(AracFotografi.Getir(o.Arac.Plaka)), KartSimgeleri);
+            var html = HtmlKontrol(KartHtml(o), KartCss(o.UyumPuani, 320), new KartVerisi(AracFotografi.Getir(o.Arac.Plaka)), KartSimgeleri);
             html.Dock = DockStyle.Top;
             html.Height = KartYuksekligi;
             html.ElementMouseClick += (s, e) =>
@@ -104,6 +104,9 @@ namespace RentACar.UI
                         break;
                 }
             };
+
+            // DevExpress CSS'inde width kenarlığı içermez; genişlik elle düşülmezse sağ kenar kırpılır
+            html.Resize += (s, e) => { if (html.Width > 50) html.HtmlTemplate.Styles = KartCss(o.UyumPuani, html.Width); };
 
             var kutu = new CheckEdit { Dock = DockStyle.Bottom, Height = KartAltBosluk, Text = "Karşılaştır" };
             kutu.Properties.Appearance.Font = Tema.Yazi(9.5F);
@@ -160,8 +163,8 @@ namespace RentACar.UI
         private static string Kisalt(string metin, int uzunluk) =>
             metin.Length <= uzunluk ? metin : metin[..(uzunluk - 1)].TrimEnd() + "…";
 
-        private static string KartCss(int uyum) => @"
-.kart { width: 100%; height: " + (KartYuksekligi - 2) + @"px; border-radius: 14px; background-color: #26262a; border: 1px solid #3c3c42; }
+        private static string KartCss(int uyum, int genislik) => @"
+.kart { width: " + (genislik - 2) + @"px; height: " + (KartYuksekligi - 2) + @"px; border-radius: 14px; background-color: #26262a; border: 1px solid #3c3c42; }
 .foto { position: relative; width: 100%; height: 170px; }
 .resim { width: 100%; height: 170px; border-radius: 14px 14px 0 0; }
 .rozet { position: absolute; top: 10px; padding: 3px 11px; border-radius: 12px; font-size: 8.5pt; font-weight: bold; color: #ffffff; }
@@ -197,10 +200,22 @@ namespace RentACar.UI
             kapat.Click += (s, e) => SecimleriTemizle();
             _karsilastirmaTablosu = HtmlKontrol("<div></div>", string.Empty);
             _karsilastirmaTablosu.Dock = DockStyle.Fill;
+            _karsilastirmaTablosu.Resize += (s, e) => _karsilastirmaTablosu.HtmlTemplate.Styles = TabloCss(_karsilastirmaTablosu.Width);
             _karsilastirmaPaneli.Controls.Add(_karsilastirmaTablosu);
             _karsilastirmaPaneli.Controls.Add(kapat);
             return _karsilastirmaPaneli;
         }
+
+        // 26 = iki yandaki iç boşluk (12+12) ve kenarlık (1+1)
+        private static string TabloCss(int genislik) => @"
+.tablo { width: " + Math.Max(100, genislik - 26) + @"px; border-radius: 12px; background-color: #26262a; border: 1px solid #3c3c42; padding: 6px 12px; }
+.sat { display: flex; height: 30px; align-items: center; border-bottom: 1px solid #34343a; }
+.ust { height: 36px; }
+.et { width: 130px; font-size: 9.5pt; color: #a0a0a5; }
+.h { width: 200px; font-size: 10.5pt; color: #ffffff; }
+.h.baslik { font-weight: bold; color: #c9a45c; }
+.h.en { font-weight: bold; color: #4cb078; }
+";
 
         private bool _secimGuncelleniyor;
 
@@ -279,15 +294,7 @@ namespace RentACar.UI
 
             _karsilastirmaTablosu.Appearance.BackColor = _akis.BackColor;
             _karsilastirmaTablosu.HtmlTemplate.Template = sb.ToString();
-            _karsilastirmaTablosu.HtmlTemplate.Styles = @"
-.tablo { width: 100%; border-radius: 12px; background-color: #26262a; border: 1px solid #3c3c42; padding: 6px 12px; }
-.sat { display: flex; height: 30px; align-items: center; border-bottom: 1px solid #34343a; }
-.ust { height: 36px; }
-.et { width: 130px; font-size: 9.5pt; color: #a0a0a5; }
-.h { width: 200px; font-size: 10.5pt; color: #ffffff; }
-.h.baslik { font-weight: bold; color: #c9a45c; }
-.h.en { font-weight: bold; color: #4cb078; }
-";
+            _karsilastirmaTablosu.HtmlTemplate.Styles = TabloCss(_karsilastirmaTablosu.Width);
 
             _karsilastirmaPaneli.Visible = true;
             Yerlestir();

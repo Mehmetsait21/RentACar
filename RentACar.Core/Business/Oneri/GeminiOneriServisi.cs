@@ -1,4 +1,8 @@
+using System.Diagnostics;
+using System.Globalization;
 using System.Net.Http.Json;
+using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using RentACar.Entities;
 
@@ -19,6 +23,18 @@ namespace RentACar.Business.Oneri
         private const int EnFazlaOneri = 3;
         private const int EnFazlaHataUzunlugu = 150;
 
+        /// <summary>
+        /// Tek modele tanınan süre. Ölçümde çalışan modeller 1,5-5 sn içinde yanıtladı; yoğun modeller ise 9-60 sn bekletip
+        /// hata verdi. Bu süre dolunca beklemek yerine sıradaki modele geçilir.
+        /// </summary>
+        public static readonly TimeSpan VarsayilanDenemeSuresi = TimeSpan.FromSeconds(5);
+
+        // Çalışan model bu süre boyunca ilk sırada denenir; sonra ana modele yeniden şans verilir
+        private static readonly TimeSpan CalisanModelSuresi = TimeSpan.FromMinutes(10);
+
+        // Türkçe harfler \\u0131 gibi 6 karaktere açılmasın: gönderilen veri küçülür
+        private static readonly JsonSerializerOptions JsonAyari = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
         // HttpClient her istekte yeniden oluşturulmaz; tek nesne paylaşılır
         private static readonly HttpClient OrtakIstemci = new() { Timeout = TimeSpan.FromSeconds(20) };
 
@@ -34,9 +50,16 @@ namespace RentACar.Business.Oneri
         private readonly string _anahtar;
         private readonly List<string> _modeller;   // ilki ana model, kalanlar yedek
         private readonly HttpClient _istemci;
+        private readonly TimeSpan _denemeSuresi;
+
+        private sealed record CalisanModel(string Ad, DateTime Zaman);
+        private volatile CalisanModel? _calisan;   // son başarılı model: her istekte liste baştan denenmez
+
+        /// <summary>Son isteğin model denemeleri (süre ve sonuç kodu); yavaşlığın nedenini görmek için.</summary>
+        public IReadOnlyList<ModelDenemesi> SonDenemeler { get; private set; } = Array.Empty<ModelDenemesi>();
 
         public GeminiOneriServisi(string anahtar, string? model = null, HttpClient? istemci = null,
-            IEnumerable<string>? yedekModeller = null)
+            IEnumerable<string>? yedekModeller = null, TimeSpan? denemeSuresi = null)
         {
             if (string.IsNullOrWhiteSpace(anahtar))
                 throw new ArgumentException("Gemini API anahtarı boş olamaz.");
@@ -49,30 +72,63 @@ namespace RentACar.Business.Oneri
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
             _istemci = istemci ?? OrtakIstemci;
+            _denemeSuresi = denemeSuresi ?? VarsayilanDenemeSuresi;
         }
 
         public async Task<OneriSonucu> OnerAsync(OneriIstegi istek, IReadOnlyList<Arac> musaitAraclar,
             CancellationToken iptal = default)
         {
             Exception? sonHata = null;
-            foreach (string model in _modeller)
+            var denemeler = new List<ModelDenemesi>();
+            var sira = DenemeSirasi();
+            try
             {
-                try
+                foreach (string model in sira)
                 {
-                    return await ModelleDeneAsync(model, istek, musaitAraclar, iptal).ConfigureAwait(false);
+                    var saat = Stopwatch.StartNew();
+                    void Kaydet(string sonuc) => denemeler.Add(new ModelDenemesi(model, saat.ElapsedMilliseconds, sonuc));
+
+                    // Her modelin kendi süresi vardır; tek bir yavaş model bütün süreyi tüketemez
+                    using var sure = CancellationTokenSource.CreateLinkedTokenSource(iptal);
+                    sure.CancelAfter(_denemeSuresi);
+                    try
+                    {
+                        var sonuc = await ModelleDeneAsync(model, istek, musaitAraclar, sure.Token).ConfigureAwait(false);
+                        Kaydet("200");
+                        // İlk başarı saati korunur: süre dolunca ana model yeniden denenir
+                        if (_calisan?.Ad != model || sira[0] != model) _calisan = new CalisanModel(model, DateTime.UtcNow);
+                        return model == sira[0] ? sonuc : sonuc with { Not = "Yoğunluk nedeniyle yedek model devreye girdi." };
+                    }
+                    // Model bulunamadı (404) ya da meşgul/kota dolu ise sıradaki modele geçilir; diğer hatalar (anahtar, istek) hemen iletilir
+                    catch (HttpRequestException ex)
+                    {
+                        Kaydet(ex.StatusCode is { } kod ? ((int)kod).ToString() : "bağlantı hatası");
+                        if (!MesguldurMu(ex) || iptal.IsCancellationRequested) throw;
+                        sonHata = ex;
+                    }
+                    // Süre dolması da "meşgul" demektir (kullanıcı vazgeçmediyse); yedek modele geçilir
+                    catch (OperationCanceledException ex)
+                    {
+                        Kaydet(iptal.IsCancellationRequested ? "iptal" : "zaman aşımı");
+                        if (iptal.IsCancellationRequested) throw;
+                        sonHata = ex;
+                    }
+                    if (_calisan?.Ad == model) _calisan = null;   // hatırlanan model artık yanıt vermiyor
                 }
-                // Model bulunamadı (404) ya da meşgul/kota dolu ise sıradaki modele geçilir; diğer hatalar (anahtar, istek) hemen iletilir
-                catch (HttpRequestException ex) when (MesguldurMu(ex) && !iptal.IsCancellationRequested)
-                {
-                    sonHata = ex;
-                }
-                // Zaman aşımı da "meşgul" demektir (kullanıcı vazgeçmediyse); yedek modele geçilir
-                catch (TaskCanceledException ex) when (!iptal.IsCancellationRequested)
-                {
-                    sonHata = ex;
-                }
+                throw sonHata!;
             }
-            throw sonHata!;
+            finally
+            {
+                SonDenemeler = denemeler;
+                foreach (var d in denemeler) Trace.WriteLine($"Gemini {d.Model}: {d.Sonuc}, {d.SureMs} ms");   // Visual Studio Output penceresi
+            }
+        }
+
+        // Yakın zamanda çalışan model varsa ilk sıraya alınır, diğerleri yedek olarak arkasında kalır
+        private List<string> DenemeSirasi()
+        {
+            if (_calisan is not { } c || DateTime.UtcNow - c.Zaman > CalisanModelSuresi) return _modeller;
+            return _modeller.OrderBy(m => m == c.Ad ? 0 : 1).ToList();   // OrderBy kararlıdır, kalan sıra bozulmaz
         }
 
         // 404 (model yok), 429 (kota/yoğunluk), 500, 503 (aşırı yüklü), 504 (zaman aşımı) ve bağlantı hataları "meşgul" sayılır
@@ -88,7 +144,7 @@ namespace RentACar.Business.Oneri
                 $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(model)}:generateContent");
             // Anahtar adres satırına değil başlığa yazılır; böylece kayıtlarda (log) görünmez
             mesaj.Headers.Add("x-goog-api-key", _anahtar);
-            mesaj.Content = JsonContent.Create(IstekGovdesi(istek, musaitAraclar));
+            mesaj.Content = JsonContent.Create(IstekGovdesi(model, istek, musaitAraclar), options: JsonAyari);
 
             using var yanit = await _istemci.SendAsync(mesaj, iptal).ConfigureAwait(false);
             if (!yanit.IsSuccessStatusCode)
@@ -101,14 +157,13 @@ namespace RentACar.Business.Oneri
             }
 
             string govde = await yanit.Content.ReadAsStringAsync(iptal).ConfigureAwait(false);
-            // Yedek model kullanıldıysa bu, ekrandaki motor satırında not olarak görünür
             var (oneriler, aciklama, devam) = YanitiCoz(govde, istek, musaitAraclar);
             var sonuc = new OneriSonucu(oneriler, OneriMotoru.Gemini, null, model)
             {
                 Aciklama = aciklama,
                 DevamOnerileri = devam
             };
-            return model == _modeller[0] ? sonuc : sonuc with { Not = "Ana model kullanılamadığı için yedek model devreye girdi." };
+            return sonuc;
         }
 
         // Google hata gövdesi: {"error":{"message":"..."}}. Ekrana sığsın diye mesajın kısa hali alınır.
@@ -134,29 +189,21 @@ namespace RentACar.Business.Oneri
 
         // Gemini'ye SADECE müsait araçların özellikleri, kullanıcının isteği ve son sohbet mesajları gönderilir.
         // Müşteri bilgisi (ad, telefon, TC no...) bu sınıfa hiç gelmez; yazıdaki olası kişisel veri ayrıca maskelenir.
-        private static object IstekGovdesi(OneriIstegi istek, IReadOnlyList<Arac> araclar)
+        private static object IstekGovdesi(string model, OneriIstegi istek, IReadOnlyList<Arac> araclar)
         {
-            var aracListesi = araclar.Select(a =>
+            // Her araç tek satır: alan adları her araçta tekrarlanmadığı için JSON listesine göre çok daha küçüktür
+            var aracListesi = new StringBuilder("aracId|araç|kategori|yakıt|vites|koltuk|bagaj litre|günlük TL\n");
+            foreach (Arac a in araclar)
             {
                 var donanim = KategoriDonanimi.Getir(a.Kategori.Ad);
-                return new
-                {
-                    aracId = a.Id,   // yanıtta aracı eşleştirmek için
-                    marka = a.Marka,
-                    model = a.Model,
-                    kategori = a.Kategori.Ad,
-                    yakit = a.YakitTipi.ToString(),
-                    vites = a.VitesTipi.ToString(),
-                    koltuk = donanim.Koltuk,
-                    bagajLitre = donanim.Bagaj,
-                    gunlukUcretTL = a.GunlukUcret
-                };
-            });
+                aracListesi.Append(CultureInfo.InvariantCulture,
+                    $"{a.Id}|{a.Marka} {a.Model}|{a.Kategori.Ad}|{a.YakitTipi}|{a.VitesTipi}|{donanim.Koltuk}|{donanim.Bagaj}|{a.GunlukUcret:0}\n");
+            }
 
             string soru =
                 $"Kullanıcının isteği: {YolculukAnalizi.KisiselVeriyiMaskele(istek.Metin)}\n" +
                 $"Kiralama süresi: {istek.GunSayisi} gün\n" +
-                $"Müsait araçlar (JSON): {JsonSerializer.Serialize(aracListesi)}";
+                $"Müsait araçlar:\n{aracListesi}";
 
             // Çok turlu sohbet: son 6 mesaj önce gelir, güncel istek (araç listesiyle) en sonda "user" olarak eklenir
             var turlar = new List<(string Rol, string Metin)>();
@@ -179,8 +226,18 @@ namespace RentACar.Business.Oneri
             {
                 systemInstruction = new { parts = new[] { new { text = Talimat } } },
                 contents = birlesik.Select(t => new { role = t.Rol, parts = new[] { new { text = t.Metin } } }).ToArray(),
-                generationConfig = new { responseMimeType = "application/json", responseSchema = YanitSemasi() }
+                generationConfig = UretimAyari(model)
             };
+        }
+
+        // Basit bir seçme işi için uzun düşünmeye gerek yok: Gemini 3 modellerinde düşünme düzeyi "low" yapılır.
+        // ("minimal" kullanılmaz: gemini-3.8-flash bunu 400 ile reddediyor. Eski modeller bu ayarı tanımaz, onlara gönderilmez.)
+        private static Dictionary<string, object> UretimAyari(string model)
+        {
+            var ayar = new Dictionary<string, object> { ["responseMimeType"] = "application/json", ["responseSchema"] = YanitSemasi() };
+            if (model.StartsWith("gemini-3", StringComparison.OrdinalIgnoreCase))
+                ayar["thinkingConfig"] = new { thinkingLevel = "low" };
+            return ayar;
         }
 
         // Yapılandırılmış yanıt şeması: Gemini bu biçimin dışına çıkamaz

@@ -116,15 +116,15 @@ namespace RentACar.UI
             sol.Controls.Add(baslik);
 
             // Sağ: motor rozeti ve "Sohbeti Temizle"
-            var sag = new Panel { Dock = DockStyle.Right, Width = 330 };
-            _motorRozeti = new Rozet { Location = new Point(0, 12) };
+            // Akış paneli: rozet yazısı uzayınca panel de genişler, düğmeyle asla üst üste binmez
+            var sag = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Padding = new Padding(12, 8, 0, 0) };
+            _motorRozeti = new Rozet { Anchor = AnchorStyles.None, Margin = new Padding(0, 0, 12, 0) };
             MotorRozetiniYaz(GeminiHazirMi());
             var temizle = FormYardimci.Dugme("Sohbeti Temizle", Simgeler.Temizle, SohbetiTemizle);
             temizle.Size = new Size(170, 34);
-            temizle.Location = new Point(160, 8);
+            temizle.Margin = new Padding(0);
             sag.Controls.Add(_motorRozeti);
             sag.Controls.Add(temizle);
-            sag.Resize += (s, e) => { temizle.Left = sag.Width - temizle.Width; _motorRozeti.Left = Math.Max(0, temizle.Left - _motorRozeti.Width - 12); };
 
             panel.Controls.Add(sol);
             panel.Controls.Add(sag);
