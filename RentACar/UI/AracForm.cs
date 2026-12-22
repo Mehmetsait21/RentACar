@@ -357,6 +357,17 @@ namespace RentACar.UI
             ListeyiYenile(null);
         }
 
+        /// <summary>Kategoriler sayfasındaki "Araçları Gör": diğer süzgeçler temizlenir, yalnızca bu kategori gösterilir.</summary>
+        public void KategoriyeGoreFiltrele(string kategoriAdi)
+        {
+            _tarihFiltresi = null;
+            _seciliKategori = kategoriAdi;
+            _aramaEdit.Text = string.Empty;
+            _vitesFiltre.SelectedIndex = _yakitFiltre.SelectedIndex = 0;
+            KategoriDugmeleriniKur(_kategoriServisi.Listele().Select(k => k.Ad));
+            ListeyiYenile(null);
+        }
+
         // Tarih filtresi varsa ona göre, yoksa tüm araçları getirir
         private List<Arac> AraclariGetir()
         {

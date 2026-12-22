@@ -27,13 +27,12 @@ namespace RentACar.Business
                 .ToList();
         }
 
-        /// <summary>Her kategori için araç sayısını da içeren özet liste (kategori listesi ekranı için).</summary>
+        /// <summary>Kategoriler sayfasındaki kartlar: ortak kategori sırasıyla, araçlarından hesaplanan özetler.</summary>
         public List<KategoriOzeti> OzetListele()
         {
-            // Araçlar ilişkisiyle birlikte çekilir, LINQ ile sayıya dönüştürülür
             return _kategoriRepo.GetAll(k => k.Araclar)
-                .OrderBy(k => k.Ad)
-                .Select(k => new KategoriOzeti { Id = k.Id, Ad = k.Ad, AracSayisi = k.Araclar.Count })
+                .OrderBy(k => KategoriOzeti.Sira(k.Ad)).ThenBy(k => k.Ad)
+                .Select(k => new KategoriOzeti(k, DateTime.Today))
                 .ToList();
         }
 
@@ -70,9 +69,8 @@ namespace RentACar.Business
 
             // LINQ: bu kategoriye bağlı araç var mı?
             int aracSayisi = _aracRepo.Find(a => a.KategoriId == id).Count;
-            if (aracSayisi > 0)
-                throw new IsKuraliException(
-                    $"Bu kategoriye ait {aracSayisi} araç var. Önce araçları başka kategoriye taşıyın veya silin.");
+            if (KategoriOzeti.SilmeEngeliMetni(aracSayisi) is string neden)
+                throw new IsKuraliException(neden);
 
             _kategoriRepo.Delete(id);
         }

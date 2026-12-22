@@ -288,7 +288,7 @@ namespace RentACar.UI
                 if (_musteri != null && _arac != null)
                 {
                     DateTime alis = Tarih(_alisTarih);
-                    string sart = _arac.Kategori.Ad == KiralamaKurallari.LuksKategori ? "Lüks için en az 25 yaş / 3 yıl" : "en az 21 yaş / 1 yıl";
+                    string sart = "en az " + KiralamaKurallari.SurucuSartiGetir(_arac.Kategori.Ad).Metin;
                     _surucuBilgi.Text = Soluk($"Alış gününe göre: {(_musteri.YasHesapla(alis)?.ToString() ?? "?")} yaş, {_musteri.EhliyetYiliHesapla(alis)} yıllık ehliyet ({sart})");
                 }
                 else _surucuBilgi.Text = "";

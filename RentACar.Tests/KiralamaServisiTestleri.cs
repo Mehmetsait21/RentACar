@@ -154,5 +154,30 @@ namespace RentACar.Tests
             servis.Sil(bos.Id);
             Assert.Null(servis.Getir(bos.Id));
         }
+
+        [Theory]
+        [InlineData("Ekonomik", "%10 indirimli", "21 yaş, 1 yıl ehliyet")]
+        [InlineData("Orta Sınıf", "standart fiyat", "21 yaş, 1 yıl ehliyet")]
+        [InlineData("SUV", "%10 ek ücretli", "21 yaş, 1 yıl ehliyet")]
+        [InlineData("Lüks", "%20 ek ücretli", "25 yaş, 3 yıl ehliyet")]
+        public void Kategori_kartindaki_kurallar_koddan_okunur(string ad, string fiyat, string surucu)
+        {
+            var ozet = new KategoriOzeti(new Kategori { Ad = ad }, DateTime.Today);
+            Assert.Equal(fiyat, ozet.FiyatKurali);
+            Assert.Equal(surucu, ozet.SurucuSarti);
+            Assert.Null(ozet.SilmeEngeli);   // araç yoksa silinebilir
+        }
+
+        [Fact]
+        public void Kategori_ozeti_sirali_gelir_ve_aracli_kategori_silinemez()
+        {
+            using var ctx = new RentACarDbContext();
+            var servis = new KategoriServisi(ctx);
+            var liste = servis.OzetListele();
+            Assert.Equal(new[] { "Ekonomik", "Orta Sınıf", "SUV", "Lüks" }, liste.Select(k => k.Kategori.Ad).Take(4));
+            Assert.All(liste.Take(4), k => { Assert.NotNull(k.SilmeEngeli); Assert.InRange(k.MusaitSayisi, 0, k.AracSayisi); });
+            var ex = Assert.Throws<IsKuraliException>(() => servis.Sil(liste[0].Kategori.Id));
+            Assert.Equal(liste[0].SilmeEngeli, ex.Message);
+        }
     }
 }

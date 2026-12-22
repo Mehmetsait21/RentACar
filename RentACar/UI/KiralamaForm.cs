@@ -99,7 +99,7 @@ namespace RentACar.UI
 
         // ---------------------------------------------------------------- Satır şablonu
 
-        protected override int OgeYuksekligi => 88;
+        protected override int OgeYuksekligi(int genislik) => 88;
 
         protected override IReadOnlyList<string> SablonAlanlari { get; } = new[]
         {
@@ -125,7 +125,7 @@ namespace RentACar.UI
             int foto = dar ? 0 : 118;
             int ic = w - foto - 5 * 14 - 12;
             int Pay(int genis, int darPay) => ic * (dar ? darPay : genis) / 100;
-            return OrtakStil(w, OgeYuksekligi) + DurumGorunumu.Css + @"
+            return OrtakStil(w, OgeYuksekligi(w)) + DurumGorunumu.Css + @"
 .foto { width: 112px; height: 70px; border-radius: 8px; margin-left: 6px; " + (dar ? "display: none;" : "") + @" }
 .s1 { width: " + Pay(23, 23) + @"px; margin-left: 14px; }
 .s2 { width: " + Pay(21, 21) + @"px; margin-left: 14px; }

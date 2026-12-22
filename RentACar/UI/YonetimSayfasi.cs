@@ -66,7 +66,7 @@ namespace RentACar.UI
         protected abstract string Stil(int genislik);
 
         /// <summary>Öğe yüksekliği ve verilen genişlikte kaç sütun olacağı (listelerde 1, kartlarda daha çok).</summary>
-        protected abstract int OgeYuksekligi { get; }
+        protected abstract int OgeYuksekligi(int genislik);
         protected virtual int SutunSayisi(int genislik) => 1;
 
         /// <summary>Çizimden hemen önce satıra özel sınıf atamaları (rozet rengi, pasif düğme...).</summary>
@@ -233,7 +233,8 @@ namespace RentACar.UI
             int genislik = _grid.ClientSize.Width - 2 * Kenar - SystemInformation.VerticalScrollBarWidth;
             if (genislik < 280) return;
             int sutun = Math.Max(1, SutunSayisi(genislik));
-            var boyut = new Size((genislik - Bosluk * (sutun - 1)) / sutun, OgeYuksekligi);
+            int w = (genislik - Bosluk * (sutun - 1)) / sutun;
+            var boyut = new Size(w, OgeYuksekligi(w));
             if (boyut == _ogeBoyutu) return;
             _ogeBoyutu = boyut;
             _liste.OptionsTiles.ItemSize = boyut;

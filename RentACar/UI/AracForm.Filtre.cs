@@ -4,6 +4,7 @@ using DevExpress.Utils;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraGrid;
+using RentACar.Business;
 using RentACar.Entities;
 
 namespace RentACar.UI
@@ -143,9 +144,8 @@ namespace RentACar.UI
             try
             {
                 // Sıra sabit: Tümü, Ekonomik, Orta Sınıf, SUV, Lüks (bilinmeyen kategoriler sona eklenir)
-                string[] sira = { "Ekonomik", "Orta Sınıf", "SUV", "Lüks" };
                 var adlar = new[] { "Tümü" }
-                    .Concat(kategoriler.OrderBy(k => Array.IndexOf(sira, k) < 0 ? int.MaxValue : Array.IndexOf(sira, k)).ThenBy(k => k))
+                    .Concat(kategoriler.OrderBy(KategoriOzeti.Sira).ThenBy(k => k))
                     .ToList();
                 if (_seciliKategori != null && !adlar.Contains(_seciliKategori))
                     _seciliKategori = null;
@@ -161,12 +161,12 @@ namespace RentACar.UI
                 {
                     var dugme = new SimpleButton { Text = ad, Tag = ad, Size = new Size(Math.Max(84, (ad.Length + 5) * 9 + 24), 34), Margin = new Padding(0, 0, 6, 0) };
                     bool secili = (ad == "Tümü" && _seciliKategori == null) || ad == _seciliKategori;
-                    KategoriDugmesiniBoya(dugme, secili);
+                    FormYardimci.FiltreDugmesiniBoya(dugme, secili);
                     dugme.Click += (s, e) =>
                     {
                         _seciliKategori = ad == "Tümü" ? null : ad;
                         foreach (SimpleButton d in _kategoriDugmeleri.Controls.OfType<SimpleButton>())
-                            KategoriDugmesiniBoya(d, d == dugme);
+                            FormYardimci.FiltreDugmesiniBoya(d, d == dugme);
                         FiltreUygula();
                     };
                     _kategoriDugmeleri.Controls.Add(dugme);
@@ -189,20 +189,6 @@ namespace RentACar.UI
                 string ad = (string)d.Tag!;
                 int adet = ad == "Tümü" ? _tumAraclar.Count : (sayilar.TryGetValue(ad, out int n) ? n : 0);
                 d.Text = $"{ad} ({adet})";
-            }
-        }
-
-        // Seçili kategori altın zeminli ve kalın yazılı, diğerleri temanın varsayılan görünümünde
-        private static void KategoriDugmesiniBoya(SimpleButton dugme, bool secili)
-        {
-            dugme.Appearance.Options.UseBackColor = secili;
-            dugme.Appearance.Options.UseForeColor = secili;
-            dugme.Appearance.Options.UseFont = secili;
-            if (secili)
-            {
-                dugme.Appearance.BackColor = Tema.Altin;
-                dugme.Appearance.ForeColor = Tema.AltinUstuYazi;
-                dugme.Appearance.Font = new Font(dugme.Font, FontStyle.Bold);
             }
         }
 

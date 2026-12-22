@@ -171,9 +171,8 @@ namespace RentACar.UI
             _siralama.SelectedIndexChanged += (s, e) => { if (!_yukleniyor) AraclariYukle(); };
 
             var dugmeAkisi = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-            string[] sira = { "Ekonomik", "Orta Sınıf", "SUV", "Lüks" };
             var adlar = new List<string> { "" };
-            adlar.AddRange(_kategoriServisi.Listele().Select(k => k.Ad).OrderBy(a => Array.IndexOf(sira, a) >= 0 ? Array.IndexOf(sira, a) : 99));
+            adlar.AddRange(_kategoriServisi.Listele().Select(k => k.Ad).OrderBy(KategoriOzeti.Sira));
             foreach (string ad in adlar)
             {
                 var d = new CheckButton { Text = ad == "" ? "Tümü" : ad, GroupIndex = 2, Tag = ad, Checked = ad == "", Width = 120, Height = 34 };

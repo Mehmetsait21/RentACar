@@ -2,6 +2,12 @@ using RentACar.Entities;
 
 namespace RentACar.Business
 {
+    /// <summary>Bir kategorinin sürücü şartı.</summary>
+    public sealed record SurucuSarti(int EnAzYas, int EnAzEhliyetYili)
+    {
+        public string Metin => $"{EnAzYas} yaş, {EnAzEhliyetYili} yıl ehliyet";
+    }
+
     /// <summary>
     /// Kiralamanın saf iş kuralları (veritabanına dokunmaz, bu yüzden kolayca test edilir).
     /// Kural bozulursa IsKuraliException ile açık bir Türkçe neden fırlatılır.
@@ -31,15 +37,20 @@ namespace RentACar.Business
                     $"{arac.Marka} {arac.Model} kiralanamaz: {string.Join(", ", sorunlar)} süresi bu kiralama tarihlerinden önce doluyor ya da dolmuş.");
         }
 
+        /// <summary>Kategorinin sürücü şartı: Lüks için 25 yaş / 3 yıl, diğerleri için 21 yaş / 1 yıl. Ekranlar da buradan okur.</summary>
+        public static SurucuSarti SurucuSartiGetir(string? kategoriAdi) => LuksMu(kategoriAdi) ? new(25, 3) : new(21, 1);
+
+        private static bool LuksMu(string? kategoriAdi) =>
+            string.Equals(kategoriAdi?.Trim(), LuksKategori, StringComparison.OrdinalIgnoreCase);
+
         /// <summary>
         /// Sürücü şartı: Lüks kategori için en az 25 yaş ve 3 yıllık ehliyet; diğer kategoriler için 21 yaş ve 1 yıllık ehliyet.
         /// Yaş ve ehliyet süresi alış gününe göre hesaplanır.
         /// </summary>
         public static void SurucuKontrol(Musteri musteri, string? kategoriAdi, DateTime alisGunu)
         {
-            bool luks = string.Equals(kategoriAdi?.Trim(), LuksKategori, StringComparison.OrdinalIgnoreCase);
-            int enAzYas = luks ? 25 : 21;
-            int enAzEhliyetYili = luks ? 3 : 1;
+            bool luks = LuksMu(kategoriAdi);
+            var (enAzYas, enAzEhliyetYili) = SurucuSartiGetir(kategoriAdi);
 
             int? yas = musteri.YasHesapla(alisGunu);
             if (yas is null)

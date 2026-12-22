@@ -156,7 +156,7 @@ namespace RentACar.UI
             MenuOgesiEkle("GENEL", MenuOgesi.Kirala, "Kirala", Simgeler.Kirala, SihirbazOlustur);
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Kiralamalar, "Kiralamalar", Simgeler.Kiralama, KiralamalarOlustur);
             MenuOgesiEkle("YÖNETİM", MenuOgesi.Musteriler, "Müşteriler", Simgeler.Musteri, MusterilerOlustur);
-            MenuOgesiEkle("YÖNETİM", MenuOgesi.Kategoriler, "Kategoriler", Simgeler.Kategori, () => new KategoriForm());
+            MenuOgesiEkle("YÖNETİM", MenuOgesi.Kategoriler, "Kategoriler", Simgeler.Kategori, KategorilerOlustur);
             MenuOgesiEkle("HESABIM", MenuOgesi.Rezervasyonlarim, "Rezervasyonlarım", Simgeler.Kiralama, RezervasyonlarimOlustur);
             MenuOgesiEkle("HESABIM", MenuOgesi.Profilim, "Profilim", Simgeler.Kullanici, () => new ProfilimForm(_oturum));
             MenuOgesiEkle("DESTEK", MenuOgesi.AracAsistani, "Araç Asistanı", Simgeler.Asistan, AsistanOlustur);
@@ -343,6 +343,14 @@ namespace RentACar.UI
         {
             var sayfa = new MusteriForm();
             sayfa.KiralaIstendi += id => { if (SayfaAc(MenuOgesi.Kirala) is KiralamaSihirbaziForm sihirbaz) sihirbaz.Baslat(musteriId: id); };
+            return sayfa;
+        }
+
+        // Kategoriler: "Araçları Gör" Araçlar sayfasını o kategoriyle açar
+        private KategoriForm KategorilerOlustur()
+        {
+            var sayfa = new KategoriForm();
+            sayfa.AraclarIstendi += ad => { if (SayfaAc(MenuOgesi.Araclar) is AracForm araclar) araclar.KategoriyeGoreFiltrele(ad); };
             return sayfa;
         }
 

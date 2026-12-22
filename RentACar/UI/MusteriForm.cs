@@ -81,7 +81,7 @@ namespace RentACar.UI
 
         // ---------------------------------------------------------------- Satır şablonu
 
-        protected override int OgeYuksekligi => 76;
+        protected override int OgeYuksekligi(int genislik) => 76;
 
         protected override IReadOnlyList<string> SablonAlanlari { get; } = new[]
         {
@@ -105,7 +105,7 @@ namespace RentACar.UI
             bool dar = w < 760;   // detay paneli açıkken yazılar küçülür, sütunlar yine sığar
             int ic = w - 58 - 5 * 12 - 20;
             int Pay(int yuzde) => ic * yuzde / 100;
-            return OrtakStil(w, OgeYuksekligi) + @"
+            return OrtakStil(w, OgeYuksekligi(w)) + @"
 .avatar { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; margin-left: 14px; border-radius: 21px; background-color: #c9a45c; color: #1c160a; font-size: 11pt; font-weight: bold; }
 .s1 { width: " + Pay(24) + @"px; margin-left: 12px; }
 .s2 { width: " + Pay(31) + @"px; margin-left: 12px; }
