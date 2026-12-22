@@ -22,6 +22,14 @@ Aşağıdaki kurallar bu repoda yapılan her değişiklik için geçerlidir.
 - Kiralamalar, Müşteriler ve Kategoriler `YonetimSayfasi<TSatir>` temelinden türer (`RentACar/UI/YonetimSayfasi.cs`); yeni yönetim sayfası da ondan türetilir. Detay `DetayPaneli`, küçük pencereler `KucukIslemFormu`, Excel `ExcelAktarici` ile yapılır.
 - DevExpress HTML/CSS şablonlarında `width`/`height` padding ve border'ı içermez (`box-sizing` desteklenmez); bunlar elle düşülür.
 
+### Ekran boyutu ve ölçek (DPI)
+- Uygulama PerMonitorV2'dir. Boyutlar 96 DPI'ya göre yazılır; her form kurulumunun sonunda `Olcek.Uygula(this)` çağrılır. Sonradan eklenen kontroller `Olcek.Buyut(...)`, `Resize`/çizim içindeki sayılar `Olcek.Px(...)` ile ölçeklenir. TileView öğe boyutu ve HTML/CSS px değerleri kendiliğinden ölçeklenir; onlara `Olcek.Mantiksal(...)` ile 96 DPI değeri verilir.
+- Pencereler `PencereYerlesimi` kullanır (`EkraniKapla`, `EkranaSigdir`). Yan yana kartlar `KartIzgarasi`, düğme satırları `IkiYanliSatir` ile dizilir; en dar pencere 1024×600'dür.
+
+### Dosya yolları ve günlük
+- Yazılan her dosya `UygulamaYollari` üzerinden `%LocalAppData%\TaysiRentACar` altına gider; program klasörüne yazılmaz, kodda sabit yol kullanılmaz. Denemede `TAYSI_VERI_KLASORU` ortam değişkeniyle başka klasör verilir.
+- Yakalanmayan hatalar `HataYakalayici`'ya düşer, `Gunluk` ile yazılır (anahtar ve kişisel bilgiler yıldızlanır).
+
 ## Veritabanı
 - SQLite + Entity Framework Core.
 - **Microsoft Access kullanmak yasaktır.**

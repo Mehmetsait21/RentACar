@@ -73,3 +73,6 @@ Desktop.ini
 
 # --- Kişisel notlar (repoya gitmez) ---
 NOTLARIM.*
+
+# --- Dağıtım paketi (dotnet publish çıktısı) ---
+yayin/

@@ -93,7 +93,7 @@ Araç, kategori, müşteri, kiralama ve ödeme yönetimi yapılır; ayrıca yapa
 ```powershell
 dotnet run --project RentACar
 ```
-İlk açılışta `rentacar.db` uygulama klasöründe otomatik oluşturulur ve örnek veriler (araçlar, kategoriler, müşteriler) eklenir.
+İlk açılışta `rentacar.db`, `%LocalAppData%\TaysiRentACar` klasöründe otomatik oluşturulur ve örnek veriler (araçlar, kategoriler, müşteriler) eklenir. Web sitesi de aynı dosyayı kullanır.
 
 ### Web sitesi
 ```powershell
@@ -101,8 +101,56 @@ dotnet run --project RentACar.Web
 ```
 Ardından tarayıcıda <http://localhost:5287> adresini açın. Kolay yol: proje kökündeki **`web-baslat.bat`** dosyasına çift tıklayın (siteyi başlatır, tarayıcıyı açar).
 
-### Visual Studio'suz çalıştırma
-Hazır (self-contained) yayın için: `dotnet publish RentACar -c Release -r win-x64 --self-contained -o <klasör>` (ARM bilgisayar için `win-arm64`). Çıkan klasördeki `RentACar.exe` doğrudan çalışır.
+## Başka bilgisayarda çalıştırma
+
+### 1. Kaynak koddan açma (geliştirme için)
+
+| Gereken | Sürüm |
+|---|---|
+| Windows | 10 veya 11 (64 bit) |
+| Visual Studio | 2026 ya da 2022 (17.12 ve sonrası), **.NET masaüstü geliştirme** iş yükü kurulu |
+| .NET SDK | 9.0 (`dotnet --list-sdks` ile görülür) |
+| DevExpress WinForms | **26.1.5** (lisanslı ya da deneme sürümü). Sürüm `RentACar/RentACar.csproj` içindekiyle aynı olmalıdır |
+
+1. DevExpress 26.1'i kurun. Kurulum, paketleri bilgisayara koyar ve "DevExpress 26.1 Local" adlı NuGet kaynağını ekler. `dotnet nuget list source` çıktısında bu kaynak yoksa elle ekleyin:
+   ```powershell
+   dotnet nuget add source "C:\Program Files\DevExpress 26.1\Components\System\Components\Packages" -n "DevExpress 26.1 Local"
+   ```
+2. Repoyu indirin: `git clone <repo adresi>`
+3. `RentACar.sln` dosyasını Visual Studio'da açın, `RentACar` projesini başlangıç projesi yapın ve F5'e basın. İlk derlemede paketler indiği için internet gerekir.
+
+### 2. Kurulum paketiyle açma (yalnızca kullanmak için)
+
+Bu yolda hedef bilgisayarda Visual Studio, .NET ya da DevExpress **gerekmez**; hepsi paketin içindedir.
+
+Geliştirme bilgisayarında paketi hazırlayın (proje kökünde, PowerShell):
+```powershell
+dotnet publish RentACar -c Release -r win-x64 --self-contained -o yayin\TaysiRentACar
+Compress-Archive yayin\TaysiRentACar yayin\TaysiRentACar.zip -Force
+```
+(ARM işlemcili bilgisayar için `win-x64` yerine `win-arm64` yazın.)
+
+Diğer bilgisayarda:
+1. `TaysiRentACar.zip` dosyasını kopyalayıp bir klasöre çıkarın (zip'in içinden çalıştırmayın).
+2. `RentACar.exe` dosyasına çift tıklayın. Uygulama imzasız olduğu için Windows "Bilgisayarınızı korudu" uyarısı verebilir: **Ek bilgi → Yine de çalıştır**.
+3. İlk açılışta yönetici hesabını oluşturun.
+
+> Şu an tek dosyalık bir `Kurulum.exe` yoktur; dağıtım bu zip paketiyle yapılır. DevExpress deneme sürümüyle derlenen uygulama, açılışta DevExpress'in deneme uyarısını gösterebilir.
+
+### Dosyalar nerede?
+
+Program klasörüne hiçbir şey yazılmaz; her Windows kullanıcısının verisi kendi klasöründedir:
+
+| Dosya | Yer |
+|---|---|
+| Veritabanı | `%LocalAppData%\TaysiRentACar\rentacar.db` |
+| Tema seçimi | `%LocalAppData%\TaysiRentACar\tema-v2.txt` |
+| Hata günlükleri (30 gün saklanır) | `%LocalAppData%\TaysiRentACar\Gunluk\` |
+
+- Eski sürümde veritabanı `.exe` dosyasının yanındaydı. Yeni konumda veritabanı yoksa ilk açılışta oradan kopyalanır; eski dosya silinmez.
+- Kayıtları başka bilgisayara taşımak için uygulama kapalıyken `rentacar.db` dosyasını aynı klasöre kopyalayın.
+- İnternet ya da `GEMINI_API_KEY` yoksa uygulama yine açılır; Araç Asistanı kural tabanlı çalışır.
+- Ekran: 1366×768'den 4K'ya kadar, %100–%150 ölçekte çalışacak şekilde tasarlanmıştır.
 
 ## Yapay zekâ özelliği: Araç Asistanı
 
