@@ -22,6 +22,9 @@ Aşağıdaki kurallar bu repoda yapılan her değişiklik için geçerlidir.
 - Kiralamalar, Müşteriler ve Kategoriler `YonetimSayfasi<TSatir>` temelinden türer (`RentACar/UI/YonetimSayfasi.cs`); yeni yönetim sayfası da ondan türetilir. Detay `DetayPaneli`, küçük pencereler `KucukIslemFormu`, Excel `ExcelAktarici` ile yapılır.
 - DevExpress HTML/CSS şablonlarında `width`/`height` padding ve border'ı içermez (`box-sizing` desteklenmez); bunlar elle düşülür.
 
+- DevExpress CSS'i bitişik seçiciyi (`.durum.kirada`) uygulamaz; ek sınıf tek başına yazılır (`.kirada`). Şablona ve LabelControl'e metin yazarken `HtmlEncode` kullanılmaz (Türkçe harfler bozulur).
+- Araç durumu renkleri her yerde aynıdır: Müsait yeşil, Kirada kırmızı, Bakımda turuncu (`DurumGorunumu.AracRengi`).
+
 ### Ekran boyutu ve ölçek (DPI)
 - Uygulama PerMonitorV2'dir. Boyutlar 96 DPI'ya göre yazılır; her form kurulumunun sonunda `Olcek.Uygula(this)` çağrılır. Sonradan eklenen kontroller `Olcek.Buyut(...)`, `Resize`/çizim içindeki sayılar `Olcek.Px(...)` ile ölçeklenir. TileView öğe boyutu ve HTML/CSS px değerleri kendiliğinden ölçeklenir; onlara `Olcek.Mantiksal(...)` ile 96 DPI değeri verilir.
 - Pencereler `PencereYerlesimi` kullanır (`EkraniKapla`, `EkranaSigdir`). Yan yana kartlar `KartIzgarasi`, düğme satırları `IkiYanliSatir` ile dizilir; en dar pencere 1024×600'dür.
@@ -83,3 +86,5 @@ Proje aşağıdaki klasörlere ayrılır:
 - Veritabanı şema sürümü `VeritabaniBaslatici.SemaSurumu` sabitindedir (SQLite `PRAGMA user_version`). Sürüm eskiyse `rentacar.db` tarihli yedek adıyla (`rentacar.yedek-YYYYMMDD-HHmmss.db`) yeniden adlandırılır ve yeni şemayla temiz bir veritabanı oluşturulur. Tablo/sütun eklenince sürüm artırılır.
 - Kiralama Sihirbazı (`RentACar/UI/KiralamaSihirbaziForm*.cs`, "Kirala" menüsü): 5 adım (Tarih ve Şube → Araç → Güvence ve Ekstralar → Sürücü → Özet ve Onay) + başarı ekranı. Yönetici ve müşteri aynı sihirbazı kullanır; araç kartı/detay "Kirala" ve Ana Sayfa "Müsait Araçları Göster" ön seçimlerle bu sihirbazı açar. Tüm kurallar iş katmanında: `KiralamaKurallari` (poliçe, sürücü yaşı/ehliyeti), `KampanyaKoduDogrulayici`, `KiralamaServisi.KiralamaBaslat(KiralamaIstegi)`.
 - Fiyat: mevcut `IFiyatHesaplayici` değişmez; `FiyatDokumuFabrikasi` Decorator zincirini kurar (kampanya → güvence → ek hizmet) ve kalem kalem `FiyatDokumu` döndürür. Testler: `RentACar.Tests` (xUnit), `dotnet test RentACar.Tests`.
+- PDF sözleşme: `KiralamaServisi.SozlesmeBilgisiGetir` (TC maskeli bilgi) → `SozlesmeRaporu` (XtraReports, A4) → `SozlesmeOnizlemeForm`. Şart metinlerinin tek kaynağı `KiralamaSartlari`dır.
+- Demo verileri: `DemoVeriServisi` (25 kiralama, 10 uydurma müşteri); düğmesi yönetici Ana Sayfa'sındadır, `Islem.DemoVeriYukle` yetkisi ister, demo müşterilerinin TC numaraları kayıtlıysa yeniden yüklemez.

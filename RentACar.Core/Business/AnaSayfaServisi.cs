@@ -11,7 +11,12 @@ namespace RentACar.Business
         int BakimdaArac,
         int AktifKiralama,
         int BugunTeslimEdilecek,
-        decimal ToplamTahsilat);
+        decimal ToplamTahsilat,
+        decimal BuAyGelir,
+        IReadOnlyList<GunlukGelir> Son30Gun);
+
+    /// <summary>Bir günde alınan ödemelerin toplamı (ödeme yoksa 0).</summary>
+    public sealed record GunlukGelir(DateTime Gun, decimal Tutar);
 
     /// <summary>Ana Sayfa için araç, kiralama ve ödeme istatistiklerini hesaplar.</summary>
     public class AnaSayfaServisi : ServisBase
@@ -42,7 +47,8 @@ namespace RentACar.Business
             int bugunTeslim = aktifler.Count(k => k.BitisTarihi.Date == DateTime.Today);
 
             // Not: SQLite decimal toplamayı veritabanında yapamaz; liste belleğe alınıp LINQ ile toplanır
-            decimal tahsilat = _odemeRepo.GetAll().Sum(o => o.Tutar);
+            List<Odeme> odemeler = _odemeRepo.GetAll();
+            decimal tahsilat = odemeler.Sum(o => o.Tutar);
 
             return new AnaSayfaOzeti(
                 ToplamArac: araclar.Count,
@@ -51,7 +57,24 @@ namespace RentACar.Business
                 BakimdaArac: araclar.Count(a => a.Durum == AracDurumu.Bakimda),
                 AktifKiralama: aktifler.Count,
                 BugunTeslimEdilecek: bugunTeslim,
-                ToplamTahsilat: tahsilat);
+                ToplamTahsilat: tahsilat,
+                BuAyGelir: BuAyGeliriHesapla(odemeler, DateTime.Today),
+                Son30Gun: GunlukGelirleriHesapla(odemeler, DateTime.Today));
         }
+
+        /// <summary>İçinde bulunulan ayda alınan ödemelerin toplamı. Gelir, ödemenin alındığı güne yazılır.</summary>
+        public static decimal BuAyGeliriHesapla(IEnumerable<Odeme> odemeler, DateTime bugun) =>
+            odemeler.Where(o => o.OdemeTarihi.Year == bugun.Year && o.OdemeTarihi.Month == bugun.Month).Sum(o => o.Tutar);
+
+        /// <summary>Bugün dahil son 30 günün günlük gelirleri, eskiden yeniye. Ödeme olmayan günler 0 ile listede kalır.</summary>
+        public static List<GunlukGelir> GunlukGelirleriHesapla(IEnumerable<Odeme> odemeler, DateTime bugun, int gunSayisi = 30)
+        {
+            var toplamlar = odemeler.GroupBy(o => o.OdemeTarihi.Date).ToDictionary(g => g.Key, g => g.Sum(o => o.Tutar));
+            return Enumerable.Range(0, gunSayisi)
+                .Select(i => bugun.Date.AddDays(i - gunSayisi + 1))
+                .Select(gun => new GunlukGelir(gun, toplamlar.GetValueOrDefault(gun)))
+                .ToList();
+        }
+
     }
 }

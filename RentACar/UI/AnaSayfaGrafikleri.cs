@@ -2,18 +2,19 @@ using System.Drawing;
 using DevExpress.Utils;
 using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
-using RentACar.Entities;
+using RentACar.Business;
 
 namespace RentACar.UI
 {
     /// <summary>
-    /// Ana Sayfa'daki iki DevExpress ChartControl grafiği: "Filo Durumu" halka grafiği ve
+    /// Ana Sayfa'daki DevExpress ChartControl grafikleri: "Son 30 Gün Gelir" çubukları, "Filo Durumu" halka grafiği ve
     /// "Kategoriye Göre Gelir" çubuk grafiği. Renkler koyu temaya ve altın vurguya göre seçilmiştir.
     /// </summary>
     public class AnaSayfaGrafikleri
     {
         private readonly ChartControl _filoGrafigi = Grafik();
         private readonly ChartControl _gelirGrafigi = Grafik();
+        private readonly ChartControl _son30GunGrafigi = Grafik();
 
         /// <summary>Başlıklı iki grafik kutusunu yan yana (eşit genişlikte) döndürür.</summary>
         public Control Olustur()
@@ -30,6 +31,41 @@ namespace RentACar.UI
             satir.Controls.Add(sol, 0, 0);
             satir.Controls.Add(sag, 1, 0);
             return satir;
+        }
+
+        /// <summary>"Son 30 Gün Gelir" kutusu (tam genişlik).</summary>
+        public Control Son30GunOlustur() => Kutu("Son 30 Gün Gelir", _son30GunGrafigi);
+
+        /// <summary>Günlük gelir çubuklarını günceller. Ödeme olmayan günler boş görünür; fareyle üzerine gelince gün ve tutar yazar.</summary>
+        public void Son30GunuYaz(IEnumerable<GunlukGelir> gunler)
+        {
+            var seri = new Series("Gelir", ViewType.Bar) { ArgumentScaleType = ScaleType.DateTime };
+            foreach (GunlukGelir g in gunler)
+                seri.Points.Add(new SeriesPoint(g.Gun, (double)g.Tutar));
+            ((BarSeriesView)seri.View).Color = Tema.Altin;
+            ((BarSeriesView)seri.View).BarWidth = 0.6;
+            seri.LabelsVisibility = DefaultBoolean.False;   // 30 çubukta tutarlar üst üste biner; değer ipucunda okunur
+            seri.CrosshairLabelPattern = "{A:d MMMM}: {V:N0} ₺";
+
+            _son30GunGrafigi.Series.Clear();
+            _son30GunGrafigi.Series.Add(seri);
+            _son30GunGrafigi.Legend.Visibility = DefaultBoolean.False;
+            _son30GunGrafigi.CrosshairOptions.ShowArgumentLabels = false;
+            _son30GunGrafigi.CrosshairOptions.GroupHeaderPattern = " ";
+
+            if (_son30GunGrafigi.Diagram is XYDiagram diyagram)
+            {
+                diyagram.AxisX.DateTimeScaleOptions.MeasureUnit = DateTimeMeasureUnit.Day;
+                diyagram.AxisX.DateTimeScaleOptions.GridAlignment = DateTimeGridAlignment.Day;
+                diyagram.AxisX.DateTimeScaleOptions.AutoGrid = false;
+                diyagram.AxisX.DateTimeScaleOptions.GridSpacing = 3;   // üç günde bir tarih yazılır
+                diyagram.AxisX.Label.TextPattern = "{A:d MMM}";
+                diyagram.AxisY.Label.TextPattern = "{V:N0} ₺";
+                // Hiç gelir yokken eksende "0 ₺" tekrarlanmasın
+                if (seri.Points.Cast<SeriesPoint>().All(p => p.Values[0] == 0)) diyagram.AxisY.WholeRange.SetMinMaxValues(0, 1000);
+                else diyagram.AxisY.WholeRange.Auto = true;
+                EksenleriBoya(diyagram);
+            }
         }
 
         /// <summary>Halka grafiğini günceller: durum adı ve araç sayısı.</summary>
@@ -74,10 +110,16 @@ namespace RentACar.UI
             if (_gelirGrafigi.Diagram is XYDiagram diyagram)
             {
                 diyagram.AxisY.Label.TextPattern = "{V:N0}";
-                diyagram.AxisY.GridLines.Color = Color.FromArgb(60, 255, 255, 255);
-                diyagram.AxisX.Label.TextColor = Tema.SolukYazi;
-                diyagram.AxisY.Label.TextColor = Tema.SolukYazi;
+                EksenleriBoya(diyagram);
             }
+        }
+
+        // Izgara ve eksen yazıları geri planda kalsın, çubuklar öne çıksın
+        private static void EksenleriBoya(XYDiagram diyagram)
+        {
+            diyagram.AxisY.GridLines.Color = Color.FromArgb(60, 255, 255, 255);
+            diyagram.AxisX.Label.TextColor = Tema.SolukYazi;
+            diyagram.AxisY.Label.TextColor = Tema.SolukYazi;
         }
 
         private static ChartControl Grafik()

@@ -6,6 +6,7 @@ using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Columns;
 using DevExpress.XtraGrid.Views.Base;
 using DevExpress.XtraGrid.Views.Grid;
+using RentACar.Business;
 using RentACar.Entities;
 
 namespace RentACar.UI
@@ -18,7 +19,7 @@ namespace RentACar.UI
         public string Musteri { get; init; } = string.Empty;
         public string Tarihler { get; init; } = string.Empty;
         public decimal Tutar { get; init; }
-        public KiralamaDurumu Durum { get; init; }
+        public GorunurDurum Durum { get; init; }
     }
 
     /// <summary>
@@ -87,26 +88,23 @@ namespace RentACar.UI
                 Musteri = $"{k.Musteri.Ad} {k.Musteri.Soyad}",
                 Tarihler = $"{k.BaslangicTarihi:dd.MM.yyyy} – {k.BitisTarihi:dd.MM.yyyy}",
                 Tutar = k.ToplamUcret,
-                Durum = k.Durum
+                Durum = KiralamaServisi.GorunurDurumuHesapla(k, DateTime.Today)   // Kullanımda / Gecikmiş / Teslim Bekliyor ...
             }).ToList();
         }
 
         // Durum sütunu: düz yazı yerine renkli, yuvarlak köşeli rozet çizilir
         private void DurumRozetiCiz(object? sender, RowCellCustomDrawEventArgs e)
         {
-            if (e.Column.FieldName != nameof(SonKiralamaSatiri.Durum) || e.CellValue is not KiralamaDurumu durum)
+            if (e.Column.FieldName != nameof(SonKiralamaSatiri.Durum) || e.CellValue is not GorunurDurum durum)
                 return;
 
-            e.DefaultDraw();   // hücre zemini normal çizilir, rozet üstüne eklenir
+            e.DisplayText = string.Empty;   // hücrenin kendi yazısı rozetin altında ikinci kez görünmesin
+            e.DefaultDraw();                // hücre zemini normal çizilir, rozet üstüne eklenir
             e.Handled = true;
 
-            Color renk = durum switch
-            {
-                KiralamaDurumu.Aktif => Tema.Basarili,
-                KiralamaDurumu.Iptal => Tema.Tehlike,
-                _ => Color.FromArgb(96, 140, 200)   // Tamamlandı
-            };
-            string metin = EnumYardimci.Metin(durum);
+            // Kiralamalar sayfasıyla aynı ad ve renkler
+            Color renk = DurumGorunumu.Renk(durum);
+            string metin = DurumGorunumu.KisaMetin(durum);
 
             var g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;

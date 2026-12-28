@@ -39,6 +39,8 @@ namespace RentACar.UI
         private IstatistikKarti _kiradaKart = null!;
         private IstatistikKarti _aktifKart = null!;
         private IstatistikKarti _tahsilatKart = null!;
+        private IstatistikKarti _buAyKart = null!;
+        private IstatistikKarti _bugunDonecekKart = null!;
 
         private readonly SonKiralamalarListesi _sonKiralamalar = new();
 
@@ -94,6 +96,7 @@ namespace RentACar.UI
                 sonKutu.Controls.Add(liste);
                 _kaydirma.Controls.Add(Bolum(sonKutu, 420));
                 _kaydirma.Controls.Add(Bolum(_grafikler.Olustur(), 360));
+                _kaydirma.Controls.Add(Bolum(_grafikler.Son30GunOlustur(), 300));
                 _kaydirma.Controls.Add(Bolum(KartlariOlustur()));
             }
             if (_oturum.Yapabilir(Islem.DemoVeriYukle))
@@ -322,21 +325,25 @@ namespace RentACar.UI
 
         // ---------------------------------------------------------------- İstatistik kartları
 
-        // 4 kart eşit genişlikte yan yana dizilir; kartlara tıklayınca ilgili sayfa açılır
+        // 6 kart üçerli iki satırda dizilir (dar pencerede ikişerli); kartlara tıklayınca ilgili sayfa açılır
         private KartIzgarasi KartlariOlustur()
         {
             _musaitKart = new IstatistikKarti("Müsait Araç", "svgimages/icon%20builder/actions_checkcircled.svg", Tema.Basarili);
             _kiradaKart = new IstatistikKarti("Kirada", Simgeler.Kirala, Tema.Tehlike);
             _aktifKart = new IstatistikKarti("Aktif Kiralama", Simgeler.Kiralama, Tema.Altin);
             _tahsilatKart = new IstatistikKarti("Toplam Tahsilat", "svgimages/dashboards/currency.svg", Tema.Basarili);
+            _buAyKart = new IstatistikKarti("Bu Ay Gelir", "svgimages/dashboards/currency.svg", Tema.Altin);
+            _bugunDonecekKart = new IstatistikKarti("Bugün Dönecek", Simgeler.Kiralama, Tema.Uyari);
 
             _musaitKart.Tiklandi += (s, e) => SayfaIstendi?.Invoke(HedefSayfa.Araclar);
             _kiradaKart.Tiklandi += (s, e) => SayfaIstendi?.Invoke(HedefSayfa.Araclar);
             _aktifKart.Tiklandi += (s, e) => SayfaIstendi?.Invoke(HedefSayfa.Kiralamalar);
             _tahsilatKart.Tiklandi += (s, e) => SayfaIstendi?.Invoke(HedefSayfa.Kiralamalar);
+            _buAyKart.Tiklandi += (s, e) => SayfaIstendi?.Invoke(HedefSayfa.Kiralamalar);
+            _bugunDonecekKart.Tiklandi += (s, e) => SayfaIstendi?.Invoke(HedefSayfa.Kiralamalar);
 
-            var izgara = new KartIzgarasi(enAzGenislik: 205, satirYuksekligi: 92, aralik: 14, enCokSutun: 4) { BackColor = Color.Transparent };
-            izgara.Controls.AddRange(new Control[] { _musaitKart, _kiradaKart, _aktifKart, _tahsilatKart });
+            var izgara = new KartIzgarasi(enAzGenislik: 205, satirYuksekligi: 92, aralik: 14, enCokSutun: 3) { BackColor = Color.Transparent };
+            izgara.Controls.AddRange(new Control[] { _musaitKart, _kiradaKart, _aktifKart, _bugunDonecekKart, _buAyKart, _tahsilatKart });
             return izgara;
         }
 
@@ -409,11 +416,14 @@ namespace RentACar.UI
             _kiradaKart.DegerYaz(ozet.KiradaArac.ToString());
             _aktifKart.DegerYaz(ozet.AktifKiralama.ToString());
             _tahsilatKart.DegerYaz(ozet.ToplamTahsilat.ToString("N0", Tr) + " ₺");
+            _buAyKart.DegerYaz(ozet.BuAyGelir.ToString("N0", Tr) + " ₺");
+            _bugunDonecekKart.DegerYaz(ozet.BugunTeslimEdilecek.ToString());
         }
 
         // Grafikler: filo durumu sayıları ve kategoriye göre tahsil edilen tutarlar (iptaller dahil değil)
         private void GrafikleriYaz(AnaSayfaOzeti ozet, List<Arac> araclar)
         {
+            _grafikler.Son30GunuYaz(ozet.Son30Gun);
             _grafikler.FiloyuYaz(ozet.MusaitArac, ozet.KiradaArac, ozet.BakimdaArac);
 
             // Kiralamada araç kategorisi yüklü gelmediği için araç listesinden eşleştirilir (AracId -> kategori adı)
