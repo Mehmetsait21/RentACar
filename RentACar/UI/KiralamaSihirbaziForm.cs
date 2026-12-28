@@ -312,7 +312,6 @@ namespace RentACar.UI
             CubuguBoya(adim);
 
             _geriDugme.Visible = adim > 0;
-            _devamDugme.Text = adim == AdimSayisi - 1 ? "Kiralamayı Onayla" : "Devam";
             OnayDugmesiniGuncelle();
 
             // Adıma girerken o adımın içeriği güncel seçimlere göre yenilenir

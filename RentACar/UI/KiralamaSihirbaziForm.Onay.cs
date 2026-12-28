@@ -5,6 +5,7 @@ using DevExpress.XtraEditors.DXErrorProvider;
 using LayoutVisibility = DevExpress.XtraLayout.Utils.LayoutVisibility;
 using RentACar.Business;
 using RentACar.Business.FiyatHesaplama;
+using RentACar.Business.Odemeler;
 using RentACar.Business.Vitrin;
 using RentACar.Entities;
 
@@ -19,6 +20,8 @@ namespace RentACar.UI
         private TextEdit _kodEdit = null!;
         private CheckEdit _sartlar = null!;
         private TableLayoutPanel _onayKarti = null!;
+        private SecimKarti _subedeOdeKarti = null!, _kartlaOdeKarti = null!;
+        private bool _kartlaOde;   // false: teslimde şubede ödenecek (varsayılan)
 
         private Panel Adim5Olustur()
         {
@@ -49,6 +52,8 @@ namespace RentACar.UI
             _kodSonuc.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
             kodBolumu.Controls.AddRange(new Control[] { kodBaslik, _kodEdit, uygula, _kodSonuc });
 
+            Panel odemeBolumu = OdemeBolumuOlustur();
+
             _sartlar = new CheckEdit { Dock = DockStyle.Top, Text = "Kiralama şartlarını okudum ve kabul ediyorum" };
             _sartlar.CheckedChanged += (s, e) => { _hata.SetError(_sartlar, ""); OnayDugmesiniGuncelle(); };
             var sartMetni = new LabelControl
@@ -58,13 +63,61 @@ namespace RentACar.UI
             };
             sartMetni.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
-            // Dock.Top: son eklenen en üstte; üstten alta: başlık, kart, kod, şartlar
+            // Dock.Top: son eklenen en üstte; üstten alta: başlık, kart, kod, ödeme, şartlar
             panel.Controls.Add(sartMetni);
             panel.Controls.Add(_sartlar);
+            panel.Controls.Add(odemeBolumu);
             panel.Controls.Add(kodBolumu);
             panel.Controls.Add(_onayKarti);
             panel.Controls.Add(Baslik("Özet ve Onay", "Bilgileri kontrol edin, varsa kampanya kodunuzu uygulayın ve kiralamayı onaylayın."));
             return panel;
+        }
+
+        /// <summary>Ödeme seçimi: yan yana iki kart, "Teslimde şubede öde" ve "Şimdi kartla öde".</summary>
+        private Panel OdemeBolumuOlustur()
+        {
+            var bolum = new TableLayoutPanel { Dock = DockStyle.Top, Height = 134, ColumnCount = 2, RowCount = 2, Padding = new Padding(0, 0, 0, 12) };
+            bolum.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            bolum.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            bolum.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+            bolum.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+            var baslik = new LabelControl { Text = "<b>Ödeme</b>", AllowHtmlString = true, Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None, Margin = Padding.Empty };
+            bolum.Controls.Add(baslik, 0, 0);
+            bolum.SetColumnSpan(baslik, 2);
+
+            _subedeOdeKarti = OdemeKarti("Teslimde şubede öde", "Ödemeyi aracı teslim alırken şubede yaparsınız.", false);
+            _subedeOdeKarti.Margin = new Padding(0, 0, 8, 0);
+            _kartlaOdeKarti = OdemeKarti("Şimdi kartla öde", "Demo: gerçek ödeme alınmaz. Ödenen kiralama iptal edilemez.", true);
+            _kartlaOdeKarti.Margin = new Padding(8, 0, 0, 0);
+            bolum.Controls.Add(_subedeOdeKarti, 0, 1);
+            bolum.Controls.Add(_kartlaOdeKarti, 1, 1);
+            return bolum;
+        }
+
+        private SecimKarti OdemeKarti(string baslik, string aciklama, bool kartla)
+        {
+            var kart = new SecimKarti { Dock = DockStyle.Fill, Padding = new Padding(16, 12, 16, 8) };
+            var ad = new LabelControl { Text = baslik, Dock = DockStyle.Top, Height = 26, AutoSizeMode = LabelAutoSizeMode.None };
+            ad.Appearance.Font = Tema.Baslik(11.5F);
+            ad.Appearance.BackColor = Color.Transparent;
+            var not = new LabelControl { Text = aciklama, Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None };
+            not.Appearance.ForeColor = Tema.SolukYazi;
+            not.Appearance.BackColor = Color.Transparent;
+            not.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
+            not.Appearance.TextOptions.VAlignment = VertAlignment.Top;
+            kart.Controls.Add(not);
+            kart.Controls.Add(ad);
+            kart.TiklamaBagla(() => OdemeSec(kartla));
+            return kart;
+        }
+
+        private void OdemeSec(bool kartla)
+        {
+            _kartlaOde = kartla;
+            _kartlaOdeKarti.Secili = kartla;
+            _subedeOdeKarti.Secili = !kartla;
+            OnayDugmesiniGuncelle();
         }
 
         /// <summary>"Kiralamayı Onayla" düğmesi, şartlar kutusu işaretlenmeden pasif kalır.</summary>
@@ -72,6 +125,7 @@ namespace RentACar.UI
         {
             if (_devamDugme == null || _sartlar == null) return;
             _devamDugme.Enabled = _adim != AdimSayisi - 1 || _sartlar.Checked;
+            _devamDugme.Text = _adim != AdimSayisi - 1 ? "Devam" : _kartlaOde ? "Kartla Öde ve Onayla" : "Kiralamayı Onayla";
         }
 
         private void OnayAdiminiHazirla()
@@ -209,6 +263,7 @@ namespace RentACar.UI
             }
             _basariBaslik = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 120, AllowHtmlString = true };
             _basariBaslik.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
+            _basariBaslik.Appearance.TextOptions.WordWrap = WordWrap.Wrap;   // olmazsa <br> satır atlatmaz
             _basariOzet = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 110, AllowHtmlString = true };
             _basariOzet.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
             _basariOzet.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
@@ -257,16 +312,26 @@ namespace RentACar.UI
                 IadeSubesi = _farkliSube.Checked ? _iadeSube.EditValue as string : alisSubesi
             };
 
-            Kiralama kiralama;
+            Kiralama? kiralama = null;
+            // Tüm iş kuralları (poliçe, çakışma, sürücü, kampanya) serviste tekrar denetlenir; ödeme varsa aynı transaction'da kaydedilir
+            void Kaydet(IOdemeYontemi? odeme) => kiralama = _kiralama.KiralamaBaslat(istek, odeme);
             try
             {
-                kiralama = _kiralama.KiralamaBaslat(istek);   // tüm iş kuralları (poliçe, çakışma, sürücü, kampanya) burada tekrar denetlenir
+                if (_kartlaOde)
+                {
+                    FiyatDokumu dokum = _kiralama.FiyatDokumuHesapla(istek.AracId, istek.Baslangic, istek.Bitis,
+                        istek.GuvencePaketiId, istek.EkHizmetIdleri, istek.KampanyaKodu);
+                    using var kartEkrani = new KartOdemeForm(dokum.Toplam, Kaydet);   // Kaydet, kart ekranı içinden çalışır; ret gelirse pencere açık kalır
+                    kartEkrani.ShowDialog(this);
+                }
+                else Kaydet(null);
             }
             catch (IsKuraliException ex)
             {
                 FormYardimci.UyariGoster(ex.Message);
                 return;
             }
+            if (kiralama == null) return;   // kart ekranından vazgeçildi: hiçbir kayıt oluşmadı, son adımda kalınır
 
             _sonKiralamaId = kiralama.Id;
             FormBildirici.KiralamaDegistiBildir();   // diğer sayfalardaki listeler yenilensin
@@ -276,7 +341,10 @@ namespace RentACar.UI
                                  $"<size=20><b><color={ColorTranslator.ToHtml(Tema.Altin)}>{kiralama.RezervasyonNo}</color></b></size>";
             _basariOzet.Text = $"<size=11><b>{_arac.Marka} {_arac.Model}</b> — {bas:dd MMM yyyy} → {bit:dd MMM yyyy}<br>" +
                                $"{Soluk(_musteri.AdSoyad)}<br><br>" +
-                               $"Toplam: <b>{Para(kiralama.ToplamUcret)}</b></size>";
+                               $"Toplam: <b>{Para(kiralama.ToplamUcret)}</b>   " +
+                               (kiralama.KalanBorc == 0
+                                   ? $"<color={ColorTranslator.ToHtml(Tema.Basarili)}><b>Kartla ödendi (demo)</b></color>"
+                                   : Soluk("Teslimde şubede ödenecek")) + "</size>";
             _basariGit.Text = YoneticiMi ? "Kiralamalar'a git" : "Rezervasyonlarım'a git";
             AdimaGit(BasariAdimi);
         }
@@ -314,6 +382,7 @@ namespace RentACar.UI
                 _kodEdit.Text = "";
                 _kodSonuc.Text = "";
                 _sartlar.Checked = false;
+                OdemeSec(false);
             }
             finally { _yukleniyor = false; }
             Adim1Degisti(_alisTarih);

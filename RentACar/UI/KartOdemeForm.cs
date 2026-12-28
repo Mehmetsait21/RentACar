@@ -85,9 +85,8 @@ namespace RentACar.UI
         /// <summary>Yazarken rakam dışını atar ve alanı biçimler (4'erli gruplar, AA/YY); imleç aynı rakamın yanında kalır.</summary>
         private void Bicimle(TextEdit alan, int enCok, Func<string, string> bicim)
         {
-            alan.EditValueChanged += (s, e) =>
+            void BicimiVer()
             {
-                if (_bicimleniyor) return;
                 string eski = alan.Text;
                 string yeni = bicim(new string(eski.Where(char.IsAsciiDigit).Take(enCok).ToArray()));
                 if (yeni == eski) return;
@@ -101,6 +100,14 @@ namespace RentACar.UI
                 while (imlec < yeni.Length && soldakiRakam > 0)
                     if (char.IsAsciiDigit(yeni[imlec++])) soldakiRakam--;
                 alan.Select(imlec, 0);
+            }
+
+            alan.EditValueChanged += (s, e) =>
+            {
+                if (_bicimleniyor) return;
+                // Tuş hâlâ işlenirken yazılan metni editör geri alıyor; biçim, tuş bittikten hemen sonra verilir
+                if (alan.ContainsFocus) alan.BeginInvoke(BicimiVer);
+                else BicimiVer();
             };
         }
 
@@ -115,7 +122,9 @@ namespace RentACar.UI
                 _duzen.AddItem("Kart Üzerindeki Ad", _ad);
                 _duzen.AddItem("Kart Numarası", _numara);
                 LayoutControlItem tarih = _duzen.AddItem("Son Kullanma", _tarih);
-                _duzen.AddItem("CVV", _cvv).Move(tarih, DevExpress.XtraLayout.Utils.InsertType.Right);
+                LayoutControlItem cvv = _duzen.AddItem("CVV", _cvv);
+                cvv.TextAlignMode = TextAlignModeItem.AutoSize;   // etiket kendi genişliğinde: alan daralmasın
+                cvv.Move(tarih, DevExpress.XtraLayout.Utils.InsertType.Right);
                 SabitYukseklik(_duzen.AddItem("", _mesaj), 44);
             }
             finally { _duzen.EndUpdate(); }
