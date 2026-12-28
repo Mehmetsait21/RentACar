@@ -9,6 +9,10 @@ namespace RentACar.Business.Vitrin
 
         public Sube? Bul(string? id) => Tumu.Value.FirstOrDefault(s => s.Id == id);
 
+        /// <summary>Kiralamada saklanan şube Id'sinin ekranda gösterilecek adı ("istanbul-kadikoy" → "İstanbul Kadıköy Şubesi"); boşsa "—".</summary>
+        public static string AdGetir(string? id) =>
+            string.IsNullOrWhiteSpace(id) ? "—" : Tumu.Value.FirstOrDefault(s => s.Id == id)?.Ad ?? id;
+
         /// <summary>Ad, şehir ya da adreste arar (büyük/küçük harf ve Türkçe karakter duyarsız).</summary>
         public IEnumerable<Sube> Ara(string? aranan)
         {

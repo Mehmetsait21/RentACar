@@ -5,6 +5,7 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Tile;
 using RentACar.Business;
+using RentACar.Business.Vitrin;
 using RentACar.Entities;
 
 namespace RentACar.UI
@@ -32,7 +33,7 @@ namespace RentACar.UI
             DurumSinifi = DurumGorunumu.CssSinifi(Durum);
 
             RezNoMetni = string.IsNullOrWhiteSpace(k.RezervasyonNo) ? "Rezervasyon no: —" : $"Rezervasyon no: {k.RezervasyonNo}";
-            string alis = k.AlisSubesi ?? "—", iade = k.IadeSubesi ?? alis;
+            string alis = SubeServisi.AdGetir(k.AlisSubesi), iade = SubeServisi.AdGetir(k.IadeSubesi ?? k.AlisSubesi);
             SubeMetni = alis == iade ? $"Alış ve iade: {alis}" : $"Alış: {alis}  ·  İade: {iade}";
             GuvenceMetni = $"Güvence: {k.GuvencePaketi?.Ad ?? "Yok"}";
             var ekler = ekHizmetler.ToList();
@@ -209,6 +210,7 @@ namespace RentACar.UI
   <div class='islem'>
     <div id='sayim' class='sayim'>${GeriSayimMetni}</div>
     <div id='detay' class='dugme detay'>Detay</div>
+    <div id='sozlesme' class='dugme detay'>PDF Sözleşme</div>
     <div id='iptal' class='dugme iptal'>İptal Et</div>
   </div>
 </div>";
@@ -224,6 +226,8 @@ namespace RentACar.UI
                     kalan.ClassName = satir.Kiralama.KalanBorc > 0 ? "deger borc" : "deger odendi";
                 if (e.HtmlElement.FindElementById("iptal") is { } iptal)
                     iptal.ClassName = satir.IptalEdilebilir ? "dugme iptal" : "dugme iptal gizli";
+                if (e.HtmlElement.FindElementById("sozlesme") is { } sozlesme)   // iptal edilenin sözleşmesi olmaz
+                    sozlesme.ClassName = satir.Durum == GorunurDurum.Iptal ? "dugme detay gizli" : "dugme detay";
                 if (e.HtmlElement.FindElementById("not") is { } not)
                     not.ClassName = satir.OdemeNotu.Length > 0 ? "not" : "not gizli";
                 if (e.HtmlElement.FindElementById("sayim") is { } sayim)
@@ -355,6 +359,7 @@ namespace RentACar.UI
         {
             if (_kartlar.GetRow(e.RowHandle) is not RezervasyonSatiri satir) return;
             if (e.ElementId == "detay") { DetayiAc(satir); return; }
+            if (e.ElementId == "sozlesme") { SozlesmeOnizlemeForm.Ac(this, satir.Kiralama.Id); return; }
             if (e.ElementId != "iptal" || !satir.IptalEdilebilir)
                 return;
             if (_oturum.MusteriId is not int musteriId) return;

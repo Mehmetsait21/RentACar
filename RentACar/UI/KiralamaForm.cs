@@ -3,6 +3,7 @@ using DevExpress.Utils.Html;
 using DevExpress.XtraEditors;
 using RentACar.Business;
 using RentACar.Business.FiyatHesaplama;
+using RentACar.Business.Vitrin;
 using RentACar.Entities;
 
 namespace RentACar.UI
@@ -166,8 +167,8 @@ namespace RentACar.UI
             Detay.Satir("Alış", $"{k.BaslangicTarihi:dd.MM.yyyy}");
             Detay.Satir("İade", $"{k.BitisTarihi:dd.MM.yyyy} ({k.GunSayisi} gün)");
             if (k.TeslimTarihi is DateTime teslim) Detay.Satir("Teslim alındı", $"{teslim:dd.MM.yyyy}");
-            Detay.Satir("Alış şubesi", k.AlisSubesi ?? "—");
-            Detay.Satir("İade şubesi", k.IadeSubesi ?? k.AlisSubesi ?? "—");
+            Detay.Satir("Alış şubesi", SubeServisi.AdGetir(k.AlisSubesi));
+            Detay.Satir("İade şubesi", SubeServisi.AdGetir(k.IadeSubesi ?? k.AlisSubesi));
 
             Detay.Bolum("Müşteri");
             Detay.Satir("Ad Soyad", s.Musteri);
@@ -202,6 +203,8 @@ namespace RentACar.UI
                 Detay.Dugme("Teslim Al", Simgeler.Arac, () => TeslimAl(k));
             if (KiralamaServisi.IptalEdilebilirMi(k, DateTime.Today) && odemeler.Count == 0)   // ödemesi alınmış kiralama iptal edilemez
                 Detay.Dugme("İptal Et", Simgeler.Iptal, () => IptalEt(s));
+            if (s.Durum != GorunurDurum.Iptal)
+                Detay.Dugme("PDF Sözleşme", Simgeler.Pdf, () => SozlesmeOnizlemeForm.Ac(this, k.Id));
             return true;
         }
 

@@ -54,10 +54,7 @@ namespace RentACar.UI
             var sartMetni = new LabelControl
             {
                 Dock = DockStyle.Top, Height = 100, AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true, Padding = new Padding(20, 4, 0, 0),
-                Text = Soluk("• Araç, aldığınız yakıt seviyesinde ve kilometre kaydıyla teslim edilmelidir.<br>" +
-                             "• Geç teslimde her gecikme günü günlük ücretin 1,5 katı tahsil edilir.<br>" +
-                             "• Seçtiğiniz güvence paketindeki muafiyet tutarı hasar durumunda sizin payınızdır.<br>" +
-                             "• Başlamış kiralamalar iptal edilemez.")
+                Text = Soluk(string.Join("<br>", KiralamaSartlari.Ozet.Select(m => "• " + m)))   // aynı şartlar PDF sözleşmede de yazar
             };
             sartMetni.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
@@ -197,6 +194,7 @@ namespace RentACar.UI
 
         private LabelControl _basariBaslik = null!, _basariOzet = null!;
         private SimpleButton _basariGit = null!;
+        private int _sonKiralamaId;   // başarı ekranındaki "PDF Sözleşme" düğmesi için
 
         private Panel BasariOlustur()
         {
@@ -219,16 +217,20 @@ namespace RentACar.UI
                 () => SayfaIstendi?.Invoke(YoneticiMi ? MenuOgesi.Kiralamalar : MenuOgesi.Rezervasyonlarim));
             FormYardimci.DugmeyiOneCikar(_basariGit);
             var yeni = FormYardimci.Dugme("Yeni Kiralama", Simgeler.Ekle, Sifirla);
+            var sozlesme = FormYardimci.Dugme("PDF Sözleşme", Simgeler.Pdf, () => SozlesmeOnizlemeForm.Ac(this, _sonKiralamaId));
 
-            var dugmeler = new TableLayoutPanel { Dock = DockStyle.Top, Height = 54, ColumnCount = 4, Padding = new Padding(0, 6, 0, 6) };
+            var dugmeler = new TableLayoutPanel { Dock = DockStyle.Top, Height = 54, ColumnCount = 5, Padding = new Padding(0, 6, 0, 6) };
             dugmeler.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            dugmeler.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260));
-            dugmeler.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 200));
+            dugmeler.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 230));
+            dugmeler.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 180));
+            dugmeler.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
             dugmeler.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             _basariGit.Dock = DockStyle.Fill; _basariGit.Margin = new Padding(0, 0, 10, 0);
-            yeni.Dock = DockStyle.Fill;
+            sozlesme.Dock = DockStyle.Fill; sozlesme.Margin = new Padding(0, 0, 10, 0);
+            yeni.Dock = DockStyle.Fill; yeni.Margin = Padding.Empty;
             dugmeler.Controls.Add(_basariGit, 1, 0);
-            dugmeler.Controls.Add(yeni, 2, 0);
+            dugmeler.Controls.Add(sozlesme, 2, 0);
+            dugmeler.Controls.Add(yeni, 3, 0);
 
             // Üstten alta: simge, başlık+numara, özet, düğmeler (Dock.Top: son eklenen en üstte)
             panel.Controls.Add(dugmeler);
@@ -266,6 +268,7 @@ namespace RentACar.UI
                 return;
             }
 
+            _sonKiralamaId = kiralama.Id;
             FormBildirici.KiralamaDegistiBildir();   // diğer sayfalardaki listeler yenilensin
 
             _basariBaslik.Text = "<size=22><b>Kiralamanız onaylandı</b></size><br><br>" +
