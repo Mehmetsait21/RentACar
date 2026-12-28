@@ -100,6 +100,26 @@ namespace RentACar.Tests
         }
 
         [Theory]
+        [InlineData(2, 2, 3000)]    // 2 gün x 1.000 ₺ x 1,5
+        [InlineData(0, null, null)]
+        public void Gec_iadenin_gunu_ve_ucreti_ayri_okunur(int gecGun, int? gun, int? ucret)
+        {
+            Arac arac = YeniArac(AracDurumu.Kirada);
+            // Kira tutarı uygulamadaki hesaptan gelir; aradaki fark yalnızca gecikme ücretidir
+            arac.KategoriId = _ctx.Kategoriler.Single(x => x.Ad == "Orta Sınıf").Id;
+            Kiralama k = Kirala(arac, -5, -gecGun);
+            k.ToplamUcret = _servis.KiralamaDokumuGetir(k.Id).KiraAraToplami;
+            _ctx.SaveChanges();
+            Assert.Null(_servis.IadeGecikmesiGetir(k));   // henüz iade edilmedi
+
+            _servis.TeslimAl(k.Id, DateTime.Today, arac.Kilometre);
+
+            IadeGecikmesi? gecikme = _servis.IadeGecikmesiGetir(k);
+            Assert.Equal(gun, gecikme?.Gun);
+            Assert.Equal(ucret, (int?)gecikme?.Ucret);
+        }
+
+        [Theory]
         [InlineData(AracDurumu.Kirada, 10, AracDurumu.Musait)]     // yalnızca ileri tarihli rezervasyon var: engel değil
         [InlineData(AracDurumu.Kirada, 0, AracDurumu.Kirada)]      // başka kiralama bugün başladı
         [InlineData(AracDurumu.Bakimda, 10, AracDurumu.Bakimda)]

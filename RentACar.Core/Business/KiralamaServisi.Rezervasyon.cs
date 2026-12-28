@@ -17,8 +17,20 @@ namespace RentACar.Business
         Iptal
     }
 
+    /// <summary>Geç iade edilmiş kiralamanın gecikme günü ve tahsil edilen gecikme ücreti.</summary>
+    public sealed record IadeGecikmesi(int Gun, decimal Ucret);
+
     public partial class KiralamaServisi
     {
+        /// <summary>Kiralama geç iade edildiyse gecikme günü ve ücreti; zamanında iade edildiyse ya da araç hâlâ müşterideyse null.</summary>
+        public IadeGecikmesi? IadeGecikmesiGetir(Kiralama k)
+        {
+            if (k.TeslimTarihi is not DateTime teslim || teslim.Date <= k.BitisTarihi.Date) return null;
+            // Ücret, detaydaki fiyat dökümünün "Gecikme ücreti" kalemidir; iki yerde farklı tutar yazmaz
+            return new IadeGecikmesi((teslim.Date - k.BitisTarihi.Date).Days,
+                KiralamaDokumuGetir(k.Id).TurToplami(KalemTuru.GecikmeUcreti));
+        }
+
         /// <summary>
         /// Rezervasyonun görünür durumunu hesaplar. "Teslim edildi" = aracın müşteriye verildiği an (kiralama başlangıç günü);
         /// araç geri alınana (Tamamlandı) kadar iade tarihi geçerse "Gecikmiş" olur.

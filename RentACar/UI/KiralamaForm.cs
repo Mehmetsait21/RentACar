@@ -13,14 +13,16 @@ namespace RentACar.UI
     {
         private static readonly System.Globalization.CultureInfo Tr = new("tr-TR");
 
-        public KiralamaSatiri(Kiralama k)
+        public KiralamaSatiri(Kiralama k, IadeGecikmesi? gecikme)
         {
             Kiralama = k;
+            Gecikme = gecikme;
             Durum = KiralamaServisi.GorunurDurumuHesapla(k, DateTime.Today);
             Foto = AracFotografi.Kucuk(k.Arac.Plaka);
         }
 
         public Kiralama Kiralama { get; }
+        public IadeGecikmesi? Gecikme { get; }   // yalnızca geç iade edilenlerde dolu
         public GorunurDurum Durum { get; }
         public Image Foto { get; }
 
@@ -32,6 +34,8 @@ namespace RentACar.UI
         public string TarihKisa => Kiralama.BaslangicTarihi.ToString("dd MMM", Tr) + " – " + Kiralama.BitisTarihi.ToString("dd MMM", Tr);   // dar liste için
         public string Sure => KiralamaServisi.GeriSayimMetni(Kiralama, DateTime.Today) ?? $"{Kiralama.GunSayisi} gün";
         public string Tutar => Kiralama.ToplamUcret.ToString("N0", Tr) + " ₺";
+        public string GecikmeGunMetni => Gecikme is { } g ? $"{g.Gun} gün geç iade" : "";
+        public string GecikmeUcretMetni => Gecikme is { } g ? $"Gecikme +{g.Ucret.ToString("N0", Tr)} ₺" : "";
         public string DurumMetni => DurumGorunumu.KisaMetin(Durum);
 
         public string OdemeMetni =>
@@ -95,7 +99,7 @@ namespace RentACar.UI
 
         protected override string AramaIpucu => "Müşteri, araç, plaka veya rezervasyon no ara...";
         protected override string AramaMetni(KiralamaSatiri s) => $"{s.Musteri} {s.Arac} {s.Plaka} {s.RezNo}";
-        protected override List<KiralamaSatiri> VerileriGetir() => _servis.Listele().Select(k => new KiralamaSatiri(k)).ToList();
+        protected override List<KiralamaSatiri> VerileriGetir() => _servis.Listele().Select(k => new KiralamaSatiri(k, _servis.IadeGecikmesiGetir(k))).ToList();
         protected override int IdAl(KiralamaSatiri s) => s.Kiralama.Id;
 
         // ---------------------------------------------------------------- Satır şablonu
@@ -106,7 +110,8 @@ namespace RentACar.UI
         {
             nameof(KiralamaSatiri.Foto), nameof(KiralamaSatiri.Arac), nameof(KiralamaSatiri.Plaka), nameof(KiralamaSatiri.Musteri),
             nameof(KiralamaSatiri.RezNo), nameof(KiralamaSatiri.Tarih), nameof(KiralamaSatiri.TarihKisa), nameof(KiralamaSatiri.Sure), nameof(KiralamaSatiri.Tutar),
-            nameof(KiralamaSatiri.OdemeMetni), nameof(KiralamaSatiri.DurumMetni)
+            nameof(KiralamaSatiri.OdemeMetni), nameof(KiralamaSatiri.DurumMetni),
+            nameof(KiralamaSatiri.GecikmeGunMetni), nameof(KiralamaSatiri.GecikmeUcretMetni)
         };
 
         protected override string Sablon => @"
@@ -114,8 +119,8 @@ namespace RentACar.UI
   <img class='foto' src='${Foto}' />
   <div class='s1'><div class='ana'>${Arac}</div><div class='alt'>${Plaka}</div></div>
   <div class='s2'><div class='ana ince'>${Musteri}</div><div class='alt'>${RezNo}</div></div>
-  <div class='s3'><div class='tarih uzun'>${Tarih}</div><div class='tarih kisa'>${TarihKisa}</div><div class='alt'>${Sure}</div></div>
-  <div class='s4 sag'><div class='ana'>${Tutar}</div><div id='odeme' class='odeme'>${OdemeMetni}</div></div>
+  <div class='s3'><div class='tarih uzun'>${Tarih}</div><div class='tarih kisa'>${TarihKisa}</div><div class='alt'>${Sure}</div><div id='gecGun' class='gecikme gizli'>${GecikmeGunMetni}</div></div>
+  <div class='s4 sag'><div class='ana'>${Tutar}</div><div id='odeme' class='odeme'>${OdemeMetni}</div><div id='gecUcret' class='gecikme gizli'>${GecikmeUcretMetni}</div></div>
   <div class='s5'><div id='durum' class='durum'>${DurumMetni}</div></div>
 </div>";
 
@@ -139,6 +144,7 @@ namespace RentACar.UI
 .tarih { font-size: " + (dar ? "8.5pt" : "10pt") + @"; color: #d0d0d5; }
 ." + (dar ? "uzun" : "kisa") + @" { display: none; }
 .odeme { font-size: " + (dar ? "8pt" : "9pt") + @"; margin-top: 4px; color: #a0a0a5; }
+.gecikme { font-size: " + (dar ? "8pt" : "9pt") + @"; margin-top: 3px; color: #e06060; }
 .borc { color: #e8963c; }
 .odendi { color: #4cb078; }
 .durum { padding: 4px 0; " + (dar ? "font-size: 8pt;" : "") + @" }
@@ -149,6 +155,8 @@ namespace RentACar.UI
         {
             if (kok.FindElementById("kart") is { } kart) kart.ClassName = secili ? "kart secili" : "kart";
             if (kok.FindElementById("durum") is { } durum) durum.ClassName = DurumGorunumu.CssSinifi(s.Durum);
+            foreach (string id in new[] { "gecGun", "gecUcret" })
+                if (kok.FindElementById(id) is { } gecikme) gecikme.ClassName = s.Gecikme != null ? "gecikme" : "gecikme gizli";
             if (kok.FindElementById("odeme") is { } odeme)
                 odeme.ClassName = s.Durum == GorunurDurum.Iptal ? "odeme" : s.Kiralama.KalanBorc > 0 ? "odeme borc" : "odeme odendi";
         }
@@ -167,6 +175,11 @@ namespace RentACar.UI
             Detay.Satir("Alış", $"{k.BaslangicTarihi:dd.MM.yyyy}");
             Detay.Satir("İade", $"{k.BitisTarihi:dd.MM.yyyy} ({k.GunSayisi} gün)");
             if (k.TeslimTarihi is DateTime teslim) Detay.Satir("Teslim alındı", $"{teslim:dd.MM.yyyy}");
+            if (s.Gecikme is { } gecikme)
+            {
+                Detay.Satir("Gecikme", $"{gecikme.Gun} gün", Tema.Tehlike, true);
+                Detay.Satir("Gecikme ücreti", Para(gecikme.Ucret), Tema.Tehlike, true);
+            }
             if (k.AlisKm is int alisKm) Detay.Satir("Alış kilometresi", $"{alisKm.ToString("N0", Tr)} km");
             if (k.IadeKm is int iadeKm) Detay.Satir("İade kilometresi", $"{iadeKm.ToString("N0", Tr)} km");
             Detay.Satir("Alış şubesi", SubeServisi.AdGetir(k.AlisSubesi));
