@@ -1,6 +1,5 @@
 using System.Drawing;
 using System.Globalization;
-using System.Net;
 using DevExpress.Utils;
 using DevExpress.Utils.Html;
 using DevExpress.XtraEditors;
@@ -122,9 +121,12 @@ namespace RentACar.UI
 
         private static string Para(decimal tutar) => tutar.ToString("N0", Tr) + " ₺";
 
+        // Şablona yazılacak metin: yalnızca etiket sanılabilecek < ve > çevrilir. HtmlEncode Türkçe harfleri de kodlar,
+        // DevExpress ise "&amp;" kodunu çözmez; bu yüzden kullanılmaz
+        private static string E(string s) => s.Replace("<", "&lt;").Replace(">", "&gt;");
+
         private static string KartHtml(AsistanOnerisi o)
         {
-            string E(string s) => WebUtility.HtmlEncode(s);
             var arac = o.Arac;
             var (koltuk, bagaj) = KategoriDonanimi.Getir(arac.Kategori.Ad);
             string enUygun = o.EnUygun ? "<div class='rozet enuygun'>En uygun</div>" : string.Empty;
@@ -214,8 +216,8 @@ namespace RentACar.UI
 .ust { height: 36px; }
 .et { width: 130px; font-size: 9.5pt; color: #a0a0a5; }
 .h { width: 200px; font-size: 10.5pt; color: #ffffff; }
-.h.baslik { font-weight: bold; color: #c9a45c; }
-.h.en { font-weight: bold; color: #4cb078; }
+.baslik { font-weight: bold; color: #c9a45c; }
+.en { font-weight: bold; color: #4cb078; }
 ";
 
         private bool _secimGuncelleniyor;
@@ -261,7 +263,6 @@ namespace RentACar.UI
         {
             if (_secilenler.Count < 2) { _karsilastirmaPaneli.Visible = false; return; }
 
-            string E(string s) => WebUtility.HtmlEncode(s);
             var liste = _secilenler;
 
             // (satır adı, hücre metinleri, en iyi hücre indeksleri)

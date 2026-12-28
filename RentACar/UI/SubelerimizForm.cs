@@ -76,7 +76,7 @@ namespace RentACar.UI
             _liste.TileHtmlTemplate.Template = @"
 <div id='kart' class='kart'>
   <div class='ust'><span class='ad'>${Ad}</span></div>
-  <div id='tur' class='tur'>${Tur}</div>
+  <div class='turSatiri'><div id='tur' class='tur'>${Tur}</div></div>
   <div class='adres'>${Adres}</div>
   <div class='saat'>${CalismaSaatleri}</div>
   <div class='tel'>${Telefon}</div>
@@ -161,12 +161,14 @@ namespace RentACar.UI
             Controls.Add(baslik);
         }
 
+        // width/height iç boşluğu (padding) ve kenarlığı içermez; kart sığsın diye 2×16 + 2×12 px elle düşülür
         private static string ListeStili(int genislik) => @"
-.kart { width: " + (genislik - 4) + @"px; height: 146px; border-radius: 12px; background-color: #26262a; border: 2px solid #3c3c42; padding: 12px 16px; }
-.kart.secili { border: 2px solid #c9a45c; background-color: #2e2c28; }
+.kart { width: " + (genislik - 36) + @"px; height: 122px; border-radius: 12px; background-color: #26262a; border: 2px solid #3c3c42; padding: 12px 16px; }
+.secili { border: 2px solid #c9a45c; background-color: #2e2c28; }
 .ad { font-size: 12pt; font-weight: bold; color: #ffffff; }
-.tur { margin-top: 4px; padding: 2px 10px; border-radius: 10px; background-color: #3a3a40; color: #dddddd; font-size: 8.5pt; font-weight: bold; }
-.tur.havalimani { background-color: #c9a45c; color: #1c160a; }
+.turSatiri { display: flex; margin-top: 4px; }
+.tur { padding: 2px 10px; border-radius: 10px; background-color: #3a3a40; color: #dddddd; font-size: 8.5pt; font-weight: bold; }
+.havalimani { background-color: #c9a45c; color: #1c160a; }
 .adres { margin-top: 6px; font-size: 9pt; color: #c8c8cd; }
 .saat { margin-top: 4px; font-size: 9pt; color: #a0a0a5; }
 .tel { margin-top: 4px; font-size: 9.5pt; font-weight: bold; color: #c9a45c; }
@@ -201,8 +203,9 @@ namespace RentACar.UI
 
             string soluk = ColorTranslator.ToHtml(Tema.SolukYazi);
             string altin = ColorTranslator.ToHtml(Tema.Altin);
+            // Metin olduğu gibi yazılır: HtmlEncode Türkçe harfleri "&#214;" yapar, LabelControl bunu geri çevirmez
             string Kutu(string baslik, string metin) =>
-                $"<size=9><b><color={altin}>{baslik}</color></b></size><br><size=12>{System.Net.WebUtility.HtmlEncode(metin)}</size><br><br>";
+                $"<size=9><b><color={altin}>{baslik}</color></b></size><br><size=12>{metin}</size><br><br>";
             _detayBilgi.Text = Kutu("ŞEHİR", sube.Sehir) + Kutu("ADRES", sube.Adres) +
                                Kutu("ÇALIŞMA SAATLERİ", sube.CalismaSaatleri) + Kutu("TELEFON", sube.Telefon);
         }
