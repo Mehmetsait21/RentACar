@@ -39,11 +39,6 @@ namespace RentACar.Business
                 .ToList();
         }
 
-        public Kategori? Getir(int id)
-        {
-            return _kategoriRepo.GetById(id);
-        }
-
         public void Ekle(Kategori kategori)
         {
             AdBenzersizMi(kategori);

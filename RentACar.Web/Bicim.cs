@@ -54,14 +54,5 @@ namespace RentACar.Web
             AracDurumu.Bakimda => "Bakımda",
             _ => durum.ToString()
         };
-
-        /// <summary>Durum rozetinin Bootstrap renk sınıfı.</summary>
-        public static string DurumRozeti(AracDurumu durum) => durum switch
-        {
-            AracDurumu.Musait => "text-bg-success",
-            AracDurumu.Kirada => "text-bg-danger",
-            AracDurumu.Bakimda => "text-bg-warning",
-            _ => "text-bg-secondary"
-        };
     }
 }

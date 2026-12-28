@@ -50,14 +50,6 @@ namespace RentACar.Business
                 .ToList();
         }
 
-        /// <summary>Henüz teslim alınmamış (aktif) kiralamalar.</summary>
-        public List<Kiralama> AktifKiralamalariListele()
-        {
-            return _kiralamaRepo.Find(k => k.Durum == KiralamaDurumu.Aktif, k => k.Arac, k => k.Musteri)
-                .OrderBy(k => k.BitisTarihi)
-                .ToList();
-        }
-
         public Kiralama? Getir(int id)
         {
             return _kiralamaRepo
@@ -68,19 +60,6 @@ namespace RentACar.Business
         // ---------------- Ücret ----------------
 
         /// <summary>
-        /// Kiralama başlatmadan önce formda ücreti göstermek için kullanılır.
-        /// </summary>
-        public decimal TahminiUcretHesapla(int aracId, DateTime baslangic, DateTime bitis)
-        {
-            TarihleriKontrolEt(baslangic, bitis);
-            Arac arac = AraciKategorisiyleGetir(aracId);
-
-            // Kiralama nesnesi sadece gün sayısını hesaplamak için oluşturulur, kaydedilmez
-            var gecici = new Kiralama { BaslangicTarihi = baslangic.Date, BitisTarihi = bitis.Date };
-            return UcretHesapla(arac, gecici.GunSayisi);
-        }
-
-        /// <summary>
         /// Formdaki "fiyat özeti" için hesabın dökümünü verir (kaydetmez).
         /// Tarihler geçersizse IsKuraliException fırlatır.
         /// </summary>
@@ -89,28 +68,12 @@ namespace RentACar.Business
             TarihleriKontrolEt(baslangic, bitis);
             Arac arac = AraciKategorisiyleGetir(aracId);
 
+            // Kiralama nesnesi sadece gün sayısını hesaplamak için oluşturulur, kaydedilmez
             var gecici = new Kiralama { BaslangicTarihi = baslangic.Date, BitisTarihi = bitis.Date };
-            IFiyatHesaplayici hesaplayici = FiyatHesaplayiciFabrikasi.Olustur(arac.Kategori);
-            return hesaplayici.OzetHesapla(arac.GunlukUcret, gecici.GunSayisi);
-        }
-
-        private static decimal UcretHesapla(Arac arac, int gunSayisi)
-        {
             // Çok biçimlilik: fabrika kategoriye göre farklı bir sınıf döndürür,
             // biz sadece IFiyatHesaplayici arayüzünü kullanırız
             IFiyatHesaplayici hesaplayici = FiyatHesaplayiciFabrikasi.Olustur(arac.Kategori);
-            return hesaplayici.Hesapla(arac.GunlukUcret, gunSayisi);
-        }
-
-        // ---------------- Kiralama başlat ----------------
-
-        /// <summary>
-        /// Basit kiralama (güvence/ek hizmet/kampanya yok). Asıl iş KiralamaIstegi alan aşırı yüklemede yapılır;
-        /// böylece eski çağıranlar ve eski fiyatlar aynen çalışır.
-        /// </summary>
-        public Kiralama KiralamaBaslat(int musteriId, int aracId, DateTime baslangic, DateTime bitis)
-        {
-            return KiralamaBaslat(new KiralamaIstegi { MusteriId = musteriId, AracId = aracId, Baslangic = baslangic, Bitis = bitis });
+            return hesaplayici.OzetHesapla(arac.GunlukUcret, gecici.GunSayisi);
         }
 
         // ---------------- Teslim al ----------------

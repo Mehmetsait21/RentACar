@@ -26,9 +26,6 @@ namespace RentACar.Business
         /// <summary>Henüz kimse giriş yapmamışken kullanılan oturum.</summary>
         public IOturum MisafirOturumuAc() => new MisafirOturumu();
 
-        /// <summary>Çıkış yapınca oturum tekrar misafire döner.</summary>
-        public IOturum CikisYap() => new MisafirOturumu();
-
         /// <summary>Veritabanında en az bir yönetici hesabı var mı? (yoksa ilk kurulum ekranı açılır)</summary>
         public bool YoneticiVarMi() => _kullaniciRepo.Find(k => k.Rol == KullaniciRolu.Yonetici).Any();
 

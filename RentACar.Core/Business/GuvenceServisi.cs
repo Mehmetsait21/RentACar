@@ -19,8 +19,6 @@ namespace RentACar.Business
 
         public List<GuvencePaketi> PaketleriListele() => _paketRepo.GetAll().OrderBy(p => p.Sira).ToList();
 
-        public GuvencePaketi? PaketGetir(int id) => _paketRepo.GetById(id);
-
         public List<EkHizmet> EkHizmetleriListele() => _ekHizmetRepo.GetAll().OrderBy(h => h.GunlukUcret).ToList();
     }
 }

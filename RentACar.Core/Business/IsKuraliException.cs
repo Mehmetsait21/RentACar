@@ -12,11 +12,5 @@ namespace RentACar.Business
             : base(mesaj)
         {
         }
-
-        // İç hatayı (ör. veritabanı hatası) kaybetmeden sarmalamak için
-        public IsKuraliException(string mesaj, Exception icHata)
-            : base(mesaj, icHata)
-        {
-        }
     }
 }
