@@ -32,7 +32,7 @@ namespace RentACar.Business
 
         private static readonly IReadOnlySet<Islem> Islemler = new HashSet<Islem>
         {
-            Islem.AracEkleDuzenleSil, Islem.MusteriAdinaKiralamaBaslat, Islem.YonetimOzetiniGor
+            Islem.AracEkleDuzenleSil, Islem.MusteriAdinaKiralamaBaslat, Islem.YonetimOzetiniGor, Islem.DemoVeriYukle
         };
 
         private readonly string _kullaniciAdi;

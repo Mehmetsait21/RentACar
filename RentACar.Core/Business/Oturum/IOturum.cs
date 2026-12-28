@@ -23,7 +23,8 @@ namespace RentACar.Business
         AracEkleDuzenleSil,       // Yeni Araç / Düzenle / Sil
         MusteriAdinaKiralamaBaslat,   // yönetici: müşteri seçerek kiralama başlatır
         KendiAdinaKiralamaBaslat,     // müşteri: kendi hesabıyla kiralama başlatır
-        YonetimOzetiniGor              // Ana Sayfa'daki tahsilat, grafik ve tüm kiralamalar
+        YonetimOzetiniGor,         // Ana Sayfa'daki tahsilat, grafik ve tüm kiralamalar
+        DemoVeriYukle              // Ana Sayfa'daki "Demo Verilerini Yükle" düğmesi
     }
 
     /// <summary>

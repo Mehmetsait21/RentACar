@@ -42,6 +42,10 @@ namespace RentACar.UI
 
         private readonly SonKiralamalarListesi _sonKiralamalar = new();
 
+        // Demo verileri şeridi (yalnızca yetkili oturumda ve veriler yüklenmemişken görünür)
+        private readonly DemoVeriServisi _demoVeri = new();
+        private Panel? _demoSeridi;
+
         // Grafikler
         private readonly AnaSayfaGrafikleri _grafikler = new();
 
@@ -92,6 +96,8 @@ namespace RentACar.UI
                 _kaydirma.Controls.Add(Bolum(_grafikler.Olustur(), 360));
                 _kaydirma.Controls.Add(Bolum(KartlariOlustur()));
             }
+            if (_oturum.Yapabilir(Islem.DemoVeriYukle))
+                _kaydirma.Controls.Add(_demoSeridi = Bolum(DemoSeridiOlustur(), DemoSeridiYuksekligi));
             _kaydirma.Controls.Add(Bolum(HeroOlustur(), 340));
             Controls.Add(_kaydirma);
 
@@ -334,6 +340,41 @@ namespace RentACar.UI
             return izgara;
         }
 
+        // ---------------------------------------------------------------- Demo verileri
+
+        private const int DemoSeridiYuksekligi = 66;
+
+        private Control DemoSeridiOlustur()
+        {
+            var serit = new Panel { BackColor = Tema.PanelZemin, Padding = new Padding(16, 5, 6, 5) };
+            var yazi = new LabelControl { Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None, Text = "Sunum için örnek müşteri ve kiralamalar yükleyebilirsiniz." };
+            yazi.Appearance.ForeColor = Tema.SolukYazi;
+            yazi.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+            var dugme = FormYardimci.Dugme("Demo Verilerini Yükle", Simgeler.Ekle, DemoVerileriniYukle);
+            dugme.Dock = DockStyle.Right;
+            dugme.Width = 220;
+            serit.Controls.Add(yazi);
+            serit.Controls.Add(dugme);
+            return serit;
+        }
+
+        private void DemoVerileriniYukle()
+        {
+            var cevap = XtraMessageBox.Show(
+                "10 uydurma müşteri ve son 60 güne yayılmış 25 kiralama eklenecek. Mevcut kayıtlarınız silinmez, ancak demo kayıtları toplu olarak geri alınamaz.\n\nDevam edilsin mi?",
+                "Demo Verilerini Yükle", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (cevap != DialogResult.Yes) return;
+
+            try
+            {
+                int adet = _demoVeri.Yukle();
+                FormBildirici.KiralamaDegistiBildir();   // bu sayfa ve açık listeler yenilenir
+                FormYardimci.BilgiGoster($"{adet} demo kiralama yüklendi.");
+            }
+            catch (IsKuraliException ex) { FormYardimci.UyariGoster(ex.Message); }
+            catch (Exception ex) { FormYardimci.HataGoster("Demo verileri yüklenirken bir hata oluştu:\n" + ex.Message); }
+        }
+
         // ---------------------------------------------------------------- Veri
 
         /// <summary>Servislerden güncel veriyi alıp ekrana yazar.</summary>
@@ -345,6 +386,7 @@ namespace RentACar.UI
                 List<Arac> araclar = _aracServisi.Listele();
 
                 HeroyuYaz(ozet, araclar);
+                if (_demoSeridi != null) _demoSeridi.Height = _demoVeri.YukluMu() ? 0 : Olcek.Px(DemoSeridiYuksekligi);   // yüklendiyse şerit gizlenir
                 if (_yonetimOzeti)
                 {
                     KartlariYaz(ozet);
