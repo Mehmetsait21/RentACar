@@ -30,7 +30,7 @@ Aşağıdaki fotoğraflar da [Pexels](https://www.pexels.com) üzerinden, Pexels
 
 ## Yeni kasa fotoğrafları (Aralık 2026)
 
-Aşağıdaki 6 fotoğraf, modelle ya da kasayla uyuşmayan eskilerinin yerine Pexels'ten (Pexels lisansı) alınmıştır. 1600×1000 px'e kırpılmış, okunan plakalar piksellendirilmiştir. Fotoğrafçı adı kaynak sayfada görülebilir.
+Aşağıdaki 5 fotoğraf, modelle ya da kasayla uyuşmayan eskilerinin yerine Pexels'ten (Pexels lisansı) alınmıştır. 1600×1000 px'e kırpılmış, okunan plakalar piksellendirilmiştir. Fotoğrafçı adı kaynak sayfada görülebilir.
 
 | Dosya | Veritabanındaki araç | Fotoğrafta görünen | Kaynak sayfa |
 |---|---|---|---|
@@ -58,6 +58,14 @@ Aşağıdaki 11 fotoğraf [Unsplash](https://unsplash.com) üzerinden, ücretsiz
 | `araclar/34-EFG-515.jpg` | Honda Civic | Honda Civic (11. nesil) | I'M ZION | <https://unsplash.com/photos/3co0fhSLk6M> |
 | `araclar/35-YZA-808.jpg` | Tesla Model 3 | Tesla Model 3 (2024 makyajlı kasa) | Bram Van Oost | <https://unsplash.com/photos/W8IvFdsKsl8> |
 | `araclar/35-TUV-707.jpg` | BMW 520i | BMW 5 Serisi (G30, makyajlı; bir önceki kasa) | Maria Klichik | <https://unsplash.com/photos/U8bFa2p4uI0> |
+
+### Wikimedia Commons'tan alınan
+
+CC BY-SA 4.0 lisansı kaynak ve lisansın belirtilmesini, değiştirilmiş hâlinin de aynı lisansla paylaşılmasını ister.
+
+| Dosya | Veritabanındaki araç | Fotoğrafta görünen | Fotoğrafçı | Lisans | Kaynak sayfa |
+|---|---|---|---|---|---|
+| `araclar/06-HJK-616.jpg` | Skoda Octavia | Skoda Octavia (4. nesil, önden ve yandan) | Mike-fiesta | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (16:10 kırpıldı, 1600×1000 px'e küçültüldü) | <https://commons.wikimedia.org/wiki/File:Skoda_Octavia_IV_liftback.jpg> |
 
 ### Tam uygunu bulunamayan
 

@@ -59,8 +59,8 @@ namespace RentACar.Web
         public static string DurumRozeti(AracDurumu durum) => durum switch
         {
             AracDurumu.Musait => "text-bg-success",
-            AracDurumu.Kirada => "text-bg-warning",
-            AracDurumu.Bakimda => "text-bg-danger",
+            AracDurumu.Kirada => "text-bg-danger",
+            AracDurumu.Bakimda => "text-bg-warning",
             _ => "text-bg-secondary"
         };
     }
