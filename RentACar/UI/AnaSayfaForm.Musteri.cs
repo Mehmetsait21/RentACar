@@ -101,20 +101,24 @@ namespace RentACar.UI
             ad.Appearance.BackColor = Color.Transparent;
             ad.Text = $"{k.Arac.Marka} {k.Arac.Model}";
 
-            var bilgi = new LabelControl { Location = new Point(36, 124), Size = new Size(640, 98), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true };
-            bilgi.Appearance.BackColor = Color.Transparent;
-            bilgi.Appearance.TextOptions.VAlignment = VertAlignment.Top;
-            bilgi.Text =
-                $"<size=13><color=#D8D8DD>{k.BaslangicTarihi:d MMMM yyyy} – {k.BitisTarihi:d MMMM yyyy}</color></size> <size=11><color=#A0A0A5>({k.GunSayisi} gün)</color></size><br>" +
-                $"<size=15><b><color={ColorTranslator.ToHtml(Tema.Altin)}>{kalanMetni}</color></b></size><br>" +
-                $"<size=13><color=#D8D8DD>Toplam tutar: </color><b>{k.ToplamUcret.ToString("N0", tr)} ₺</b></size>";
+            // Üç bilgi üç AYRI etikette: tek etikette <br> kaydırma kapalıyken satır atlamıyor, yazılar bitişiyordu
+            LabelControl Satir(int y, string metin)
+            {
+                var s = new LabelControl { Location = new Point(36, y), Size = new Size(640, 30), AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true, Text = metin };
+                s.Appearance.BackColor = Color.Transparent;
+                s.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+                return s;
+            }
+            var tarih = Satir(122, $"<size=13><color=#D8D8DD>{k.BaslangicTarihi.ToString("d MMMM yyyy", tr)} – {k.BitisTarihi.ToString("d MMMM yyyy", tr)}  ·  {k.GunSayisi} gün</color></size>");
+            var sayim = Satir(152, $"<size=15><b><color={ColorTranslator.ToHtml(Tema.Altin)}>{kalanMetni}</color></b></size>");
+            var tutar = Satir(182, $"<size=13><color=#D8D8DD>Toplam tutar: </color><b>{k.ToplamUcret.ToString("N0", tr)} ₺</b></size>");
 
             var dugme = FormYardimci.Dugme("Rezervasyonlarım", Simgeler.Kiralama, () => SayfaIstendi?.Invoke(HedefSayfa.Rezervasyonlarim));
             dugme.Size = new Size(190, 42);
             dugme.Location = new Point(36, 226);
             FormYardimci.DugmeyiOneCikar(dugme);
 
-            foreach (Control c in new Control[] { rozet, ad, bilgi, dugme })
+            foreach (Control c in new Control[] { rozet, ad, tarih, sayim, tutar, dugme })
                 kart.Controls.Add(c);
             return kart;
         }

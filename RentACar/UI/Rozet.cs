@@ -14,7 +14,9 @@ namespace RentACar.UI
 
         public Rozet()
         {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+                     ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;   // köşelerin arkasında alttaki fotoğraf/panel görünsün
             Font = Tema.Yazi(9F, FontStyle.Bold);
         }
 
@@ -44,9 +46,9 @@ namespace RentACar.UI
             if (Text.Length > 0) YaziyaUydur();
         }
 
+        // Zemini (saydam olduğu için alttaki kontrolü) WinForms OnPaintBackground'da çizer; burada yalnızca yuvarlak etiket çizilir
         protected override void OnPaint(PaintEventArgs e)
         {
-            e.Graphics.Clear(Parent?.BackColor ?? Tema.KoyuZemin);
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             using var yol = CizimYardimci.YuvarlakDikdortgen(new RectangleF(0, 0, Width - 1, Height - 1), (Height - 1) / 2f);
             using (var f = new SolidBrush(_zemin))

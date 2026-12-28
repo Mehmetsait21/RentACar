@@ -102,20 +102,20 @@ namespace RentACar.UI
             if (DegradeSagda)
             {
                 var sagAlan = new Rectangle((int)(alan.Width * 0.45), 0, alan.Width - (int)(alan.Width * 0.45), alan.Height);
-                using var sagdan = new LinearGradientBrush(sagAlan, Color.FromArgb(0, Tema.KoyuZemin), Color.FromArgb(255, Tema.KoyuZemin), 0f);
+                using var sagdan = Degrade(sagAlan, Color.FromArgb(0, Tema.KoyuZemin), Color.FromArgb(255, Tema.KoyuZemin), 0f);
                 g.FillRectangle(sagdan, sagAlan);
             }
             else if (SolKaraltma)
             {
                 var solAlan = new Rectangle(0, 0, (int)(alan.Width * 0.62), alan.Height);
-                using var soldan = new LinearGradientBrush(solAlan, Color.FromArgb(225, 14, 14, 17), Color.FromArgb(0, 14, 14, 17), 0f);
+                using var soldan = Degrade(solAlan, Color.FromArgb(225, 14, 14, 17), Color.FromArgb(0, 14, 14, 17), 0f);
                 g.FillRectangle(soldan, solAlan);
             }
             if (AltKaraltma)
             {
                 int baslangicY = (int)(alan.Height * AltKaraltmaBaslangic);
                 var altAlan = new Rectangle(0, baslangicY, alan.Width, alan.Height - baslangicY);
-                using var alttan = new LinearGradientBrush(altAlan, Color.FromArgb(0, 0, 0, 0), Color.FromArgb(AltKaraltmaGucu, 0, 0, 0), 90f);
+                using var alttan = Degrade(altAlan, Color.FromArgb(0, 0, 0, 0), Color.FromArgb(AltKaraltmaGucu, 0, 0, 0), 90f);
                 g.FillRectangle(alttan, altAlan);
             }
 
@@ -123,6 +123,10 @@ namespace RentACar.UI
             using var kenar = new Pen(Color.FromArgb(70, Tema.Altin), 1.2f);
             g.DrawPath(kenar, yol);
         }
+
+        // Degrade fırçası. TileFlipXY olmazsa fırça son pikselde başa sarar ve fotoğrafın üstünde koyu dikey bir çizgi kalır
+        private static LinearGradientBrush Degrade(Rectangle alan, Color bas, Color son, float aci) =>
+            new(alan, bas, son, aci) { WrapMode = WrapMode.TileFlipXY };
 
         // Fotoğraf yokken: ortada altın renkli simge, altında soluk yazı
         private void BosDurumuCiz(Graphics g, Rectangle alan)
