@@ -60,7 +60,7 @@ namespace RentACar.UI
         {
             new("Toplam Müşteri", Simgeler.Musteri, Tema.Altin, s => s.Count.ToString()),
             new("Aktif Kiralaması Olan", Simgeler.Kirala, Tema.Basarili, s => s.Count(m => m.Ozet.AktifKiralamaVar).ToString()),
-            new("Bu Ay Yeni", Simgeler.Ekle, Tema.Uyari, s => s.Count(m => m.Ozet.BuAyYeni(DateTime.Today)).ToString())
+            new("Bu Ay Yeni", Simgeler.YeniMusteri, Tema.Uyari, s => s.Count(m => m.Ozet.BuAyYeni(DateTime.Today)).ToString())
         };
 
         protected override IReadOnlyList<Filtre> Filtreler { get; } = new Filtre[]

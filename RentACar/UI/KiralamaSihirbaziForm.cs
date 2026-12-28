@@ -87,7 +87,7 @@ namespace RentACar.UI
             _geriDugme = FormYardimci.Dugme("Geri", Simgeler.Geri, Geri);
             _geriDugme.Dock = DockStyle.Left;
             _geriDugme.Width = 130;
-            _devamDugme = FormYardimci.Dugme("Devam", Simgeler.Baslat, Devam);
+            _devamDugme = FormYardimci.Dugme("Devam", Simgeler.Ileri, Devam);
             _devamDugme.Dock = DockStyle.Right;
             _devamDugme.Width = 230;
             FormYardimci.DugmeyiOneCikar(_devamDugme);

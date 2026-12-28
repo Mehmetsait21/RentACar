@@ -12,7 +12,8 @@ namespace RentACar.UI
     public class KampanyalarForm : XtraForm
     {
         private readonly KampanyaServisi _servis = new();
-        private FlowLayoutPanel _kartlar = null!;
+        // Pencereye göre 1-5 sütun; kartlar genişliği eşit paylaşır
+        private readonly KartIzgarasi _kartlar = new(enAzGenislik: 390, satirYuksekligi: KampanyaKarti.Yukseklik, aralik: 18, enCokSutun: 5) { Padding = new Padding(24, 8, 24, 8) };
         private string? _tur;   // null = hepsi
 
         public KampanyalarForm()
@@ -42,11 +43,12 @@ namespace RentACar.UI
                 sekmeler.Controls.Add(dugme);
             }
 
-            _kartlar = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(24, 8, 6, 8), WrapContents = true };
-            _kartlar.SizeChanged += (s, e) => GenisliklerAyarla();
+            // DevExpress kaydırma alanı: çubuğu koyu temaya uyar (standart panelin çubuğu beyaz kalıyordu)
+            var kaydirma = new XtraScrollableControl { Dock = DockStyle.Fill };
+            kaydirma.Controls.Add(_kartlar);
 
             // Fill olan önce, üste yaslananlar sonra (ters sırayla dizilir)
-            Controls.Add(_kartlar);
+            Controls.Add(kaydirma);
             Controls.Add(sekmeler);
             Controls.Add(baslik);
             Olcek.Uygula(this);
@@ -66,7 +68,6 @@ namespace RentACar.UI
                 }
                 foreach (Kampanya k in _servis.TureGoreListele(_tur))
                     _kartlar.Controls.Add(Olcek.Buyut(new KampanyaKarti(k)));
-                GenisliklerAyarla();
             }
             catch (Exception ex)
             {
@@ -78,17 +79,5 @@ namespace RentACar.UI
             }
         }
 
-        // Pencereye göre 1-5 sütun; kartlar genişliği eşit paylaşır
-        private void GenisliklerAyarla()
-        {
-            int kullanilabilir = _kartlar.ClientSize.Width - _kartlar.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth;
-            if (kullanilabilir < 300) return;
-            int bosluk = Olcek.Px(18);
-            int sutun = Math.Clamp((kullanilabilir + bosluk) / (Olcek.Px(390) + bosluk), 1, 5);
-            // Her kartın sağında 18 px boşluk (Margin) olduğundan o kadar düşülür
-            int genislik = kullanilabilir / sutun - bosluk;
-            foreach (Control kart in _kartlar.Controls)
-                kart.Width = genislik;
-        }
     }
 }

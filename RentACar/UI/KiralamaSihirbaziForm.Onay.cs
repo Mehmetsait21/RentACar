@@ -124,8 +124,12 @@ namespace RentACar.UI
         private void OnayDugmesiniGuncelle()
         {
             if (_devamDugme == null || _sartlar == null) return;
-            _devamDugme.Enabled = _adim != AdimSayisi - 1 || _sartlar.Checked;
-            _devamDugme.Text = _adim != AdimSayisi - 1 ? "Devam" : _kartlaOde ? "Kartla Öde ve Onayla" : "Kiralamayı Onayla";
+            bool sonAdim = _adim == AdimSayisi - 1;
+            _devamDugme.Enabled = !sonAdim || _sartlar.Checked;
+            _devamDugme.Text = !sonAdim ? "Devam" : _kartlaOde ? "Kartla Öde ve Onayla" : "Kiralamayı Onayla";
+            // Ara adımlarda sağ ok, son adımda onay işareti
+            if (Simgeler.Al(sonAdim ? Simgeler.Baslat : Simgeler.Ileri) is { } simge)
+                _devamDugme.ImageOptions.SvgImage = Simgeler.Boya(simge, Tema.AltinUstuYazi);
         }
 
         private void OnayAdiminiHazirla()

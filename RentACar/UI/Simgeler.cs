@@ -35,6 +35,8 @@ namespace RentACar.UI
         public const string Pdf = "svgimages/export/exporttopdf.svg";
         public const string Yazdir = "svgimages/print/print.svg";
         public const string Geri = "svgimages/arrows/prev.svg";   // sol ok
+        public const string Ileri = "svgimages/arrows/next.svg";   // sağ ok
+        public const string YeniMusteri = "svgimages/outlook%20inspired/newcustomer.svg";
         public const string Gonder = "svgimages/icon%20builder/actions_send.svg";
         public const string Iptal = "svgimages/icon%20builder/actions_deletecircled.svg";
 
