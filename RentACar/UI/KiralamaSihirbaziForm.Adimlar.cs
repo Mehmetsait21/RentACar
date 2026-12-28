@@ -303,10 +303,10 @@ namespace RentACar.UI
             kart.Controls.Add(foto);
             kart.Controls.Add(Yazi($"{a.Marka} {a.Model}", 194, Tema.Baslik(12.5F), Tema.AcikYazi));
             kart.Controls.Add(Yazi($"{EnumYardimci.Metin(a.YakitTipi)}  •  {EnumYardimci.Metin(a.VitesTipi)}  •  {a.Yil}", 220, Tema.Yazi(9F), Tema.SolukYazi));
-            kart.Controls.Add(Yazi($"{Para(a.GunlukUcret)} / gün", 256, Tema.Baslik(11F), Tema.Altin));
-            var toplamEtiketi = Yazi($"{gun} gün: {Para(toplam)}", 256, Tema.Baslik(11F), Tema.AcikYazi);
-            toplamEtiketi.Appearance.TextOptions.HAlignment = HorzAlignment.Far;
-            kart.Controls.Add(toplamEtiketi);
+            // İki ayrı satır: aynı satırda üst üste binen etiketlerden biri diğerini örtüyordu
+            kart.Controls.Add(Yazi($"{Para(a.GunlukUcret)} / gün", 243, Tema.Baslik(11F), Tema.Altin));
+            if (toplam > 0)
+                kart.Controls.Add(Yazi($"{gun} gün: {Para(toplam)}", 267, Tema.Baslik(11F), Tema.AcikYazi));
 
             kart.TiklamaBagla(() => AraciSec(a));
             return kart;
