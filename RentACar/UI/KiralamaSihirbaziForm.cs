@@ -420,7 +420,7 @@ namespace RentACar.UI
             {
                 try
                 {
-                    _arac = _araclar.KiralanabilirAraclariListele(bas, bit).FirstOrDefault(a => a.Id == id);
+                    _arac = _araclar.MusaitAraclariListele(bas, bit).FirstOrDefault(a => a.Id == id);
                     if (_arac == null)
                     {
                         FormYardimci.UyariGoster("Seçtiğiniz araç bu tarihlerde müsait değil ya da poliçesi geçerli değil. Lütfen listeden başka bir araç seçin.");

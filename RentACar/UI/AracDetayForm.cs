@@ -133,7 +133,7 @@ namespace RentACar.UI
             var kirala = FormYardimci.Dugme("Kirala", Simgeler.Kirala, Kirala);
             kirala.Size = new Size(ic, 48);
             FormYardimci.DugmeyiOneCikar(kirala);
-            kirala.Enabled = _arac.Durum == AracDurumu.Musait;   // kirada/bakımdaki araç kiralanamaz
+            kirala.Enabled = new AracServisi().MusaitAraclariListele().Any(a => a.Id == _arac.Id);   // kirada, bakımda ya da belgesi geçmiş araç kiralanamaz
 
             foreach (Control c in new Control[] { baslik, rozetler, ozellikler, kural, gunluk, tarihler, _ozet, kirala })
             {

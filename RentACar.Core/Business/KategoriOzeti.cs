@@ -12,13 +12,12 @@ namespace RentACar.Business
         // Sayfalardaki ortak kategori sırası; sonradan eklenen kategoriler sona gelir
         private static readonly string[] Siralama = { "Ekonomik", "Orta Sınıf", "SUV", "Lüks" };
 
-        public KategoriOzeti(Kategori kategori, DateTime bugun)
+        public KategoriOzeti(Kategori kategori, MusaitlikHesabi musaitlik)
         {
             Kategori = kategori;
             var araclar = kategori.Araclar;
             AracSayisi = araclar.Count;
-            // Müsait: durumu uygun ve belgelerinin süresi dolmamış araçlar
-            MusaitSayisi = araclar.Count(a => a.Durum == AracDurumu.Musait && a.PoliceDurumuHesapla(bugun) != PoliceDurumu.SuresiDoldu);
+            MusaitSayisi = araclar.Count(musaitlik.BugunMusait);   // Ana Sayfa ile aynı hesap
             EnDusukFiyat = araclar.Count == 0 ? null : araclar.Min(a => a.GunlukUcret);
             // Kartın fotoğrafı: kategorinin en yeni (eşitse en pahalı) aracı
             FotoPlaka = araclar.OrderByDescending(a => a.Yil).ThenByDescending(a => a.GunlukUcret).FirstOrDefault()?.Plaka;

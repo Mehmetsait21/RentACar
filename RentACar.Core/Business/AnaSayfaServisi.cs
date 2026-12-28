@@ -9,6 +9,7 @@ namespace RentACar.Business
         int MusaitArac,
         int KiradaArac,
         int BakimdaArac,
+        int BelgesiGecmisArac,
         int AktifKiralama,
         int BugunTeslimEdilecek,
         decimal ToplamTahsilat,
@@ -50,11 +51,18 @@ namespace RentACar.Business
             List<Odeme> odemeler = _odemeRepo.GetAll();
             decimal tahsilat = odemeler.Sum(o => o.Tutar);
 
+            // Her araç tek bir gruba girer; dört grubun toplamı araç sayısını verir
+            var hesap = new MusaitlikHesabi(aktifler, DateTime.Today);
+            int musait = araclar.Count(hesap.BugunMusait);
+            int kirada = araclar.Count(hesap.KiradaMi);
+            int bakimda = araclar.Count(a => a.Durum == AracDurumu.Bakimda);
+
             return new AnaSayfaOzeti(
                 ToplamArac: araclar.Count,
-                MusaitArac: araclar.Count(a => a.Durum == AracDurumu.Musait),
-                KiradaArac: araclar.Count(a => a.Durum == AracDurumu.Kirada),
-                BakimdaArac: araclar.Count(a => a.Durum == AracDurumu.Bakimda),
+                MusaitArac: musait,
+                KiradaArac: kirada,
+                BakimdaArac: bakimda,
+                BelgesiGecmisArac: araclar.Count - musait - kirada - bakimda,
                 AktifKiralama: aktifler.Count,
                 BugunTeslimEdilecek: bugunTeslim,
                 ToplamTahsilat: tahsilat,

@@ -241,7 +241,7 @@ namespace RentACar.UI
             try
             {
                 var (bas, bit) = TarihleriOku();
-                List<Arac> tum = _araclar.KiralanabilirAraclariListele(bas, bit);
+                List<Arac> tum = _araclar.MusaitAraclariListele(bas, bit);
 
                 // Seçili araç artık listede yoksa (tarih değişti) seçim kaldırılır
                 if (_arac != null && tum.All(a => a.Id != _arac.Id))

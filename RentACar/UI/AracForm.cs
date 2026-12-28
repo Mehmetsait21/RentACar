@@ -237,19 +237,19 @@ namespace RentACar.UI
             }
         }
 
-        private static bool KiralanabilirMi(AracGorunumu a) => a.Durum == AracDurumu.Musait && a.PoliceDurumu != PoliceDurumu.SuresiDoldu;
+        // Bugün müsait araçların Id'leri; liste her yenilendiğinde servisteki ortak hesaptan alınır
+        private HashSet<int> _musaitIdler = new();
+
+        private bool KiralanabilirMi(AracGorunumu a) => _musaitIdler.Contains(a.Id);
 
         // Kirala: sadece müsait araçlar kiralanabilir; Kiralama ekranı bu araç seçili açılır
         private void KiralaIsteginiGonder(AracGorunumu satir)
         {
-            if (satir.Durum != AracDurumu.Musait)
+            if (!KiralanabilirMi(satir))
             {
-                UyariGoster($"{satir.Baslik} şu an müsait değil, kiralanamaz.");
-                return;
-            }
-            if (satir.PoliceDurumu == PoliceDurumu.SuresiDoldu)
-            {
-                UyariGoster($"{satir.Baslik} kiralanamaz: poliçe ya da muayene süresi dolmuş.");
+                UyariGoster(satir.PoliceDurumu == PoliceDurumu.SuresiDoldu
+                    ? $"{satir.Baslik} kiralanamaz: poliçe ya da muayene süresi dolmuş."
+                    : $"{satir.Baslik} şu an müsait değil, kiralanamaz.");
                 return;
             }
 
@@ -395,6 +395,7 @@ namespace RentACar.UI
         // Araçları servisten alıp ekran modeline çevirerek her iki görünüme (kart + liste) verir
         private void VeriyiGoster()
         {
+            _musaitIdler = _aracServisi.MusaitAraclariListele().Select(a => a.Id).ToHashSet();
             _tumAraclar = AraclariGetir().Select(a => new AracGorunumu(a)).ToList();
             KategoriSayilariniYaz();
             TarihBandiniGuncelle();

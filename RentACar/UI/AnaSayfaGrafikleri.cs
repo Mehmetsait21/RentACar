@@ -69,12 +69,14 @@ namespace RentACar.UI
         }
 
         /// <summary>Halka grafiğini günceller: durum adı ve araç sayısı.</summary>
-        public void FiloyuYaz(int musait, int kirada, int bakimda)
+        public void FiloyuYaz(int musait, int kirada, int bakimda, int belgesiGecmis)
         {
             var seri = new Series("Filo", ViewType.Doughnut);
             seri.Points.Add(new SeriesPoint("Müsait", musait) { Color = Tema.Basarili });
             seri.Points.Add(new SeriesPoint("Kirada", kirada) { Color = Tema.Tehlike });
             seri.Points.Add(new SeriesPoint("Bakımda", bakimda) { Color = Tema.Uyari });
+            // Sigortası, kaskosu ya da muayenesi geçmiş araç müsait sayılmaz; varsa ayrı dilimde gösterilir
+            if (belgesiGecmis > 0) seri.Points.Add(new SeriesPoint("Belgesi Geçmiş", belgesiGecmis) { Color = Tema.SolukYazi });
             seri.Label.TextPattern = "{V}";
             seri.LegendTextPattern = "{A}";
             ((DoughnutSeriesView)seri.View).HoleRadiusPercent = 62;

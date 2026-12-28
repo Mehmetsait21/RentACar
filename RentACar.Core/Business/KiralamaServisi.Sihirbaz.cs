@@ -73,15 +73,9 @@ namespace RentACar.Business
 
             KiralamaKurallari.PoliceKontrol(arac, baslangic, bitis);
 
-            // İki aralık çakışır: mevcut başlangıç <= yeni bitiş VE yeni başlangıç <= mevcut bitiş
-            DateTime yeniBaslangic = baslangic.Date;
-            DateTime yeniBitis = bitis.Date;
-            bool cakismaVar = _kiralamaRepo.Find(k =>
-                    k.AracId == arac.Id &&
-                    k.Durum == KiralamaDurumu.Aktif &&
-                    k.BaslangicTarihi <= yeniBitis &&
-                    yeniBaslangic <= k.BitisTarihi)
-                .Any();
+            // Çakışma kuralı araç listeleriyle ortaktır (MusaitlikHesabi)
+            var aktifler = _kiralamaRepo.Find(k => k.AracId == arac.Id && k.Durum == KiralamaDurumu.Aktif);
+            bool cakismaVar = new MusaitlikHesabi(aktifler, DateTime.Today).CakismaVar(arac.Id, baslangic, bitis);
             if (cakismaVar)
                 throw new IsKuraliException("Bu araç seçilen tarihlerde başka bir kiralamada.");
         }

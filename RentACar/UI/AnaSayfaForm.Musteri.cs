@@ -51,12 +51,12 @@ namespace RentACar.UI
         }
 
         // Veriler her yenilemede (kiralama değişince) yeniden okunur
-        private void MusteriBolumleriniYaz(List<Arac> araclar)
+        private void MusteriBolumleriniYaz()
         {
             // ---- Öne çıkan araçlar: müsait araçlardan her kategoriden en pahalı biri, 4 tane
             _onecikanAlani.Controls.Clear();
-            var secilenler = araclar
-                .Where(a => a.Durum == AracDurumu.Musait && AracFotografi.Var(a.Plaka))
+            var secilenler = _aracServisi.MusaitAraclariListele()
+                .Where(a => AracFotografi.Var(a.Plaka))
                 .GroupBy(a => a.KategoriId)
                 .Select(g => g.OrderByDescending(a => a.GunlukUcret).First())
                 .OrderBy(a => a.GunlukUcret)

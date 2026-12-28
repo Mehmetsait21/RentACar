@@ -77,7 +77,7 @@ namespace RentACar.Tests
             var ex = Assert.Throws<IsKuraliException>(() => _servis.KiralamaBaslat(
                 new KiralamaIstegi { MusteriId = _musteriId, AracId = corsa.Id, Baslangic = DateTime.Today.AddDays(5), Bitis = DateTime.Today.AddDays(7) }));
             Assert.Contains("Trafik sigortası", ex.Message);
-            Assert.DoesNotContain(_araclar.KiralanabilirAraclariListele(DateTime.Today.AddDays(5), DateTime.Today.AddDays(7)), x => x.Plaka == "35 BCD 414");
+            Assert.DoesNotContain(_araclar.MusaitAraclariListele(DateTime.Today.AddDays(5), DateTime.Today.AddDays(7)), x => x.Plaka == "35 BCD 414");
         }
 
         [Fact]
@@ -163,7 +163,7 @@ namespace RentACar.Tests
         [InlineData("Lüks", "%20 ek ücretli", "25 yaş, 3 yıl ehliyet")]
         public void Kategori_kartindaki_kurallar_koddan_okunur(string ad, string fiyat, string surucu)
         {
-            var ozet = new KategoriOzeti(new Kategori { Ad = ad }, DateTime.Today);
+            var ozet = new KategoriOzeti(new Kategori { Ad = ad }, new MusaitlikHesabi(Array.Empty<Kiralama>(), DateTime.Today));
             Assert.Equal(fiyat, ozet.FiyatKurali);
             Assert.Equal(surucu, ozet.SurucuSarti);
             Assert.Null(ozet.SilmeEngeli);   // araç yoksa silinebilir

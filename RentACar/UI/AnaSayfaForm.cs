@@ -401,7 +401,7 @@ namespace RentACar.UI
                     _sonKiralamalar.Yaz(_kiralamaServisi.Listele().OrderByDescending(k => k.Id).Take(5));
                 }
                 else
-                    MusteriBolumleriniYaz(araclar);
+                    MusteriBolumleriniYaz();
                 KategorileriYukle();
             }
             catch (Exception ex)
@@ -424,7 +424,7 @@ namespace RentACar.UI
         private void GrafikleriYaz(AnaSayfaOzeti ozet, List<Arac> araclar)
         {
             _grafikler.Son30GunuYaz(ozet.Son30Gun);
-            _grafikler.FiloyuYaz(ozet.MusaitArac, ozet.KiradaArac, ozet.BakimdaArac);
+            _grafikler.FiloyuYaz(ozet.MusaitArac, ozet.KiradaArac, ozet.BakimdaArac, ozet.BelgesiGecmisArac);
 
             // Kiralamada araç kategorisi yüklü gelmediği için araç listesinden eşleştirilir (AracId -> kategori adı)
             var kategoriAdi = araclar.ToDictionary(a => a.Id, a => a.Kategori.Ad);

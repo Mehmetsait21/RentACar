@@ -9,6 +9,7 @@ namespace RentACar.Business
         // Servis, veriye arayüz (IRepository) üzerinden erişir
         private readonly IRepository<Kategori> _kategoriRepo;
         private readonly IRepository<Arac> _aracRepo;
+        private readonly IRepository<Kiralama> _kiralamaRepo;
 
         public KategoriServisi() : this(PaylasilanBaglam) { }
 
@@ -17,6 +18,7 @@ namespace RentACar.Business
         {
             _kategoriRepo = new Repository<Kategori>(_context);
             _aracRepo = new Repository<Arac>(_context);
+            _kiralamaRepo = new Repository<Kiralama>(_context);
         }
 
         /// <summary>Tüm kategoriler, ada göre sıralı.</summary>
@@ -30,9 +32,10 @@ namespace RentACar.Business
         /// <summary>Kategoriler sayfasındaki kartlar: ortak kategori sırasıyla, araçlarından hesaplanan özetler.</summary>
         public List<KategoriOzeti> OzetListele()
         {
+            var musaitlik = new MusaitlikHesabi(_kiralamaRepo.Find(k => k.Durum == KiralamaDurumu.Aktif), DateTime.Today);
             return _kategoriRepo.GetAll(k => k.Araclar)
                 .OrderBy(k => KategoriOzeti.Sira(k.Ad)).ThenBy(k => k.Ad)
-                .Select(k => new KategoriOzeti(k, DateTime.Today))
+                .Select(k => new KategoriOzeti(k, musaitlik))
                 .ToList();
         }
 

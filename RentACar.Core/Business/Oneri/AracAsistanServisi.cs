@@ -41,7 +41,7 @@ namespace RentACar.Business.Oneri
             IReadOnlyList<SohbetMesaji>? gecmis = null, CancellationToken iptal = default)
         {
             // Veritabanı okumaları beklemeden ÖNCE yapılır (ortak DbContext arka planda kullanılmaz)
-            var adaylar = _araclar.KiralanabilirAraclariListele(baslangic.Date, bitis.Date);
+            var adaylar = _araclar.MusaitAraclariListele(baslangic.Date, bitis.Date);
             var paketler = _guvence.PaketleriListele();
             var ekHizmetler = _guvence.EkHizmetleriListele();
 

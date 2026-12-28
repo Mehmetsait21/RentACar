@@ -30,48 +30,32 @@ namespace RentACar.Business
                 .ToList();
         }
 
-        /// <summary>Sadece kiralanabilir (müsait) araçlar.</summary>
+        /// <summary>Bugün kiralamaya hazır araçlar (kural: MusaitlikHesabi).</summary>
         public List<Arac> MusaitAraclariListele()
         {
-            return _aracRepo.Find(a => a.Durum == AracDurumu.Musait, a => a.Kategori)
-                .OrderBy(a => a.Plaka)
-                .ToList();
+            MusaitlikHesabi hesap = MusaitlikHesabiOlustur();
+            return Listele().Where(hesap.BugunMusait).ToList();
         }
 
         /// <summary>
-        /// Verilen tarih aralığında kiralanabilecek araçlar: bakımda olmayan ve o tarihlerde
-        /// başka bir aktif kiralaması çakışmayan araçlar. kategoriAdi boşsa tüm kategoriler gelir.
+        /// Verilen tarih aralığında kiralanabilecek araçlar: bakımda olmayan, o tarihlerde başka kiralaması olmayan ve
+        /// belgeleri kiralama bitişine kadar geçerli araçlar. Masaüstü, web ve asistan aynı metodu kullanır.
+        /// kategoriAdi boşsa tüm kategoriler gelir.
         /// </summary>
         public List<Arac> MusaitAraclariListele(DateTime baslangic, DateTime bitis, string? kategoriAdi = null)
         {
             TarihAraliginiKontrolEt(baslangic, bitis);
 
-            DateTime bas = baslangic.Date;
-            DateTime bit = bitis.Date;
-
-            // Çakışma kuralı KiralamaServisi ile aynı: mevcut başlangıç <= yeni bitiş VE yeni başlangıç <= mevcut bitiş
-            var mesgulAracIdleri = _kiralamaRepo
-                .Find(k => k.Durum == KiralamaDurumu.Aktif && k.BaslangicTarihi <= bit && bas <= k.BitisTarihi)
-                .Select(k => k.AracId)
-                .ToHashSet();
-
-            return _aracRepo.Find(a => a.Durum != AracDurumu.Bakimda, a => a.Kategori)
-                .Where(a => !mesgulAracIdleri.Contains(a.Id))
+            MusaitlikHesabi hesap = MusaitlikHesabiOlustur();
+            return _aracRepo.GetAll(a => a.Kategori)
+                .Where(a => hesap.TarihteMusait(a, baslangic, bitis))
                 .Where(a => string.IsNullOrWhiteSpace(kategoriAdi) || a.Kategori.Ad == kategoriAdi)
                 .OrderBy(a => a.GunlukUcret)
                 .ToList();
         }
 
-        /// <summary>
-        /// Kiralama sihirbazı için: tarih çakışması olmayan, bakımda olmayan VE belgeleri (trafik sigortası, kasko, muayene)
-        /// kiralama bitişine kadar geçerli olan araçlar.
-        /// </summary>
-        public List<Arac> KiralanabilirAraclariListele(DateTime baslangic, DateTime bitis, string? kategoriAdi = null)
-        {
-            return MusaitAraclariListele(baslangic, bitis, kategoriAdi)
-                .Where(a => a.SuresiGecenBelgeler(bitis).Count == 0)   // belge süresi kiralama bitişinden önce dolmamalı
-                .ToList();
-        }
+        private MusaitlikHesabi MusaitlikHesabiOlustur() =>
+            new(_kiralamaRepo.Find(k => k.Durum == KiralamaDurumu.Aktif), DateTime.Today);
 
         /// <summary>Tek bir aracın verilen tarihlerde kiralanabilir olup olmadığı.</summary>
         public bool MusaitMi(int aracId, DateTime baslangic, DateTime bitis)
