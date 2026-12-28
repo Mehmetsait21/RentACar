@@ -119,23 +119,32 @@ Ardından tarayıcıda <http://localhost:5287> adresini açın. Kolay yol: proje
 2. Repoyu indirin: `git clone <repo adresi>`
 3. `RentACar.sln` dosyasını Visual Studio'da açın, `RentACar` projesini başlangıç projesi yapın ve F5'e basın. İlk derlemede paketler indiği için internet gerekir.
 
-### 2. Kurulum paketiyle açma (yalnızca kullanmak için)
+### 2. Kurulum dosyasıyla kurma (yalnızca kullanmak için)
 
-Bu yolda hedef bilgisayarda Visual Studio, .NET ya da DevExpress **gerekmez**; hepsi paketin içindedir.
+Bu yolda hedef bilgisayarda Visual Studio, .NET ya da DevExpress **gerekmez**; hepsi kurulum dosyasının içindedir. 64 bit Windows 10 (1607 ve sonrası) ya da Windows 11 yeterlidir.
 
-Geliştirme bilgisayarında paketi hazırlayın (proje kökünde, PowerShell):
+**Kurulum dosyasını hazırlama** (geliştirme bilgisayarında, proje kökünde, PowerShell):
 ```powershell
-dotnet publish RentACar -c Release -r win-x64 --self-contained -o yayin\TaysiRentACar
-Compress-Archive yayin\TaysiRentACar yayin\TaysiRentACar.zip -Force
+# Bir kez: Inno Setup 6 kurulur
+winget install --id JRSoftware.InnoSetup -e --scope user
+
+# 1. Uygulama yayınlanır (klasör önceden varsa içini boşaltın)
+dotnet publish RentACar -c Release -r win-x64 --self-contained -p:DebugType=none -o C:\Yayin\RentACar-x64
+
+# 2. Kurulum dosyası üretilir: C:\Yayin\Kurulum\TaysiRentACar-Kurulum.exe
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" kurulum\TaysiRentACar.iss
 ```
-(ARM işlemcili bilgisayar için `win-x64` yerine `win-arm64` yazın.)
+Yayın klasörü ve üretilen `.exe` repoya eklenmez; betik `kurulum/TaysiRentACar.iss` dosyasındadır.
 
-Diğer bilgisayarda:
-1. `TaysiRentACar.zip` dosyasını kopyalayıp bir klasöre çıkarın (zip'in içinden çalıştırmayın).
-2. `RentACar.exe` dosyasına çift tıklayın. Uygulama imzasız olduğu için Windows "Bilgisayarınızı korudu" uyarısı verebilir: **Ek bilgi → Yine de çalıştır**.
-3. İlk açılışta yönetici hesabını oluşturun.
+**Diğer bilgisayarda kurma:**
+1. `TaysiRentACar-Kurulum.exe` dosyasını kopyalayıp çift tıklayın. Yönetici izni istemez.
+2. Dosya imzasız olduğu için Windows "Bilgisayarınızı korudu" uyarısı verebilir: **Ek bilgi → Yine de çalıştır**.
+3. Adımları izleyin; Başlat menüsüne ve istenirse masaüstüne **TAYŞİ Rent a Car** kısayolu eklenir.
+4. İlk açılışta yönetici hesabını oluşturun.
 
-> Şu an tek dosyalık bir `Kurulum.exe` yoktur; dağıtım bu zip paketiyle yapılır. DevExpress deneme sürümüyle derlenen uygulama, açılışta DevExpress'in deneme uyarısını gösterebilir.
+**Kaldırma:** Ayarlar → Uygulamalar → Yüklü uygulamalar → TAYŞİ Rent a Car → Kaldır. Kayıtlarınız (`%LocalAppData%\TaysiRentACar`) silinmez; yeniden kurunca kaldığı yerden devam eder.
+
+> DevExpress deneme sürümüyle derlenen uygulama, açılışta DevExpress'in deneme uyarısını gösterebilir.
 
 ### Dosyalar nerede?
 

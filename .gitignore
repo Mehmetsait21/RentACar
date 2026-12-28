@@ -76,3 +76,7 @@ NOTLARIM.*
 
 # --- Dağıtım paketi (dotnet publish çıktısı) ---
 yayin/
+
+# --- Kurulum dosyası (Inno Setup çıktısı) ---
+TaysiRentACar-Kurulum*.exe
+kurulum/Output/
