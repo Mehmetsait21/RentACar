@@ -167,6 +167,8 @@ namespace RentACar.UI
             Detay.Satir("Alış", $"{k.BaslangicTarihi:dd.MM.yyyy}");
             Detay.Satir("İade", $"{k.BitisTarihi:dd.MM.yyyy} ({k.GunSayisi} gün)");
             if (k.TeslimTarihi is DateTime teslim) Detay.Satir("Teslim alındı", $"{teslim:dd.MM.yyyy}");
+            if (k.AlisKm is int alisKm) Detay.Satir("Alış kilometresi", $"{alisKm.ToString("N0", Tr)} km");
+            if (k.IadeKm is int iadeKm) Detay.Satir("İade kilometresi", $"{iadeKm.ToString("N0", Tr)} km");
             Detay.Satir("Alış şubesi", SubeServisi.AdGetir(k.AlisSubesi));
             Detay.Satir("İade şubesi", SubeServisi.AdGetir(k.IadeSubesi ?? k.AlisSubesi));
 

@@ -147,6 +147,7 @@ namespace RentACar.Business
             try
             {
                 kiralama.TeslimTarihi = teslimTarihi;
+                kiralama.IadeKm = teslimKilometresi;   // sonraki kiralamalar aracın km'sini değiştirir; bu kayıt aynı kalır
                 kiralama.ToplamUcret += gecikmeUcreti;
                 kiralama.Durum = KiralamaDurumu.Tamamlandi;
                 _kiralamaRepo.Update(kiralama);

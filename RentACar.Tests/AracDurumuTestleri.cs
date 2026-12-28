@@ -86,6 +86,19 @@ namespace RentACar.Tests
             Assert.Equal(AracDurumu.Musait, KayitliDurum(arac));
         }
 
+        [Fact]
+        public void Teslimde_girilen_kilometre_hem_araca_hem_kiralamaya_yazilir()
+        {
+            Arac arac = YeniArac(AracDurumu.Kirada);
+            Kiralama k = Kirala(arac, -3, 0);
+
+            _servis.TeslimAl(k.Id, DateTime.Today, 1450);
+
+            using var ctx = new RentACarDbContext();
+            Assert.Equal(1450, ctx.Kiralamalar.Single(x => x.Id == k.Id).IadeKm);
+            Assert.Equal(1450, ctx.Araclar.Single(a => a.Id == arac.Id).Kilometre);
+        }
+
         [Theory]
         [InlineData(AracDurumu.Kirada, 10, AracDurumu.Musait)]     // yalnızca ileri tarihli rezervasyon var: engel değil
         [InlineData(AracDurumu.Kirada, 0, AracDurumu.Kirada)]      // başka kiralama bugün başladı
