@@ -92,7 +92,10 @@ namespace RentACar.UI
             y = BolumBasligi(b, "Fiyat Dökümü ve Ödeme", 0, y, Genislik);
             var satirlar = s.Fiyat.Kalemler.Select(k => (k.Ad, Para(k.Tutar), Kalin: false, Renk: Koyu)).ToList();
             satirlar.Add(("Toplam", Para(s.Toplam), true, Altin));
-            satirlar.Add(("Ödenen", Para(s.Odenen), false, Koyu));
+            foreach (SozlesmeOdemesi o in s.Odemeler)   // kart bilgisi yazılmaz: yalnızca tip, tarih ve tutar
+                satirlar.Add(($"Ödeme tipi: {EnumYardimci.Metin(o.Tip)} · {Gun(o.Tarih)}", Para(o.Tutar), false, Soluk));
+            if (s.Odemeler.Count == 0) satirlar.Add(("Ödeme tipi", "Henüz ödeme alınmadı", false, Soluk));
+            satirlar.Add(("Ödenen Tutar", Para(s.Odenen), true, Koyu));
             satirlar.Add(("Kalan", Para(s.Kalan), true, Koyu));
 
             var tablo = Tablo(b, 0, y, Genislik, satirlar.Count);

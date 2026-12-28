@@ -4,6 +4,9 @@ using RentACar.Entities;
 
 namespace RentACar.Business
 {
+    /// <summary>Sözleşmeye yazılan tek ödeme satırı. Kart bilgisi içermez; yalnızca tarih, tip ve tutar.</summary>
+    public sealed record SozlesmeOdemesi(DateTime Tarih, OdemeTipi Tip, decimal Tutar);
+
     /// <summary>
     /// PDF sözleşmeye yazılacak bilgiler. TC kimlik numarası buraya maskeli gelir;
     /// böylece rapor kodunun numaranın açık hâlini yazması mümkün olmaz.
@@ -14,7 +17,8 @@ namespace RentACar.Business
         string Arac, string Plaka, string Kategori, int Yil, YakitTipi Yakit, VitesTipi Vites, int? AlisKm,
         DateTime Baslangic, DateTime Bitis, int GunSayisi, DateTime? TeslimTarihi, string AlisSubesi, string IadeSubesi,
         string? Guvence, decimal Muafiyet, IReadOnlyList<string> Kapsamlar,
-        FiyatDokumu Fiyat, decimal Toplam, decimal Odenen, decimal Kalan);
+        FiyatDokumu Fiyat, decimal Toplam, decimal Odenen, decimal Kalan,
+        IReadOnlyList<SozlesmeOdemesi> Odemeler);
 
     // KiralamaServisi'nin sözleşme parçası
     public partial class KiralamaServisi
@@ -37,7 +41,8 @@ namespace RentACar.Business
                 SubeServisi.AdGetir(k.AlisSubesi), SubeServisi.AdGetir(k.IadeSubesi ?? k.AlisSubesi),
                 k.GuvencePaketi?.Ad, k.GuvencePaketi?.MuafiyetHesapla(k.Arac.Kategori.Ad) ?? 0,
                 k.GuvencePaketi?.KapsamListesi.ToList() ?? new List<string>(),
-                KiralamaDokumuGetir(k.Id), k.ToplamUcret, k.OdenenTutar, k.KalanBorc);
+                KiralamaDokumuGetir(k.Id), k.ToplamUcret, k.OdenenTutar, k.KalanBorc,
+                k.Odemeler.OrderBy(o => o.OdemeTarihi).Select(o => new SozlesmeOdemesi(o.OdemeTarihi, o.OdemeTipi, o.Tutar)).ToList());
         }
     }
 }
