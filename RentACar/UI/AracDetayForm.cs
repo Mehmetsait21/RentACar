@@ -53,12 +53,14 @@ namespace RentACar.UI
             fotoKap.Controls.Add(foto);
 
             // Sağ: bilgiler (dikey akış, kaydırılabilir)
+            var kaydirma = new XtraScrollableControl { Dock = DockStyle.Right, Width = 500 };
             var bilgi = new FlowLayoutPanel
             {
-                Dock = DockStyle.Right, Width = 500, FlowDirection = FlowDirection.TopDown, WrapContents = false,
-                AutoScroll = true, Padding = new Padding(12, 0, 24, 16)
+                Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(12, 0, 24, 16)
             };
-            int ic = bilgi.Width - bilgi.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth;
+            kaydirma.Controls.Add(bilgi);
+            int ic = kaydirma.Width - bilgi.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth;
 
             // Başlık
             var baslik = new LabelControl { AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(ic, 78), AllowHtmlString = true,
@@ -143,7 +145,7 @@ namespace RentACar.UI
 
             // Fill olan önce, kenara yaslananlar sonra eklenir
             Controls.Add(fotoKap);
-            Controls.Add(bilgi);
+            Controls.Add(kaydirma);
             Controls.Add(ust);
 
             // Dar pencerede fotoğraf üste geçer, bilgiler altına iner ve kaydırılır
@@ -155,9 +157,9 @@ namespace RentACar.UI
                 if (dar == darDuzen) return;
                 darDuzen = dar;
                 fotoKap.Dock = dar ? DockStyle.Top : DockStyle.Fill;
-                bilgi.Dock = dar ? DockStyle.Fill : DockStyle.Right;
-                if (!dar) bilgi.Width = Olcek.Px(500);
-                Controls.SetChildIndex(dar ? bilgi : fotoKap, 0);   // kalan alanı dolduran en önde olmalı
+                kaydirma.Dock = dar ? DockStyle.Fill : DockStyle.Right;
+                if (!dar) kaydirma.Width = Olcek.Px(500);
+                Controls.SetChildIndex(dar ? kaydirma : fotoKap, 0);   // kalan alanı dolduran en önde olmalı
             };
         }
 

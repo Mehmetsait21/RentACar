@@ -40,7 +40,7 @@ namespace RentACar.UI
 
         // ---- Ortak arayüz parçaları
         private DevExpress.XtraEditors.StepProgressBar _cubuk = null!;
-        private readonly Panel[] _adimPaneli = new Panel[AdimSayisi + 1];
+        private readonly Control[] _adimPaneli = new Control[AdimSayisi + 1];   // kaydırılan adımlar XtraScrollableControl: çubuğu koyu temaya uyar
         private Panel _altPanel = null!;
         private SimpleButton _geriDugme = null!, _devamDugme = null!;
         private readonly DXErrorProvider _hata = new();
@@ -114,7 +114,7 @@ namespace RentACar.UI
             _adimPaneli[3] = Adim4Olustur();
             _adimPaneli[4] = Adim5Olustur();
             _adimPaneli[BasariAdimi] = BasariOlustur();
-            foreach (Panel p in _adimPaneli)
+            foreach (Control p in _adimPaneli)
             {
                 p.Dock = DockStyle.Fill;
                 p.Visible = false;
@@ -144,6 +144,7 @@ namespace RentACar.UI
                 _ozetPaneli.Name = acilir ? "acilirPanel" : "";
                 _ozetPaneli.Dock = acilir ? DockStyle.None : DockStyle.Right;
                 _ozetPaneli.BackColor = acilir ? Tema.PanelZemin : Color.Empty;
+                _ozetSatirlari.BackColor = _ozetPaneli.BackColor;   // kaydırma alanı eski rengi hatırlıyor; panelle birlikte değiştirilir
                 _ozetPaneli.Width = Olcek.Px(360);
                 Controls.SetChildIndex(_ozetPaneli, acilir ? 0 : 1);
                 _ozetPaneli.Visible = !acilir;
@@ -177,7 +178,7 @@ namespace RentACar.UI
 
         private HeroPaneli _ozetFoto = null!;
         private LabelControl _ozetAracAdi = null!, _ozetToplam = null!;
-        private Panel _ozetSatirlari = null!;
+        private XtraScrollableControl _ozetSatirlari = null!;
 
         private Panel OzetPaneliOlustur()
         {
@@ -187,7 +188,7 @@ namespace RentACar.UI
             _ozetToplam.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
 
             // Bilgi ve fiyat satırlarının konacağı alan; her satır kendi küçük tablosudur (satır şablonu)
-            _ozetSatirlari = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
+            _ozetSatirlari = new XtraScrollableControl { Dock = DockStyle.Fill };
 
             _ozetAracAdi = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 34, AllowHtmlString = true };
             _ozetFoto = new HeroPaneli { Dock = DockStyle.Top, Height = 190, KoseYaricapi = 14, SolKaraltma = false, BosSimge = Simgeler.Logo, BosYazi = "Araç seçin" };

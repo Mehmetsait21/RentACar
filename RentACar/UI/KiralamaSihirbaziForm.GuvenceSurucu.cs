@@ -17,9 +17,9 @@ namespace RentACar.UI
         private readonly List<(GuvencePaketi Paket, SecimKarti Kart, LabelControl Ucret, LabelControl Muafiyet, LabelControl Durum)> _guvenceKartlari = new();
         private readonly Dictionary<int, (SecimKarti Kart, Rozet Durum)> _ekHizmetKartlari = new();
 
-        private Panel Adim3Olustur()
+        private Control Adim3Olustur()
         {
-            var panel = new Panel { Padding = new Padding(24, 12, 24, 0), AutoScroll = true };
+            var panel = new XtraScrollableControl { Padding = new Padding(24, 12, 24, 0) };
             panel.AutoScrollMinSize = new Size(0, 780);
 
             // ✓ / ✗ işaretleri font karakteri değil SVG simgedir (karakter simgeleri bazı yazı tiplerinde bozuk çıkabiliyor)
@@ -196,9 +196,9 @@ namespace RentACar.UI
         private LabelControl _surucuBilgi = null!;
         private LayoutControlItem _musteriOgesi = null!, _yeniMusteriOgesi = null!;
 
-        private Panel Adim4Olustur()
+        private Control Adim4Olustur()
         {
-            var panel = new Panel { Padding = new Padding(24, 12, 24, 0), AutoScroll = true };
+            var panel = new XtraScrollableControl { Padding = new Padding(24, 12, 24, 0) };
 
             _musteriSec = new SearchLookUpEdit();
             _musteriSec.Properties.NullText = "Müşteri arayın...";

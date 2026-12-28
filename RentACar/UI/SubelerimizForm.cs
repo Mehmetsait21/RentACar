@@ -26,7 +26,7 @@ namespace RentACar.UI
         private LabelControl _detayBilgi = null!;
         private SimpleButton _adresKopyala = null!;
         private SimpleButton _telefonKopyala = null!;
-        private Panel _detayIcerik = null!;
+        private XtraScrollableControl _detayIcerik = null!;
         private LabelControl _bos = null!;
 
         public SubelerimizForm()
@@ -118,7 +118,7 @@ namespace RentACar.UI
             kartPanel.Appearance.BackColor = Color.FromArgb(38, 38, 42);
             kartPanel.Appearance.Options.UseBackColor = true;
 
-            _detayIcerik = new Panel { Dock = DockStyle.Fill, Padding = new Padding(32, 28, 32, 24), AutoScroll = true, BackColor = Color.FromArgb(38, 38, 42) };
+            _detayIcerik = new XtraScrollableControl { Dock = DockStyle.Fill, Padding = new Padding(32, 28, 32, 24), BackColor = Color.FromArgb(38, 38, 42) };
             _detayAd = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 48 };
             _detayAd.Appearance.Font = Tema.Baslik(22F);
             _detayAd.Appearance.TextOptions.VAlignment = VertAlignment.Center;

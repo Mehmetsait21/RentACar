@@ -24,9 +24,9 @@ namespace RentACar.UI
         private LabelControl _gunEtiketi = null!;
         private LayoutControlItem _iadeSubeOgesi = null!;
 
-        private Panel Adim1Olustur()
+        private Control Adim1Olustur()
         {
-            var panel = new Panel { Padding = new Padding(24, 12, 24, 0), AutoScroll = true };
+            var panel = new XtraScrollableControl { Padding = new Padding(24, 12, 24, 0) };
 
             _alisTarih = TarihEditoru(DateTime.Today);
             _iadeTarih = TarihEditoru(DateTime.Today);
@@ -149,7 +149,7 @@ namespace RentACar.UI
         private readonly Dictionary<int, SecimKarti> _aracKartlari = new();
         private string _seciliKategori = "";   // "" = Tümü
 
-        private Panel Adim2Olustur()
+        private Control Adim2Olustur()
         {
             var panel = new Panel { Padding = new Padding(24, 12, 24, 0) };
 
@@ -179,10 +179,13 @@ namespace RentACar.UI
             }
             var ust = new IkiYanliSatir(dugmeAkisi, _siralama);
 
-            _aracAkisi = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(0, 8, 0, 0) };
+            // Kartlar yüksekliği kendiliğinden uzayan akışta; kaydırmayı dıştaki DevExpress alanı yapar (çubuğu koyu temaya uyar)
+            _aracAkisi = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(0, 8, 0, 0) };
             _aracAkisi.SizeChanged += (s, e) => KartlariSutunlaraYay(_aracAkisi, 270);
 
-            panel.Controls.Add(_aracAkisi);
+            var kaydirma = new XtraScrollableControl { Dock = DockStyle.Fill };
+            kaydirma.Controls.Add(_aracAkisi);
+            panel.Controls.Add(kaydirma);
             panel.Controls.Add(_aracUyari);
             panel.Controls.Add(ust);
             panel.Controls.Add(Baslik("Araç Seçimi", "Seçtiğiniz tarihlerde müsait olan ve poliçeleri geçerli araçlar listelenir."));
@@ -193,7 +196,7 @@ namespace RentACar.UI
         private static void KartlariSutunlaraYay(FlowLayoutPanel akis, int enAzGenislik)
         {
             if (akis.Controls.Count == 0) return;
-            int alan = akis.Width - akis.Padding.Horizontal - (akis.AutoScroll ? SystemInformation.VerticalScrollBarWidth + 2 : 0);
+            int alan = akis.Width - akis.Padding.Horizontal;
             int bosluk = akis.Controls[0].Margin.Horizontal;
             int sutun = Math.Max(1, alan / (Olcek.Px(enAzGenislik) + bosluk));
             int genislik = alan / sutun - bosluk;

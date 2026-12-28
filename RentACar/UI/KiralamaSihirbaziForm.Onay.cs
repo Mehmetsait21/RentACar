@@ -23,9 +23,9 @@ namespace RentACar.UI
         private SecimKarti _subedeOdeKarti = null!, _kartlaOdeKarti = null!;
         private bool _kartlaOde;   // false: teslimde şubede ödenecek (varsayılan)
 
-        private Panel Adim5Olustur()
+        private Control Adim5Olustur()
         {
-            var panel = new Panel { Padding = new Padding(24, 12, 24, 12), AutoScroll = true };
+            var panel = new XtraScrollableControl { Padding = new Padding(24, 12, 24, 12) };
 
             // Özet kartı: bölümler (Araç / Tarih ve Şube / Sürücü / Güvence / Ek Hizmetler) OnayAdiminiHazirla'da doldurulur
             _onayKarti = new TableLayoutPanel
@@ -255,9 +255,9 @@ namespace RentACar.UI
         private SimpleButton _basariGit = null!;
         private int _sonKiralamaId;   // başarı ekranındaki "PDF Sözleşme" düğmesi için
 
-        private Panel BasariOlustur()
+        private Control BasariOlustur()
         {
-            var panel = new Panel { Padding = new Padding(24), AutoScroll = true };
+            var panel = new XtraScrollableControl { Padding = new Padding(24) };
 
             var icon = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 130 };
             if (Simgeler.Al(Simgeler.Baslat) is { } svg)

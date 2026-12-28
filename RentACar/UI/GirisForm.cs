@@ -22,7 +22,7 @@ namespace RentACar.UI
         private TextEdit _parolaEdit = null!;
         private SimpleButton _hesapOlustur = null!;
         private Panel _kart = null!;
-        private Panel _sag = null!;
+        private XtraScrollableControl _sag = null!;
 
         /// <summary>Giriş sonucu (müşteri, yönetici ya da misafir). Pencere kapatılırsa null.</summary>
         public IOturum? Oturum { get; private set; }
@@ -80,7 +80,7 @@ namespace RentACar.UI
 
             // ---- Sağ: giriş kartı (dikeyde ortalanır)
             // Ekran kısaysa kart kaydırılır; pencere darsa fotoğraf gizlenir ve kart tüm genişliği alır
-            _sag = new Panel { Dock = DockStyle.Right, Width = 540, BackColor = Tema.KoyuZemin, AutoScroll = true };
+            _sag = new XtraScrollableControl { Dock = DockStyle.Right, Width = 540, BackColor = Tema.KoyuZemin };
             _kart = new Panel { Size = new Size(420, 560), BackColor = Tema.KoyuZemin };
             _sag.Controls.Add(_kart);
             _sag.Resize += (s, e) => _kart.Location = new Point(
