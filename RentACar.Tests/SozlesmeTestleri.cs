@@ -67,6 +67,17 @@ namespace RentACar.Tests
         }
 
         [Fact]
+        public void Teslim_alinan_kiralamanin_sozlesmesinde_iade_kilometresi_var()
+        {
+            var k = Kirala(0);
+            Assert.Null(_servis.SozlesmeBilgisiGetir(k.Id).IadeKm);   // araç henüz müşteride
+
+            int donusKm = k.AlisKm!.Value + 250;
+            _servis.TeslimAl(k.Id, DateTime.Today, donusKm);
+            Assert.Equal(donusKm, _servis.SozlesmeBilgisiGetir(k.Id).IadeKm);
+        }
+
+        [Fact]
         public void Iptal_edilmis_kiralamaya_sozlesme_verilmez()
         {
             var k = Kirala(40);

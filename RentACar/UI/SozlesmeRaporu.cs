@@ -61,14 +61,18 @@ namespace RentACar.UI
         private static void GovdeyiYaz(Band b, SozlesmeBilgisi s)
         {
             // İki sütunlu bilgi tabloları: solda müşteri ve tarihler, sağda araç ve güvence
+            var arac = new List<(string, string)>
+            {
+                ("Marka / Model", s.Arac), ("Plaka", s.Plaka), ("Kategori", s.Kategori), ("Model Yılı", s.Yil.ToString()),
+                ("Yakıt / Vites", $"{EnumYardimci.Metin(s.Yakit)} / {EnumYardimci.Metin(s.Vites)}"),
+                ("Alış Kilometresi", Km(s.AlisKm))
+            };
+            if (s.TeslimTarihi != null) arac.Add(("İade Kilometresi", Km(s.IadeKm)));   // yalnızca araç teslim alındıysa
             float y = Math.Max(
                 BilgiTablosu(b, "Müşteri (Kiracı)", 0, 0,
                     ("Ad Soyad", s.AdSoyad), ("TC Kimlik No", s.TcMaskeli), ("Telefon", s.Telefon), ("E-posta", s.Eposta ?? "—"),
                     ("Ehliyet No", s.EhliyetNo), ("Ehliyet Tarihi", Gun(s.EhliyetTarihi))),
-                BilgiTablosu(b, "Araç", Yarim + Aralik, 0,
-                    ("Marka / Model", s.Arac), ("Plaka", s.Plaka), ("Kategori", s.Kategori), ("Model Yılı", s.Yil.ToString()),
-                    ("Yakıt / Vites", $"{EnumYardimci.Metin(s.Yakit)} / {EnumYardimci.Metin(s.Vites)}"),
-                    ("Alış Kilometresi", s.AlisKm is int km ? km.ToString("N0", Tr) + " km" : "—")));
+                BilgiTablosu(b, "Araç", Yarim + Aralik, 0, arac.ToArray()));
 
             var tarihler = new List<(string, string)>
             {
@@ -185,6 +189,7 @@ namespace RentACar.UI
         }
 
         private static DXFont Yazi(float punto, DXFontStyle stil = DXFontStyle.Regular) => new("Segoe UI", punto, stil);
+        private static string Km(int? km) => km is int k ? k.ToString("N0", Tr) + " km" : "—";
         private static string Gun(DateTime t) => t.ToString("d MMMM yyyy", Tr);
         private static string Para(decimal t) => (t < 0 ? "−" : "") + Math.Abs(t).ToString("N2", Tr) + " ₺";
     }
