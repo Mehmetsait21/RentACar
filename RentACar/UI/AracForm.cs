@@ -103,6 +103,7 @@ namespace RentACar.UI
         private void KartGoruntusunuOlustur()
         {
             _kartlar = new TileView(_grid);
+            _kartlar.OptionsTiles.HighlightFocusedTileStyle = HighlightFocusedTileStyle.None;   // köşeli odak çerçevesi çizilmez; seçili kartı şablondaki altın çerçeve gösterir
             _kartlar.OptionsTiles.ItemSize = new Size(AracKartiSablonu.EnAzGenislik, AracKartiSablonu.KartYukseklik);
             _kartlar.OptionsTiles.IndentBetweenItems = AracKartiSablonu.Bosluk;
             _kartlar.OptionsTiles.Padding = new Padding(AracKartiSablonu.Bosluk, 6, AracKartiSablonu.Bosluk, 10);

@@ -59,6 +59,7 @@ namespace RentACar.UI
 
             _grid = new GridControl { Dock = DockStyle.Fill };
             _liste = new TileView(_grid);
+            _liste.OptionsTiles.HighlightFocusedTileStyle = HighlightFocusedTileStyle.None;   // köşeli odak çerçevesi çizilmez; seçili kartı şablondaki altın çerçeve gösterir
             _liste.OptionsTiles.ItemSize = new Size(ListeGenisligi - 40, 150);
             _liste.OptionsTiles.IndentBetweenItems = 10;
             _liste.OptionsTiles.Padding = new Padding(0, 4, 0, 4);
