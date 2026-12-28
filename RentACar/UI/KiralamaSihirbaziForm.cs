@@ -229,8 +229,8 @@ namespace RentACar.UI
             // Satırları sırayla topla; Dock.Top kullanıldığı için sonda ters çevrilerek eklenir
             var satirlar = new List<Control>
             {
-                OzetSatiri("Alış", $"{bas:dd MMM yyyy}, {SaatMetni(_alisSaat)}"),
-                OzetSatiri("İade", $"{bit:dd MMM yyyy}, {SaatMetni(_iadeSaat)}"),
+                OzetSatiri("Alış", $"{bas:dd MMM yyyy}"),
+                OzetSatiri("İade", $"{bit:dd MMM yyyy}"),
                 OzetSatiri("Süre", $"{gun} günlük kiralama"),
                 OzetSatiri("Alış şubesi", alis),
                 OzetSatiri("İade şubesi", iade),

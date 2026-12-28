@@ -17,7 +17,8 @@ namespace RentACar.UI
         // ================= Adım 1: Tarih ve Şube =================
 
         private DateEdit _alisTarih = null!, _iadeTarih = null!;
-        private TimeEdit _alisSaat = null!, _iadeSaat = null!;
+        // Kiralama gün olarak tutulur; saat sorulmaz, bunun yerine bu not gösterilir
+        private const string TeslimNotu = "Teslim, şubenin çalışma saatleri içinde yapılır.";
         private LookUpEdit _alisSube = null!, _iadeSube = null!;
         private CheckEdit _farkliSube = null!;
         private LabelControl _gunEtiketi = null!;
@@ -29,14 +30,12 @@ namespace RentACar.UI
 
             _alisTarih = TarihEditoru(DateTime.Today);
             _iadeTarih = TarihEditoru(DateTime.Today);
-            _alisSaat = SaatEditoru();
-            _iadeSaat = SaatEditoru();
             _alisSube = SubeEditoru("Alış şubesini seçin");
             _iadeSube = SubeEditoru("İade şubesini seçin");
             _farkliSube = new CheckEdit { Text = "Farklı şubeye iade edeceğim" };
             _gunEtiketi = new LabelControl { AllowHtmlString = true };
 
-            foreach (var e in new BaseEdit[] { _alisTarih, _iadeTarih, _alisSaat, _iadeSaat, _alisSube, _iadeSube })
+            foreach (var e in new BaseEdit[] { _alisTarih, _iadeTarih, _alisSube, _iadeSube })
                 e.EditValueChanged += (s, a) => Adim1Degisti((Control)s!);
             _farkliSube.CheckedChanged += (s, a) =>
             {
@@ -49,12 +48,11 @@ namespace RentACar.UI
             try
             {
                 form.AddItem("Alış tarihi", _alisTarih);
-                form.AddItem("Alış saati", _alisSaat);
                 form.AddItem("İade tarihi", _iadeTarih);
-                form.AddItem("İade saati", _iadeSaat);
                 // Başlıksız satırda tek boşluk yazılır: boş metin verilirse LayoutControl kendi "Item" yazısını gösterir
                 form.AddItem(" ", _gunEtiketi);
                 form.AddItem("Alış şubesi", _alisSube);
+                form.AddItem(" ", new LabelControl { AllowHtmlString = true, Text = Soluk(TeslimNotu) });
                 form.AddItem(" ", _farkliSube);
                 _iadeSubeOgesi = form.AddItem("İade şubesi", _iadeSube);
                 _iadeSubeOgesi.Visibility = LayoutVisibility.Never;
@@ -71,15 +69,6 @@ namespace RentACar.UI
             var e = new DateEdit { EditValue = deger };
             e.Properties.MinValue = DateTime.Today;
             e.Properties.MaxValue = DateTime.Today.AddYears(2);
-            return e;
-        }
-
-        /// <summary>Saat kutusu: saniye gösterilmez (10:00).</summary>
-        private static TimeEdit SaatEditoru()
-        {
-            var e = new TimeEdit { EditValue = new DateTime(2000, 1, 1, 10, 0, 0) };
-            e.Properties.EditMask = "HH:mm";
-            e.Properties.UseMaskAsDisplayFormat = true;
             return e;
         }
 
@@ -116,12 +105,7 @@ namespace RentACar.UI
         }
 
         private static DateTime Tarih(DateEdit e) => e.EditValue is DateTime d ? d.Date : DateTime.Today;
-        private static TimeSpan Saat(TimeEdit e) => e.EditValue is DateTime d ? d.TimeOfDay : new TimeSpan(10, 0, 0);
-        private static string SaatMetni(TimeEdit e) => Saat(e).ToString(@"hh\:mm");
-
-        /// <summary>Tarih + saat birlikte okunur (görüntü için); kiralama kaydı takvim gününe göre tutulur.</summary>
-        private (DateTime Bas, DateTime Bit) TarihleriOku() =>
-            (Tarih(_alisTarih) + Saat(_alisSaat), Tarih(_iadeTarih) + Saat(_iadeSaat));
+        private (DateTime Bas, DateTime Bit) TarihleriOku() => (Tarih(_alisTarih), Tarih(_iadeTarih));
 
         private void TarihleriYaz(DateTime bas, DateTime bit)
         {
@@ -151,8 +135,6 @@ namespace RentACar.UI
             if (_iadeTarih.EditValue is not DateTime iade) Uyar(_iadeTarih, "İade tarihini seçin.");
             else if (_alisTarih.EditValue is DateTime a && iade.Date < a.Date) Uyar(_iadeTarih, "İade tarihi alış tarihinden önce olamaz.");
 
-            if (_alisSaat.EditValue == null) Uyar(_alisSaat, "Alış saatini girin.");
-            if (_iadeSaat.EditValue == null) Uyar(_iadeSaat, "İade saatini girin.");
             if (_alisSube.EditValue == null) Uyar(_alisSube, "Alış şubesini seçin.");
             if (_farkliSube.Checked && _iadeSube.EditValue == null) Uyar(_iadeSube, "İade şubesini seçin.");
             return tamam;

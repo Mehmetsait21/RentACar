@@ -145,10 +145,11 @@ namespace RentACar.UI
             }, ilk: true);
             OnayBolumuEkle("Tarih ve Şube", 0, new[]
             {
-                ("Alış", $"{bas:dd MMMM yyyy}, {SaatMetni(_alisSaat)}"),
-                ("İade", $"{bit:dd MMMM yyyy}, {SaatMetni(_iadeSaat)}"),
+                ("Alış", $"{bas:dd MMMM yyyy}"),
+                ("İade", $"{bit:dd MMMM yyyy}"),
                 ("Alış şubesi", alis),
-                ("İade şubesi", iade)
+                ("İade şubesi", iade),
+                ("Not", TeslimNotu)
             });
             OnayBolumuEkle("Sürücü", 3, new[] { ("Ad soyad", _musteri?.AdSoyad ?? "—") });
             string guvenceMetni = "—", muafiyetMetni = "—";
@@ -360,7 +361,6 @@ namespace RentACar.UI
                 _alisTarih.EditValue = DateTime.Today;
                 _iadeTarih.Properties.MinValue = DateTime.Today;
                 _iadeTarih.EditValue = DateTime.Today.AddDays(3);
-                _alisSaat.EditValue = _iadeSaat.EditValue = new DateTime(2000, 1, 1, 10, 0, 0);
                 var subeler = _alisSube.Properties.DataSource as List<Sube>;
                 _alisSube.EditValue = subeler?.FirstOrDefault()?.Id;
                 _iadeSube.EditValue = null;
