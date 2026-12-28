@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RentACar.Business.FiyatHesaplama;
+using RentACar.Business.Odemeler;
 using RentACar.Entities;
 
 namespace RentACar.Business
@@ -88,8 +89,10 @@ namespace RentACar.Business
         /// <summary>
         /// Tam kiralama: tüm kurallar denetlenir, fiyat dökümü hesaplanır, kiralama + ek hizmet satırları +
         /// rezervasyon numarası tek transaction'da kaydedilir.
+        /// Ödeme yöntemi verilirse toplam tutar hemen tahsil edilir ve ödeme kaydı kiralamayla birlikte yazılır;
+        /// tahsil edilemezse (ör. kart reddi) ne kiralama ne ödeme kaydı oluşur.
         /// </summary>
-        public Kiralama KiralamaBaslat(KiralamaIstegi istek)
+        public Kiralama KiralamaBaslat(KiralamaIstegi istek, IOdemeYontemi? odemeYontemi = null)
         {
             // 1) Tarihler mantıklı mı?
             TarihleriKontrolEt(istek.Baslangic, istek.Bitis);
@@ -126,7 +129,14 @@ namespace RentACar.Business
             foreach (EkHizmet h in EkHizmetleriGetir(istek.EkHizmetIdleri))
                 kiralama.EkHizmetler.Add(new KiralamaEkHizmet { EkHizmetId = h.Id, GunlukUcret = h.GunlukUcret });
 
-            // 5) Kiralama kaydı ve (bugün başlıyorsa) aracın "Kirada" yapılması birlikte yapılır
+            // 5) Ödeme: bütün kurallar geçtikten sonra, kayıttan önce tahsil edilir. Yalnızca tutar, tarih ve tip saklanır
+            if (odemeYontemi != null)
+            {
+                odemeYontemi.TahsilEt(dokum.Toplam);
+                kiralama.Odemeler.Add(new Odeme { Tutar = dokum.Toplam, OdemeTarihi = DateTime.Now, OdemeTipi = odemeYontemi.Tip });
+            }
+
+            // 6) Kiralama, ödeme ve (bugün başlıyorsa) aracın "Kirada" yapılması tek transaction'da kaydedilir
             using var islem = _context.Database.BeginTransaction();
             try
             {
@@ -145,6 +155,9 @@ namespace RentACar.Business
             catch
             {
                 islem.Rollback();
+                // Bağlı satırlar da bağlamdan çıkarılır; yoksa sonraki bir kayıtta sahipsiz yazılmaya çalışılırlar
+                foreach (BaseEntity bagli in kiralama.Odemeler.Cast<BaseEntity>().Concat(kiralama.EkHizmetler).ToList())
+                    _context.Entry(bagli).State = EntityState.Detached;
                 _context.Entry(kiralama).State = EntityState.Detached;
                 DegisiklikleriGeriAl(arac);
                 throw;

@@ -5,7 +5,7 @@ namespace RentACar.Business
 {
     /// <summary>
     /// Beklenmeyen hataları günlük dosyasına yazar: %LocalAppData%\TaysiRentACar\Gunluk\gunluk-2026-12-22.txt
-    /// Gizlilik: API anahtarı ve kişisel bilgi (TC, telefon, e-posta) yazılmadan önce yıldızlanır.
+    /// Gizlilik: API anahtarı, kart numarası ve kişisel bilgi (TC, telefon, e-posta) yazılmadan önce yıldızlanır.
     /// </summary>
     public static class Gunluk
     {
@@ -41,6 +41,7 @@ namespace RentACar.Business
             if (!string.IsNullOrWhiteSpace(anahtar)) metin = metin.Replace(anahtar.Trim(), "***");
             metin = Regex.Replace(metin, @"AIza[\w-]{10,}|(?<=[?&]key=)[^&\s]+", "***");           // Google anahtarı biçimi
             metin = Regex.Replace(metin, @"[\w.+-]+@[\w-]+(\.[\w-]+)+", "***@***");                // e-posta
+            metin = Regex.Replace(metin, @"(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)", "***");                    // kart numarası (zaten yazılmaz; ek önlem)
             return Regex.Replace(metin, @"(?<!\d)(\+?90[ -]?)?0?5\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}(?!\d)|(?<!\d)\d{11}(?!\d)", "***");   // telefon, TC
         }
 

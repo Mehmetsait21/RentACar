@@ -26,7 +26,7 @@ namespace RentACar.UI
             _ => durum.ToString()
         };
 
-        public static string Metin(OdemeTipi tip) => tip.ToString();   // Nakit, Kart
+        public static string Metin(OdemeTipi tip) => tip.ToString();   // Nakit, Kart, Havale
 
         public static string Metin(YakitTipi yakit) => yakit.ToString();   // Benzin, Dizel, LPG... zaten Türkçe
 

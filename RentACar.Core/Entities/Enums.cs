@@ -39,7 +39,8 @@ namespace RentACar.Entities
     public enum OdemeTipi
     {
         Nakit,
-        Kart
+        Kart,
+        Havale
     }
 }
 

@@ -1,3 +1,4 @@
+using RentACar.Business.Odemeler;
 using RentACar.DataAccess;
 using RentACar.Entities;
 
@@ -9,7 +10,12 @@ namespace RentACar.Business
         private readonly IRepository<Odeme> _odemeRepo;
         private readonly IRepository<Kiralama> _kiralamaRepo;
 
-        public OdemeServisi()
+        public OdemeServisi() : this(PaylasilanBaglam)
+        {
+        }
+
+        /// <summary>Verilen bağlamla çalışır (ör. test).</summary>
+        public OdemeServisi(RentACarDbContext context) : base(context)
         {
             _odemeRepo = new Repository<Odeme>(_context);
             _kiralamaRepo = new Repository<Kiralama>(_context);
@@ -46,7 +52,11 @@ namespace RentACar.Business
             return Math.Max(0, kalan);
         }
 
-        public Odeme OdemeEkle(int kiralamaId, decimal tutar, OdemeTipi odemeTipi)
+        /// <summary>
+        /// Önce kuralları denetler, sonra tutarı seçilen yöntemle tahsil eder, en son kaydeder.
+        /// Tahsilat başarısızsa (ör. kart reddi) hata fırlatılır ve kayıt oluşmaz.
+        /// </summary>
+        public Odeme OdemeEkle(int kiralamaId, decimal tutar, IOdemeYontemi yontem)
         {
             Kiralama kiralama = KayitGetir(_kiralamaRepo, kiralamaId, "Kiralama");
 
@@ -64,11 +74,13 @@ namespace RentACar.Business
                 throw new IsKuraliException(
                     $"Ödeme tutarı kalan borçtan ({kalanBorc:N2} TL) fazla olamaz.");
 
+            yontem.TahsilEt(tutar);   // nakit, havale ya da kart: hangisi olduğunu bu metot bilmez
+
             var odeme = new Odeme
             {
                 KiralamaId = kiralamaId,
                 Tutar = tutar,
-                OdemeTipi = odemeTipi,
+                OdemeTipi = yontem.Tip,
                 OdemeTarihi = DateTime.Now
             };
 

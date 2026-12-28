@@ -4,6 +4,7 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.DXErrorProvider;
 using DevExpress.XtraLayout;
 using RentACar.Business;
+using RentACar.Business.Odemeler;
 using RentACar.Entities;
 
 namespace RentACar.UI
@@ -122,7 +123,7 @@ namespace RentACar.UI
 
         protected override bool Uygula()
         {
-            Odeme = _servis.OdemeEkle(_kiralama.Id, _tutar.Value, (OdemeTipi)_tip.EditValue!);
+            Odeme = _servis.OdemeEkle(_kiralama.Id, _tutar.Value, OdemeYontemiFabrikasi.Olustur((OdemeTipi)_tip.EditValue!));
             return true;
         }
     }
