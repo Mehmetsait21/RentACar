@@ -33,7 +33,7 @@ namespace RentACar.UI
             GorunurDurum.TeslimBekliyor => "durum bekliyor",
             GorunurDurum.Kullanimda => "durum kullanimda",
             GorunurDurum.Tamamlandi => "durum tamam",
-            _ => "durum iptal"
+            _ => "durum kirmizi"
         };
 
         public static Color Renk(GorunurDurum d) => d switch
@@ -44,12 +44,21 @@ namespace RentACar.UI
             _ => Tema.Tehlike
         };
 
+        // DevExpress CSS'i bitişik seçiciyi (".durum.tamam") desteklemez; her renk tek sınıfla yazılır
         public const string Css = @"
 .durum { padding: 3px 12px; border-radius: 10px; font-size: 9pt; font-weight: bold; color: #ffffff; text-align: center; }
-.durum.bekliyor { background-color: #4a7cc4; }
-.durum.kullanimda { background-color: #4cb078; }
-.durum.tamam { background-color: #6b6b72; }
-.durum.iptal { background-color: #e06060; }
+.bekliyor { background-color: #4a7cc4; }
+.kullanimda { background-color: #4cb078; }
+.tamam { background-color: #6b6b72; }
+.kirmizi { background-color: #e06060; }
 ";
+
+        /// <summary>Araç durumunun rengi: Müsait yeşil, Kirada kırmızı, Bakımda turuncu (kart, detay ve grafik aynı rengi kullanır).</summary>
+        public static Color AracRengi(Entities.AracDurumu d) => d switch
+        {
+            Entities.AracDurumu.Musait => Tema.Basarili,
+            Entities.AracDurumu.Kirada => Tema.Tehlike,
+            _ => Tema.Uyari
+        };
     }
 }

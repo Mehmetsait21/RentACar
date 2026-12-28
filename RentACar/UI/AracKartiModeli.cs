@@ -69,6 +69,7 @@ namespace RentACar.UI
     /// <summary>
     /// TileView kart şablonu (HTML + CSS). DevExpress, bu şablonu her araç için doldurur.
     /// Alanlar ${Alan} biçiminde yazılır; düğmeler "id" ile tanınır ve tıklamalar AracForm'da yakalanır.
+    /// DevExpress CSS'i ".a.b" biçimindeki bitişik seçiciyi desteklemez; ek sınıflar tek başına (".b") yazılır.
     /// </summary>
     public static class AracKartiSablonu
     {
@@ -116,16 +117,16 @@ namespace RentACar.UI
             int dugme = (ic - 10) / 2;   // iki eşit düğme
             return @"
 .kart { width: " + w + @"px; margin: 0; border-radius: 14px; background-color: #26262a; border: 2px solid #3c3c42; }
-.kart.secili { border: 2px solid #c9a45c; }
+.secili { border: 2px solid #c9a45c; }
 .foto { position: relative; width: 100%; height: 190px; }
 .resim { width: 100%; height: 190px; border-radius: 14px 14px 0 0; }
 .rozet { position: absolute; top: 10px; padding: 4px 12px; border-radius: 12px; font-size: 9pt; font-weight: bold; color: #ffffff; }
 .kategori { left: 10px; background-color: rgba(20, 20, 24, 0.80); }
 .durum { right: 10px; background-color: #4cb078; }
-.durum.kirada { background-color: #e8963c; color: #1c160a; }
-.durum.bakimda { background-color: #e06060; }
+.kirada { background-color: #e06060; }
+.bakimda { background-color: #e8963c; color: #1c160a; }
 .police { left: 10px; top: 152px; background-color: #e06060; }
-.police.yaklasiyor { background-color: #e8963c; color: #1c160a; }
+.yaklasiyor { background-color: #e8963c; color: #1c160a; }
 .icerik { padding: 12px 16px; }
 .baslik { font-size: 15pt; font-weight: bold; color: #ffffff; }
 .benzeri { font-size: 9pt; color: #a0a0a5; margin-bottom: 8px; }

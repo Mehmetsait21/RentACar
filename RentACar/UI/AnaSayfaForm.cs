@@ -320,7 +320,7 @@ namespace RentACar.UI
         private KartIzgarasi KartlariOlustur()
         {
             _musaitKart = new IstatistikKarti("Müsait Araç", "svgimages/icon%20builder/actions_checkcircled.svg", Tema.Basarili);
-            _kiradaKart = new IstatistikKarti("Kirada", Simgeler.Kirala, Tema.Uyari);
+            _kiradaKart = new IstatistikKarti("Kirada", Simgeler.Kirala, Tema.Tehlike);
             _aktifKart = new IstatistikKarti("Aktif Kiralama", Simgeler.Kiralama, Tema.Altin);
             _tahsilatKart = new IstatistikKarti("Toplam Tahsilat", "svgimages/dashboards/currency.svg", Tema.Basarili);
 

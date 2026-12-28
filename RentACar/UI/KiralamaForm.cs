@@ -138,8 +138,8 @@ namespace RentACar.UI
 .tarih { font-size: " + (dar ? "8.5pt" : "10pt") + @"; color: #d0d0d5; }
 ." + (dar ? "uzun" : "kisa") + @" { display: none; }
 .odeme { font-size: " + (dar ? "8pt" : "9pt") + @"; margin-top: 4px; color: #a0a0a5; }
-.odeme.borc { color: #e8963c; }
-.odeme.odendi { color: #4cb078; }
+.borc { color: #e8963c; }
+.odendi { color: #4cb078; }
 .durum { padding: 4px 0; " + (dar ? "font-size: 8pt;" : "") + @" }
 ";
         }

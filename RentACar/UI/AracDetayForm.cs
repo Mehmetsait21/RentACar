@@ -70,12 +70,7 @@ namespace RentACar.UI
             var kategori = new Rozet { Margin = new Padding(0, 4, 10, 0) };
             kategori.Ayarla(_arac.Kategori.Ad, Tema.Altin, Tema.AltinUstuYazi);
             var durum = new Rozet { Margin = new Padding(0, 4, 0, 0) };
-            durum.Ayarla(EnumYardimci.Metin(_arac.Durum), _arac.Durum switch
-            {
-                AracDurumu.Musait => Tema.Basarili,
-                AracDurumu.Kirada => Color.FromArgb(232, 150, 60),
-                _ => Tema.Tehlike
-            }, Color.White);
+            durum.Ayarla(EnumYardimci.Metin(_arac.Durum), DurumGorunumu.AracRengi(_arac.Durum), Color.White);
             rozetler.Controls.Add(kategori);
             rozetler.Controls.Add(durum);
 

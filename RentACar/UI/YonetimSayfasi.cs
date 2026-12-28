@@ -335,7 +335,7 @@ namespace RentACar.UI
         protected static string OrtakStil(int w, int h) => @"
 .kart { display: flex; align-items: center; width: " + (w - 4) + @"px; height: " + (h - 4) + @"px; border-radius: 12px; background-color: #26262a; border: 2px solid #3c3c42; }
 .kart:hover { border: 2px solid #6a5a34; }
-.kart.secili { border: 2px solid #c9a45c; }
+.secili { border: 2px solid #c9a45c; }
 .ana { font-size: 11pt; font-weight: bold; color: #ffffff; }
 .alt { font-size: 9pt; color: #a0a0a5; margin-top: 4px; }
 .sag { text-align: right; }

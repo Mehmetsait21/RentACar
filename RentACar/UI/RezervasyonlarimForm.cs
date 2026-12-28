@@ -266,16 +266,16 @@ namespace RentACar.UI
 .kutu { margin-right: 28px; }
 .etiket { font-size: 8.5pt; color: #a0a0a5; }
 .deger { font-size: 12pt; font-weight: bold; color: #ffffff; }
-.deger.borc { color: #e8963c; }
-.deger.odendi { color: #4cb078; }
+.borc { color: #e8963c; }
+.odendi { color: #4cb078; }
 .not { font-size: 9pt; color: #e8963c; margin-top: 4px; }
 .islem { width: 170px; padding: 14px 16px 0 0; }
 .sayim { font-size: 10pt; font-weight: bold; color: #c9a45c; text-align: center; margin-bottom: 10px; }
 .dugme { width: 150px; text-align: center; margin-top: 8px; padding: 7px 0; border-radius: 8px; font-size: 10pt; font-weight: bold; }
-.dugme.detay { border: 1px solid #c9a45c; color: #c9a45c; }
-.dugme.detay:hover { background-color: #3a3426; }
-.dugme.iptal { border: 1px solid #e06060; color: #e06060; }
-.dugme.iptal:hover { background-color: #3a2a2c; }
+.detay { border: 1px solid #c9a45c; color: #c9a45c; }
+.detay:hover { background-color: #3a3426; }
+.iptal { border: 1px solid #e06060; color: #e06060; }
+.iptal:hover { background-color: #3a2a2c; }
 .gizli { display: none; }
 ";
         }

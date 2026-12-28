@@ -37,8 +37,8 @@ namespace RentACar.UI
         {
             var seri = new Series("Filo", ViewType.Doughnut);
             seri.Points.Add(new SeriesPoint("Müsait", musait) { Color = Tema.Basarili });
-            seri.Points.Add(new SeriesPoint("Kirada", kirada) { Color = Tema.Uyari });
-            seri.Points.Add(new SeriesPoint("Bakımda", bakimda) { Color = Tema.Tehlike });
+            seri.Points.Add(new SeriesPoint("Kirada", kirada) { Color = Tema.Tehlike });
+            seri.Points.Add(new SeriesPoint("Bakımda", bakimda) { Color = Tema.Uyari });
             seri.Label.TextPattern = "{V}";
             seri.LegendTextPattern = "{A}";
             ((DoughnutSeriesView)seri.View).HoleRadiusPercent = 62;
