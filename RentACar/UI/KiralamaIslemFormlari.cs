@@ -102,11 +102,11 @@ namespace RentACar.UI
         /// <summary>Alınan ödeme (pencere onaylandıysa dolu).</summary>
         public Odeme? Odeme { get; private set; }
 
-        public OdemeAlForm(Kiralama kiralama) : base("Ödeme Al", 104)
+        public OdemeAlForm(Kiralama kiralama) : base("Ödeme Al", 134)
         {
             _kiralama = kiralama;
             decimal kalan = _servis.KalanBorcHesapla(kiralama.Id);
-            Bilgi.Text = $"<size=12><b>{kiralama.Musteri.AdSoyad}</b></size><br>{Soluk($"{kiralama.Arac.Marka} {kiralama.Arac.Model} · {kiralama.RezervasyonNo ?? "—"}")}<br>" +
+            string ust = $"<size=12><b>{kiralama.Musteri.AdSoyad}</b></size><br>{Soluk($"{kiralama.Arac.Marka} {kiralama.Arac.Model} · {kiralama.RezervasyonNo ?? "—"}")}<br>" +
                          $"Toplam: <b>{Para(kiralama.ToplamUcret)}</b>   Kalan borç: <b>{Renkli(Para(kalan), Tema.Uyari)}</b>";
 
             _tutar.Properties.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
@@ -116,16 +116,33 @@ namespace RentACar.UI
             _tutar.Properties.MaxValue = Math.Max(kalan, 0.01m);   // kalan borçtan fazlası yazılamaz
             _tutar.Value = Math.Max(kalan, 0.01m);
             EnumYardimci.Doldur(_tip.Properties, Enum.GetValues<OdemeTipi>(), EnumYardimci.Metin);
-            _tip.EditValue = OdemeTipi.Nakit;
 
             Kur("Ödemeyi Al", ("Tutar", _tutar), ("Ödeme Tipi", _tip));
+            // Açıklama ve düğme yazısı seçilen yöntemin kendisinden gelir; burada "kart mı?" diye tip karşılaştırması yapılmaz
+            _tip.EditValueChanged += (s, e) =>
+            {
+                IOdemeYontemi yontem = SeciliYontem();
+                Bilgi.Text = $"{ust}<br>{Soluk(yontem.Aciklama)}";
+                AnaDugme.Text = yontem.KartBilgisiGerekir ? "Kart Ekranına Geç" : "Ödemeyi Al";
+            };
+            _tip.EditValue = OdemeTipi.Nakit;
         }
+
+        private IOdemeYontemi SeciliYontem() => OdemeYontemiFabrikasi.Olustur((OdemeTipi)_tip.EditValue!);
 
         protected override bool Uygula()
         {
-            Odeme = _servis.OdemeEkle(_kiralama.Id, _tutar.Value, OdemeYontemiFabrikasi.Olustur((OdemeTipi)_tip.EditValue!));
-            return true;
+            IOdemeYontemi yontem = SeciliYontem();
+            if (!yontem.KartBilgisiGerekir)
+            {
+                Kaydet(yontem);
+                return true;
+            }
+            using var kartEkrani = new KartOdemeForm(_tutar.Value, Kaydet);   // kart onaylanırsa Kaydet çalışır
+            return kartEkrani.ShowDialog(this) == DialogResult.OK;
         }
+
+        private void Kaydet(IOdemeYontemi yontem) => Odeme = _servis.OdemeEkle(_kiralama.Id, _tutar.Value, yontem);
     }
 
     /// <summary>Araç teslim alma penceresi: tarih ve kilometre girilir, gecikme ücreti kaydetmeden önce gösterilir.</summary>
