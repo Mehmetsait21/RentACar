@@ -256,9 +256,10 @@ namespace RentACar.UI
 
         private void Stil(int w)
         {
+            w -= 4;   // CSS genişliği çerçeveyi (2 + 2 px) içermez; düşülmezse sağ kenar kesilir
             int bilgiGenislik = w - 230 - 170 - 40;
             _kartlar.TileHtmlTemplate.Styles = @"
-.kart { display: flex; width: " + w + @"px; height: " + (KartYuksekligi - 2) + @"px; border-radius: 14px; background-color: #26262a; border: 2px solid #3c3c42; }
+.kart { display: flex; width: " + w + @"px; height: " + (KartYuksekligi - 4) + @"px; border-radius: 14px; background-color: #26262a; border: 2px solid #3c3c42; }
 .foto { width: 230px; height: " + (KartYuksekligi - 6) + @"px; border-radius: 12px 0 0 12px; }
 .bilgi { width: " + bilgiGenislik + @"px; padding: 12px 20px; }
 .ust { display: flex; justify-content: space-between; }

@@ -113,6 +113,7 @@ namespace RentACar.UI
 
         public static string Css(int w)
         {
+            w -= 4;                     // CSS genişliği çerçeveyi (2 + 2 px) içermez; düşülmezse sağ kenar kesilir
             int ic = w - 32;            // iç yazı alanı (16 px kenar boşlukları)
             int dugme = (ic - 10) / 2;   // iki eşit düğme
             return @"
