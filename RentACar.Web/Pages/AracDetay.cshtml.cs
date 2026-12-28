@@ -44,8 +44,6 @@ namespace RentACar.Web.Pages
         // Hero kutusundan taşınan bilgiler
         [BindProperty(SupportsGet = true)] public string? AlisSube { get; set; }
         [BindProperty(SupportsGet = true)] public string? DonusSube { get; set; }
-        [BindProperty(SupportsGet = true)] public string? AlisSaati { get; set; }
-        [BindProperty(SupportsGet = true)] public string? DonusSaati { get; set; }
         [BindProperty(SupportsGet = true)] public int? SurucuYasi { get; set; }
         [BindProperty(SupportsGet = true)] public DateTime? Baslangic { get; set; }
         [BindProperty(SupportsGet = true)] public DateTime? Bitis { get; set; }

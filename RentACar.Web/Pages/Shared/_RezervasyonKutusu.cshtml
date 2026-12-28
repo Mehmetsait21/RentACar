@@ -4,12 +4,9 @@
     string bugun = DateTime.Today.ToString("yyyy-MM-dd");
     string bas = (Model.Baslangic ?? DateTime.Today).ToString("yyyy-MM-dd");
     string bit = (Model.Bitis ?? DateTime.Today.AddDays(3)).ToString("yyyy-MM-dd");
-    string alisSaati = Model.AlisSaati ?? "10:00";
-    string donusSaati = Model.DonusSaati ?? "10:00";
     bool farkli = !string.IsNullOrEmpty(Model.DonusSube) && Model.DonusSube != Model.AlisSube;
-    var saatler = Enumerable.Range(0, 48).Select(i => $"{i / 2:00}:{(i % 2) * 30:00}").ToList();
 }
-@* Hero rezervasyon kutusu: şubeler, tarih/saat ve sürücü yaşı; "Araçları Göster" müsait araçları listeler *@
+@* Hero rezervasyon kutusu: şubeler, tarihler ve sürücü yaşı; "Araçları Göster" müsait araçları listeler *@
 <form method="get" asp-page="/Araclar" class="rez-kutu belir" data-tarih-cifti data-rez>
     <div class="rez-izgara">
         <div class="alan genis">
@@ -36,20 +33,8 @@
             <input id="rBas" name="Baslangic" type="date" data-bas value="@bas" min="@bugun" required />
         </div>
         <div class="alan">
-            <label for="rAS">Alış saati</label>
-            <select id="rAS" name="AlisSaati">
-                @foreach (var s in saatler) { <option value="@s" selected="@(s == alisSaati)">@s</option> }
-            </select>
-        </div>
-        <div class="alan">
             <label for="rBit">Dönüş tarihi</label>
             <input id="rBit" name="Bitis" type="date" data-bit value="@bit" min="@bugun" required />
-        </div>
-        <div class="alan">
-            <label for="rDS">Dönüş saati</label>
-            <select id="rDS" name="DonusSaati">
-                @foreach (var s in saatler) { <option value="@s" selected="@(s == donusSaati)">@s</option> }
-            </select>
         </div>
         <div class="alan">
             <label for="rYas">Sürücü yaşı</label>
@@ -63,4 +48,5 @@
         <input type="checkbox" data-farkli-sube @(farkli ? "checked" : "") />
         <span>Farklı şubeye bırak</span>
     </label>
+    <p class="rez-not">Teslim, şubenin çalışma saatleri içinde yapılır.</p>
 </form>

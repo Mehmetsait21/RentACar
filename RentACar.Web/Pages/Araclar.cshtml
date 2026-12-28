@@ -32,14 +32,13 @@
     @if (Model.AlisSubesi != null)
     {
         <div class="rez-ozet">
-            <div><span>Alış</span><strong>@Model.AlisSubesi.Ad</strong><small>@Model.Baslangic?.ToString("dd.MM.yyyy") @Model.AlisSaati</small></div>
+            <div><span>Alış</span><strong>@Model.AlisSubesi.Ad</strong><small>@Model.Baslangic?.ToString("dd.MM.yyyy")</small></div>
             <div class="ok">&rarr;</div>
-            <div><span>Dönüş</span><strong>@(Model.DonusSubesi?.Ad ?? Model.AlisSubesi.Ad)</strong><small>@Model.Bitis?.ToString("dd.MM.yyyy") @Model.DonusSaati</small></div>
+            <div><span>Dönüş</span><strong>@(Model.DonusSubesi?.Ad ?? Model.AlisSubesi.Ad)</strong><small>@Model.Bitis?.ToString("dd.MM.yyyy")</small></div>
             @if (Model.SurucuYasi.HasValue) { <div><span>Sürücü yaşı</span><strong>@Model.SurucuYasi</strong></div> }
         </div>
     }
     @if (Model.YasUyarisi != null) { <div class="alert alert-warning">@Model.YasUyarisi</div> }
-    @if (Model.SaatUyarisi != null) { <div class="alert alert-warning">@Model.SaatUyarisi</div> }
     @if (Model.Uyari != null) { <div class="alert alert-warning">@Model.Uyari</div> }
     @if (Model.Hata != null) { <div class="alert alert-danger">@Model.Hata</div> }
 
@@ -47,8 +46,6 @@
         @* Hero kutusundan gelen bilgiler kaybolmasın *@
         <input type="hidden" name="AlisSube" value="@Model.AlisSube" />
         <input type="hidden" name="DonusSube" value="@Model.DonusSube" />
-        <input type="hidden" name="AlisSaati" value="@Model.AlisSaati" />
-        <input type="hidden" name="DonusSaati" value="@Model.DonusSaati" />
         <input type="hidden" name="SurucuYasi" value="@Model.SurucuYasi" />
 
         <div class="row g-4">

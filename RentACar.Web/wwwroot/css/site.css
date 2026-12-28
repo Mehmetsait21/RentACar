@@ -253,9 +253,12 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.01em; }
 .rez-izgara .alan label { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--soluk); font-weight: 600; margin-bottom: .35rem; }
 .rez-izgara input, .rez-izgara select { width: 100%; background: #0f1626; color: #fff; border: 1px solid rgba(255,255,255,.14); border-radius: .6rem; padding: .7rem .8rem; font-family: inherit; color-scheme: dark; }
 .rez-izgara input:focus, .rez-izgara select:focus { outline: none; border-color: var(--altin); box-shadow: 0 0 0 .2rem rgba(201,164,92,.2); }
-.rez-izgara .dugme-alan { grid-column: span 2; }
+.rez-izgara .dugme-alan { grid-column: span 3; }
+/* Dönüş şubesi açıkken ikinci satır: iki tarih, yaş ve düğme yan yana */
+@media (min-width: 768px) { .rez-izgara:has([data-donus-sube]:not([hidden])) .dugme-alan { grid-column: span 1; } }
 .farkli-sube { display: inline-flex; align-items: center; gap: .55rem; margin-top: 1rem; font-size: .88rem; color: rgba(255,255,255,.85); cursor: pointer; }
 .farkli-sube input { accent-color: var(--altin); width: 1.05rem; height: 1.05rem; }
+.rez-kutu .rez-not { margin: .6rem 0 0; max-width: none; font-size: .82rem; color: var(--soluk); }
 @media (max-width: 767px) { .rez-izgara { grid-template-columns: 1fr 1fr; } .rez-izgara .alan.genis, .rez-izgara .dugme-alan { grid-column: 1 / -1; } }
 
 /* ---- Rezervasyon özeti şeridi (Araçlar sayfası) ---- */

@@ -56,9 +56,9 @@
             @if (Model.AlisSubesi != null)
             {
                 <div class="rez-ozet mt-4">
-                    <div><span>Alış</span><strong>@Model.AlisSubesi.Ad</strong><small>@Model.AlisSaati</small></div>
+                    <div><span>Alış</span><strong>@Model.AlisSubesi.Ad</strong></div>
                     <div class="ok">&rarr;</div>
-                    <div><span>Dönüş</span><strong>@(Model.DonusSubesi?.Ad ?? Model.AlisSubesi.Ad)</strong><small>@Model.DonusSaati</small></div>
+                    <div><span>Dönüş</span><strong>@(Model.DonusSubesi?.Ad ?? Model.AlisSubesi.Ad)</strong></div>
                     @if (Model.SurucuYasi.HasValue) { <div><span>Sürücü yaşı</span><strong>@Model.SurucuYasi</strong></div> }
                 </div>
             }
@@ -112,8 +112,6 @@
                 <h2>Rezervasyon talebi gönder</h2>
                 <input type="hidden" asp-for="AlisSube" />
                 <input type="hidden" asp-for="DonusSube" />
-                <input type="hidden" asp-for="AlisSaati" />
-                <input type="hidden" asp-for="DonusSaati" />
                 <input type="hidden" asp-for="SurucuYasi" />
                 <input type="hidden" asp-for="Baslangic" id="tBas" value="@Model.Baslangic?.ToString("yyyy-MM-dd")" />
                 <input type="hidden" asp-for="Bitis" id="tBit" value="@Model.Bitis?.ToString("yyyy-MM-dd")" />

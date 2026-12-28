@@ -28,17 +28,13 @@ namespace RentACar.Web.Pages
         // Hero rezervasyon kutusundan gelen bilgiler
         [BindProperty(SupportsGet = true)] public string? AlisSube { get; set; }
         [BindProperty(SupportsGet = true)] public string? DonusSube { get; set; }
-        [BindProperty(SupportsGet = true)] public string? AlisSaati { get; set; }
-        [BindProperty(SupportsGet = true)] public string? DonusSaati { get; set; }
         [BindProperty(SupportsGet = true)] public int? SurucuYasi { get; set; }
 
-        /// <summary>Linklere taşınacak rezervasyon bilgisi (şube, tarih, saat, yaş).</summary>
+        /// <summary>Linklere taşınacak rezervasyon bilgisi (şube, tarih, yaş).</summary>
         public RezervasyonBilgisi Rez => new()
         {
             AlisSube = AlisSube,
             DonusSube = DonusSube,
-            AlisSaati = AlisSaati,
-            DonusSaati = DonusSaati,
             SurucuYasi = SurucuYasi,
             Baslangic = Baslangic,
             Bitis = Bitis
@@ -47,7 +43,6 @@ namespace RentACar.Web.Pages
         public Sube? AlisSubesi => _veri.SubeBul(AlisSube);
         public Sube? DonusSubesi => _veri.SubeBul(string.IsNullOrEmpty(DonusSube) ? AlisSube : DonusSube);
         public string? YasUyarisi { get; private set; }
-        public string? SaatUyarisi { get; private set; }
 
         [BindProperty(SupportsGet = true)] public DateTime? Baslangic { get; set; }
         [BindProperty(SupportsGet = true)] public DateTime? Bitis { get; set; }
@@ -112,14 +107,6 @@ namespace RentACar.Web.Pages
                         YasUyarisi = $"Lüks kategorideki araçlar için en az {RezervasyonBilgisi.LuksEnDusukYas} yaşında olmanız gerekir; bu araçlar listelenmedi.";
                         sorgu = sorgu.Where(a => a.Kategori.Ad != "Lüks");
                     }
-                }
-
-                // Aynı gün teslimde dönüş saati alış saatinden önce olamaz
-                if (Baslangic.HasValue && Bitis.HasValue && Baslangic.Value.Date == Bitis.Value.Date
-                    && !string.IsNullOrEmpty(AlisSaati) && !string.IsNullOrEmpty(DonusSaati)
-                    && string.CompareOrdinal(DonusSaati, AlisSaati) < 0)
-                {
-                    SaatUyarisi = "Aynı gün içinde dönüş saati, alış saatinden önce olamaz.";
                 }
 
                 if (!string.IsNullOrWhiteSpace(Ara))
