@@ -52,6 +52,13 @@ namespace RentACar.UI
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public float AltKaraltmaBaslangic { get; set; }
 
+        /// <summary>Fotoğraf yokken ortada gösterilecek simge ve yazı (boşsa yalnızca koyu zemin çizilir).</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public string? BosSimge { get; set; }
+
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public string? BosYazi { get; set; }
+
         public HeroPaneli()
         {
             // Çift tamponlama: çizim titremesin; saydam çocuk kontroller bu çizimin üstünde görünür
@@ -88,6 +95,8 @@ namespace RentACar.UI
                 float w = _foto.Width * oran, h = _foto.Height * oran;
                 g.DrawImage(_foto, (alan.Width - w) / 2, (alan.Height - h) / 2, w, h);
             }
+            else if (BosYazi != null)
+                BosDurumuCiz(g, alan);
 
             // Koyu degrade yalnızca yazının durduğu sol tarafta; sağ yarı fotoğrafı net gösterir
             if (DegradeSagda)
@@ -113,6 +122,24 @@ namespace RentACar.UI
             g.ResetClip();
             using var kenar = new Pen(Color.FromArgb(70, Tema.Altin), 1.2f);
             g.DrawPath(kenar, yol);
+        }
+
+        // Fotoğraf yokken: ortada altın renkli simge, altında soluk yazı
+        private void BosDurumuCiz(Graphics g, Rectangle alan)
+        {
+            int simge = Olcek.Px(52), aralik = Olcek.Px(6);
+            using var yazi = Tema.Yazi(11F);
+            int yaziYuksek = (int)Math.Ceiling(yazi.GetHeight(g));
+            int ust = (alan.Height - simge - aralik - yaziYuksek) / 2;
+
+            if (BosSimge != null && Simgeler.Al(BosSimge) is { } svg)
+            {
+                using var resim = DevExpress.Utils.Svg.SvgBitmap.Create(Simgeler.Boya(svg, Tema.Altin)).Render(new Size(simge, simge), null);
+                g.DrawImage(resim, (alan.Width - simge) / 2, ust, simge, simge);
+            }
+            using var firca = new SolidBrush(Tema.SolukYazi);
+            using var ortala = new StringFormat { Alignment = StringAlignment.Center };
+            g.DrawString(BosYazi, yazi, firca, new RectangleF(0, ust + simge + aralik, alan.Width, yaziYuksek + aralik), ortala);
         }
     }
 

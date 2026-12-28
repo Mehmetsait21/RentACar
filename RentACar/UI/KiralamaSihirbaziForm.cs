@@ -73,18 +73,15 @@ namespace RentACar.UI
             _cubuk = new DevExpress.XtraEditors.StepProgressBar
             {
                 Dock = DockStyle.Top,
-                Height = 92,
+                Height = 76,
                 AllowUserInteraction = DevExpress.Utils.DefaultBoolean.True,   // yalnızca tamamlanmış adımlara tıklanabilir (ItemClick içinde denetlenir)
                 AllowHtmlText = DevExpress.Utils.DefaultBoolean.True,
                 ContentAlignment = ContentAlignment.MiddleCenter
             };
             _cubuk.ItemClick += CubukTiklandi;
-            string[] adimlar = { "Tarih ve Şube", "Araç", "Güvence ve Ekstralar", "Sürücü", "Özet ve Onay" };
-            for (int i = 0; i < adimlar.Length; i++)
-            {
-                var oge = new StepProgressBarItem($"{i + 1}. {adimlar[i]}");
-                _cubuk.Items.Add(oge);
-            }
+            // Adım adları yalnızca çubuğun üstünde (ContentBlock1) yazar; metinleri CubuguBoya verir
+            for (int i = 0; i < AdimSayisi; i++)
+                _cubuk.Items.Add(new StepProgressBarItem());
 
             // Alt: Geri / Devam
             _geriDugme = FormYardimci.Dugme("Geri", Simgeler.Geri, Geri);
@@ -193,7 +190,7 @@ namespace RentACar.UI
             _ozetSatirlari = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
 
             _ozetAracAdi = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 34, AllowHtmlString = true };
-            _ozetFoto = new HeroPaneli { Dock = DockStyle.Top, Height = 190, KoseYaricapi = 14, SolKaraltma = false };
+            _ozetFoto = new HeroPaneli { Dock = DockStyle.Top, Height = 190, KoseYaricapi = 14, SolKaraltma = false, BosSimge = Simgeler.Logo, BosYazi = "Araç seçin" };
 
             var baslik = new LabelControl
             {

@@ -29,8 +29,8 @@ namespace RentACar.UI
 
             _alisTarih = TarihEditoru(DateTime.Today);
             _iadeTarih = TarihEditoru(DateTime.Today);
-            _alisSaat = new TimeEdit { EditValue = new DateTime(2000, 1, 1, 10, 0, 0) };
-            _iadeSaat = new TimeEdit { EditValue = new DateTime(2000, 1, 1, 10, 0, 0) };
+            _alisSaat = SaatEditoru();
+            _iadeSaat = SaatEditoru();
             _alisSube = SubeEditoru("Alış şubesini seçin");
             _iadeSube = SubeEditoru("İade şubesini seçin");
             _farkliSube = new CheckEdit { Text = "Farklı şubeye iade edeceğim" };
@@ -52,9 +52,10 @@ namespace RentACar.UI
                 form.AddItem("Alış saati", _alisSaat);
                 form.AddItem("İade tarihi", _iadeTarih);
                 form.AddItem("İade saati", _iadeSaat);
-                form.AddItem("", _gunEtiketi);
+                // Başlıksız satırda tek boşluk yazılır: boş metin verilirse LayoutControl kendi "Item" yazısını gösterir
+                form.AddItem(" ", _gunEtiketi);
                 form.AddItem("Alış şubesi", _alisSube);
-                form.AddItem("", _farkliSube);
+                form.AddItem(" ", _farkliSube);
                 _iadeSubeOgesi = form.AddItem("İade şubesi", _iadeSube);
                 _iadeSubeOgesi.Visibility = LayoutVisibility.Never;
             }
@@ -70,6 +71,15 @@ namespace RentACar.UI
             var e = new DateEdit { EditValue = deger };
             e.Properties.MinValue = DateTime.Today;
             e.Properties.MaxValue = DateTime.Today.AddYears(2);
+            return e;
+        }
+
+        /// <summary>Saat kutusu: saniye gösterilmez (10:00).</summary>
+        private static TimeEdit SaatEditoru()
+        {
+            var e = new TimeEdit { EditValue = new DateTime(2000, 1, 1, 10, 0, 0) };
+            e.Properties.EditMask = "HH:mm";
+            e.Properties.UseMaskAsDisplayFormat = true;
             return e;
         }
 
@@ -126,7 +136,8 @@ namespace RentACar.UI
             Adim1Degisti(_alisTarih);
         }
 
-        private static string SubeAdi(LookUpEdit e) => (e.GetSelectedDataRow() as Sube)?.Ad ?? "—";
+        // Ad, seçili Id ile servisten bulunur: LookUpEdit.GetSelectedDataRow liste hiç açılmadıysa boş dönüyordu
+        private string SubeAdi(LookUpEdit e) => _subeServisi.Bul(e.EditValue as string)?.Ad ?? "—";
 
         private bool Adim1Dogrula()
         {

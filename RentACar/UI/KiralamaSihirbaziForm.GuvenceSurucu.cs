@@ -234,13 +234,13 @@ namespace RentACar.UI
             try
             {
                 _musteriOgesi = form.AddItem("Müşteri", _musteriSec);
-                _yeniMusteriOgesi = form.AddItem("", yeni);
+                _yeniMusteriOgesi = form.AddItem(" ", yeni);
                 form.AddItem("Ad Soyad", _sAd);
                 form.AddItem("TC Kimlik No", _sTc);
                 form.AddItem("Telefon", _sTelefon);
                 form.AddItem("Doğum tarihi", _sDogum);
                 form.AddItem("Ehliyet tarihi", _sEhliyet);
-                form.AddItem("", _surucuBilgi);
+                form.AddItem(" ", _surucuBilgi);
             }
             finally { form.EndUpdate(); }
 
