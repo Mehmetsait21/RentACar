@@ -3,6 +3,10 @@
 Nesne Tabanlı Programlama dersi dönem projesi: **araç kiralama masaüstü uygulaması** (DevExpress WinForms) ve aynı iş katmanını kullanan **web sitesi** (ASP.NET Core Razor Pages).
 Araç, kategori, müşteri, kiralama ve ödeme yönetimi yapılır; ayrıca yapay zekâ destekli bir **Araç Asistanı** ihtiyaca uygun araçları önerir.
 
+## Proje Raporu
+
+Projenin raporu (UML, GANT ve ER diyagramları, form açıklamaları, kurulum adımları): **[docs/Proje-Raporu.pdf](docs/Proje-Raporu.pdf)**
+
 ## Özellikler
 
 **Masaüstü uygulaması**
@@ -21,17 +25,25 @@ Araç, kategori, müşteri, kiralama ve ödeme yönetimi yapılır; ayrıca yapa
 ## Ekran görüntüleri
 
 ### Masaüstü uygulaması
-| Ana Sayfa | Araçlar |
+| Yönetici ana sayfası | Araçlar |
 |---|---|
-| ![Ana Sayfa](docs/ekran-goruntuleri/01-ana-sayfa.png) | ![Araçlar](docs/ekran-goruntuleri/02-araclar.png) |
+| ![Yönetici ana sayfası](docs/ekran-goruntuleri/01-ana-sayfa.jpg) | ![Araçlar](docs/ekran-goruntuleri/02-araclar.jpg) |
+| Araç durumu, gelir ve son 30 günün grafiği | Fotoğraflı kartlar, filtre ve sıralama |
 
-| Kiralama ve fiyat özeti | Ödeme ve teslim alma |
+| Kiralama: güvence ve ekstralar | Kiralama: özet ve onay |
 |---|---|
-| ![Kiralama](docs/ekran-goruntuleri/03-kiralama-fiyat-ozeti.png) | ![Ödeme](docs/ekran-goruntuleri/04-odeme-teslim.png) |
+| ![Kiralama: güvence ve ekstralar](docs/ekran-goruntuleri/03-sihirbaz-guvence.jpg) | ![Kiralama: özet ve onay](docs/ekran-goruntuleri/04-sihirbaz-onay.jpg) |
+| Güvence paketi ve ek hizmet seçimi, canlı özet | Kampanya kodu, ödeme şekli ve şartların onayı |
 
-**Araç Asistanı**
+| Kartla ödeme (demo) | Kiralamalar |
+|---|---|
+| ![Kartla ödeme (demo)](docs/ekran-goruntuleri/05-kart-odeme.jpg) | ![Kiralamalar](docs/ekran-goruntuleri/06-kiralamalar.jpg) |
+| Gerçek ödeme alınmaz, kart bilgisi kaydedilmez | Durum sekmeleri, detay paneli, ödeme ve teslim alma |
 
-![Araç Asistanı](docs/ekran-goruntuleri/05-arac-asistani.png)
+| Müşteriler | Araç Asistanı |
+|---|---|
+| ![Müşteriler](docs/ekran-goruntuleri/07-musteriler.jpg) | ![Araç Asistanı](docs/ekran-goruntuleri/08-arac-asistani.jpg) |
+| Kiralama geçmişi, harcama ve borç; TC maskeli | İhtiyaca göre en fazla üç araç önerisi (yedek motorla) |
 
 ### Web sitesi
 ![Web ana sayfa](docs/ekran-goruntuleri/06-web-ana-sayfa.png)
